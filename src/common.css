@@ -1,0 +1,45 @@
+:root{
+ --paper:#f4f4f0;
+ --ink:#222622;
+ --sub:#646761;
+ --accent:#ec5625;
+ --line:#dcddd7;
+ --bs-body-font-family:"Inter","Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+ --bs-body-color:var(--ink);
+ --bs-body-bg:var(--paper);
+}
+body{ -webkit-font-smoothing:antialiased }
+a{color:inherit}
+.btn:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ec702e;outline-offset:3px;box-shadow:none}
+.levels{
+ padding:4px;
+ background:#e8e9e4;
+ border-radius:14px;
+ gap:3px;
+}
+.levels .btn.level{
+ border-radius:10px;
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ height:41px;padding:0 18px;
+ font-size:15px;font-weight:600;
+ border:0; margin:0;
+}
+.level[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 2px 3px #23291b19}
+.level[aria-pressed=false]:hover{background:#fafaf8}
+.levels .level:disabled{color:#a3a59e;opacity:1;font-weight:400}
+.level i{font-size:17px;line-height:1}
+@media(max-width:880px){
+ .levels .btn.level{padding:0 12px}
+}
+@media(max-width:540px){
+ #levels,.levels{width:100%}
+ .levels .btn.level{padding:0;gap:5px;font-size:14px}
+ .level i{font-size:15px}
+}
+@media(max-width:365px){
+ .levels .btn.level{gap:3px;font-size:13px}
+ .level i{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{transition:none!important;animation:none!important}
+}

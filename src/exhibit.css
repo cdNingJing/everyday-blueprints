@@ -1,0 +1,18 @@
+.identity .exhibit-home svg {
+  width: 20px;
+  height: 20px;
+}
+.exhibit-home:hover {
+  color: var(--accent);
+}
+.identity .vr {
+  height: 26px;
+  align-self: center;
+  margin-inline: 4px;
+}
+@media (max-width: 575.98px) {
+  .identity > svg,
+  .identity .vr {
+    display: none;
+  }
+}

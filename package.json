@@ -1,0 +1,27 @@
+{
+  "name": "everyday-blueprints",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5186",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "format": "prettier --write src models tools tests index.html",
+    "test": "node tests/journey.mjs",
+    "previews": "node tools/previews.mjs"
+  },
+  "dependencies": {
+    "bootstrap": "5.3.8",
+    "bootstrap-icons": "1.13.1",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.180.0",
+    "playwright-core": "1.56.1",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3",
+    "vite": "^7.2.2"
+  },
+  "license": "MIT"
+}
