@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+
+const server = process.env.APP_URL
+  ? null
+  : await preview({ preview: { port: 5189, host: '127.0.0.1' } })
+const url = process.env.APP_URL || server.resolvedUrls.local[0]
+const browser = await chromium.launch({
+  channel: process.env.BROWSER_CHANNEL || 'chrome',
+  args: ['--enable-unsafe-swiftshader'],
+})
+const errors = []
+const folder = process.env.CAPTURE_DIR
+if (folder) await mkdir(folder, { recursive: true })
+const page = await browser.newPage({ viewport: { width: 1320, height: 860 } })
+page.setDefaultTimeout(15000)
+page.on('pageerror', (error) => errors.push(error.message))
+page.on('response', (res) => {
+  if (res.status() >= 400) errors.push(res.url() + ' ' + res.status())
+})
+const capture = async (name) => {
+  if (folder) await page.screenshot({ path: folder + '/' + name + '.png', fullPage: true })
+}
+const paths = ['cube', 'mouse', 'rice-cooker', 'fan', 'derailleur', 'television']
+async function checkLevels() {
+  assert.deepEqual(await page.locator('#levels button:disabled').allTextContents(), [
+    '运行',
+    '推理',
+    '创造',
+  ])
+  const before = page.url()
+  await page.locator('#levels button:disabled').evaluateAll((buttons) =>
+    buttons.forEach((button) => {
+      button.focus()
+      button.click()
+      if (document.activeElement === button) throw Error('Disabled level focused')
+    }),
+  )
+  assert.equal(page.url(), before)
+}
+async function checkOverflow() {
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1),
+    false,
+    page.url(),
+  )
+}
+async function drag(target, fraction) {
+  const rect = await target.boundingBox()
+  await page.mouse.move(rect.x + rect.width * 0.46, rect.y + rect.height * 0.5)
+  await page.mouse.down()
+  await page.mouse.move(rect.x + rect.width * fraction, rect.y + rect.height * 0.5, { steps: 6 })
+  await page.mouse.up()
+}
+try {
+  await page.goto(url, { waitUntil: 'networkidle' })
+  await checkLevels()
+  assert.equal(await page.locator('.specimen').count(), 6)
+  assert.ok(
+    await page
+      .locator('.specimen img')
+      .evaluateAll((imgs) => imgs.length === 12 && imgs.every((img) => img.naturalWidth > 0)),
+  )
+  await capture('gallery')
+  await page.getByText('图鉴说明', { exact: true }).click()
+  await page.locator('.modal.show .btn-close').click()
+  await page.locator('.modal').waitFor({ state: 'hidden' })
+  for (const parts of [false, true]) {
+    if (parts) {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.getByText('拆解', { exact: true }).click()
+      await page.waitForTimeout(500)
+      await capture('mobile')
+    }
+    for (const [i, id] of paths.entries()) {
+      const suffix = parts ? '?view=parts' : ''
+      const card = page.locator('[data-id="' + id + '"]')
+      assert.equal(await card.getAttribute('href'), '/' + id + '/' + suffix)
+      await card.click()
+      await page.waitForURL('**/' + id + '/' + suffix)
+      await page.locator('#progress').waitFor()
+      if (i >= 2) await page.locator('#labels button').first().waitFor()
+      else
+        await page.waitForFunction(() =>
+          document.querySelector('#progress')?.hasAttribute('aria-valuetext'),
+        )
+      await page.waitForTimeout(280)
+      await checkOverflow()
+      const range = page.locator('#progress')
+      const value = Number(await range.inputValue())
+      assert.equal(
+        value,
+        i === 0 ? (parts ? 28.6 : 0) : i === 1 ? (parts ? 0 : 100) : parts ? 1000 : 0,
+      )
+      await capture(id + (parts ? '-parts' : ''))
+      await drag(range, 0.48)
+      const mid = Number(await range.inputValue())
+      assert.ok(mid > value * 0.3 && mid < Number(await range.getAttribute('max')) * 0.7)
+      if (i < 2) {
+        await page.locator('#play').click()
+        await page.waitForTimeout(450)
+        await page.locator('#play').click()
+        if (id === 'mouse') await page.locator('#part-callouts').waitFor()
+        await page.locator('#reset').click()
+      } else {
+        await checkLevels()
+        await page.locator('#separate').click()
+        await page.waitForFunction(() => document.querySelector('#progress').value === '1000')
+        const buttons = page.locator('#labels button')
+        const target = buttons.nth([3, 3, 6, 3][i - 2])
+        await target.click()
+        assert.equal(await target.getAttribute('aria-pressed'), 'true')
+        assert.ok(await page.locator('.note').innerText())
+        await page.locator('.inspect').click()
+        await page.waitForTimeout(200)
+        await capture(id + '-detail' + (parts ? '-mobile' : ''))
+        await drag(page.locator('canvas'), 0.64)
+        await page.locator('.reset').click()
+        await page.locator('.inspect').click()
+        await page.keyboard.press('Escape')
+        await page.getByText('观察', { exact: true }).click()
+        await page.waitForFunction(() => document.querySelector('#progress').value === '0')
+      }
+      await page.getByRole('link', { name: '返回首页' }).click()
+      await page.waitForURL(url + suffix)
+      await checkOverflow()
+      console.log(id, parts ? 'parts' : 'whole', 'OK')
+    }
+  }
+  assert.deepEqual(errors, [])
+} finally {
+  await browser.close()
+  await server?.close()
+}

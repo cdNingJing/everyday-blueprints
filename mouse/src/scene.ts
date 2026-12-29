@@ -9,27 +9,10 @@ import { createAssembly, type PartId } from './assembly'
 
 export function createStudio(
   canvas: HTMLCanvasElement,
+  gl: WebGL2RenderingContext,
   onPick: () => void,
   onReplay: (id: PartId, name: string) => void,
 ) {
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true })
-  if (!gl) {
-    const hint = document.createElement('p')
-    hint.className = 'alert alert-light text-center mx-auto my-5'
-    hint.setAttribute('role', 'alert')
-    hint.textContent =
-      '当前浏览器无法启动 WebGL 2。请开启图形加速后重新打开，或使用支持 WebGL 2 的浏览器。'
-    document.querySelector('main')!.replaceChildren(hint)
-    document.querySelector('footer')!.hidden = true
-    document.querySelector('.tools')!.classList.add('d-none')
-    return {
-      resetView() {},
-      showPartLabels() {},
-      updatePose(_p: number, _l: number, _under?: boolean) {
-        return 0
-      },
-    }
-  }
   const renderer = new T.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio * 1.25, 2))
   renderer.toneMapping = T.NeutralToneMapping

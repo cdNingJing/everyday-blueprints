@@ -1,43 +1,74 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
- <meta charset="utf-8">
- <meta name="viewport" content="width=device-width, initial-scale=1">
- <title>万物图纸 · 日常物品图鉴</title>
- <meta name="description" content="从魔方到液晶电视，转一转、拆开看。用交互式三维图鉴认识六件日常物品的内部结构。">
- <link rel="icon" href="/mark.svg">
-</head>
-<body>
- <header class="site-header">
-  <div class="wrap d-flex align-items-center justify-content-between">
-   <span class="brand"><img src="/mark.svg" alt="" width="31" height="34">万物图纸</span>
-   <div class="actions d-flex align-items-center">
-    <button type="button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#about">图鉴说明</button>
-    <span class="vr"></span>
-    <a class="btn btn-link" href="https://github.com/cdNingJing/everyday-blueprints" target="_blank" rel="noopener" aria-label="GitHub 开源仓库"><i class="bi bi-github"></i><span>GitHub</span></a>
-   </div>
-  </div>
- </header>
- <main class="wrap">
-  <div class="page-tools">
-   <h1>日常物品图鉴<span id="count"></span></h1>
-   <div id="levels"></div>
-  </div>
-  <section id="objects" aria-label="物品目录"></section>
- </main>
- <div id="about" class="modal fade" tabindex="-1" aria-labelledby="about-title">
-  <div class="modal-dialog modal-dialog-centered">
-   <div class="modal-content">
-    <div class="modal-header"><h2 class="modal-title fs-5" id="about-title">关于万物图纸</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
-    <div class="modal-body">
-     <p>从一个问题开始，看看身边的物品是怎样拼在一起的。</p>
-     <p>选「观察」看整件物品，选「拆解」看里面的零件。打开任意一张图纸，拖动可以转动视角，移动进度条可以拆开或装回去。</p>
-     <p>每件物品都选取一种典型结构。为了看清零件，图中调整了位置、间距和展开顺序。请在屏幕上探索，不要照着图拆家电。</p>
-     <p class="mb-0">「运行」「推理」「创造」暂未开放。<a href="https://github.com/cdNingJing/everyday-blueprints#readme" target="_blank" rel="noopener">查看资料来源</a></p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>万物图纸 · 日常物品图鉴</title>
+    <meta
+      name="description"
+      content="从魔方到液晶电视，转一转、拆开看。用交互式三维图鉴认识六件日常物品的内部结构。"
+    />
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap d-flex align-items-center justify-content-between">
+        <span class="brand"><img src="/mark.svg" alt="" width="31" height="34" />万物图纸</span>
+        <div class="actions d-flex align-items-center">
+          <button type="button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#about">
+            图鉴说明
+          </button>
+          <span class="vr"></span>
+          <a
+            class="btn btn-link"
+            href="https://github.com/cdNingJing/everyday-blueprints"
+            target="_blank"
+            rel="noopener"
+            aria-label="GitHub 开源仓库"
+            ><i class="bi bi-github"></i><span>GitHub</span></a
+          >
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="page-tools">
+        <h1>日常物品图鉴<span id="count"></span></h1>
+        <div id="levels"></div>
+      </div>
+      <section id="objects" aria-label="物品目录"></section>
+    </main>
+    <div id="about" class="modal fade" tabindex="-1" aria-labelledby="about-title">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="about-title">关于万物图纸</h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="关闭"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p>从一个问题开始，看看身边的物品是怎样拼在一起的。</p>
+            <p>
+              选「观察」看整件物品，选「拆解」看里面的零件。打开任意一张图纸，拖动可以转动视角，移动进度条可以拆开或装回去。
+            </p>
+            <p>
+              每件物品都选取一种典型结构。为了看清零件，图中调整了位置、间距和展开顺序。请在屏幕上探索，不要照着图拆家电。
+            </p>
+            <p class="mb-0">
+              「运行」「推理」「创造」暂未开放。<a
+                href="https://github.com/cdNingJing/everyday-blueprints#readme"
+                target="_blank"
+                rel="noopener"
+                >查看资料来源</a
+              >
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
-   </div>
-  </div>
- </div>
- <script type="module" src="/src/home.ts"></script>
-</body>
+    <script type="module" src="/src/home.ts"></script>
+  </body>
 </html>

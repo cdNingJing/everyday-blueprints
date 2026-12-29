@@ -5,6 +5,17 @@
 .exhibit-home:hover {
   color: var(--accent);
 }
+.static-preview {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding: var(--pad);
+}
+.static-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .identity .vr {
   height: 26px;
   align-self: center;

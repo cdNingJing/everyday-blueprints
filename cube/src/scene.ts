@@ -4,19 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createModel } from './model'
 
-export function createStudio(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true })
-  if (!gl) {
-    const hint = document.createElement('p')
-    hint.className = 'alert alert-light text-center mx-auto my-5'
-    hint.setAttribute('role', 'alert')
-    hint.textContent =
-      '当前浏览器无法启动 WebGL 2。请开启图形加速后重新打开，或使用支持 WebGL 2 的浏览器。'
-    document.querySelector('main')!.replaceChildren(hint)
-    document.querySelector('footer')!.hidden = true
-    document.querySelector('.tools')!.classList.add('d-none')
-    return { resetView() {}, updatePose() {} }
-  }
+export function createStudio(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
   const renderer = new T.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio * 1.25, 2))
   renderer.toneMapping = T.NeutralToneMapping

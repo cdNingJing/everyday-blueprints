@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "format": "prettier --write src models tools tests index.html",
-    "test": "node tests/journey.mjs",
+    "test": "node tests/journey.mjs && node tests/static.mjs",
     "previews": "node tools/previews.mjs"
   },
   "dependencies": {
@@ -23,5 +23,6 @@
     "typescript": "5.9.3",
     "vite": "^7.2.2"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "packageManager": "pnpm@11.25.0"
 }
