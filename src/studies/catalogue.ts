@@ -57,6 +57,7 @@ const cookerStudy: Study = {
     {
       label: '锅盖',
       title: '蒸汽的出口',
+      startsAt: 4.7,
       caption: '看看提把旁的小孔。水沸腾时，蒸汽能从这里排出去。',
       focus: [],
       labels: [0, 1, 4],
@@ -77,7 +78,7 @@ const televisionStudy: Study = {
   clips: [
     [3.55, 4.11, 4],
     [2.94, 3.65, 3],
-    [1.94, 2.94, 2],
+    [1.94, 3, 2],
     [0.98, 1.88, 1],
     [0.98, 1.88, 1],
     [4.84, 5.7, 5],
@@ -103,6 +104,7 @@ const televisionStudy: Study = {
     {
       label: '扩散',
       title: '从亮点到亮面',
+      hold: 0.34,
       caption: '光路示意。对照灯条和板上的光斑，看看相邻的光怎样叠在一起，铺匀整面背光。',
       focus: [2, 3, 4],
       labels: [2, 3, 4],
@@ -111,6 +113,7 @@ const televisionStudy: Study = {
     {
       label: '面板',
       title: '控制透光',
+      startsAt: 2.68,
       caption: '液晶面板自身不发光。每个像素控制透过的光量，配合彩色滤光片，组成不同颜色。',
       focus: [1, 2, 3, 4],
       labels: [1, 2, 4],
@@ -143,7 +146,8 @@ const televisionStudy: Study = {
     {
       label: '整机',
       title: '点亮画面',
-      caption: '这台液晶电视用背光照亮屏幕。回到灯条和面板之间，看看光要走过多远。',
+      startsAt: 6.86,
+      caption: '液晶面板本身不发光。点「扩散」，看一排排小灯怎样照亮整块屏幕。',
       focus: [],
       labels: [0, 1, 7],
     },

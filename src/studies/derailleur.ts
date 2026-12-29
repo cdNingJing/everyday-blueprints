@@ -61,8 +61,8 @@ export const derailleurStudy: Study = {
     },
     {
       label: '整机',
-      title: '后拨装好了',
-      caption: '上导轮引导换挡，下导轮帮助收紧链条。从斜上方看，连杆间的回位弹簧藏在哪儿？',
+      title: '两只导轮',
+      caption: '上导轮引导换挡，下导轮收紧链条。转到斜上方，看看两根连杆之间还藏着什么。',
       focus: [],
       labels: [6, 7],
     },

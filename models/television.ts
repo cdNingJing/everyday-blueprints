@@ -314,7 +314,7 @@ function createBacklight(group: T.Group) {
 }
 
 // Illustration of a spatial distribution, not radiometric simulation.
-// Project the same 9 x 5 array onto the optical sheet. As the film seats,
+// Project the same 9 x 5 array onto the optical sheet. Before the film seats,
 // the broad overlapping spots give way to a nearly uniform lit surface.
 function createDiffusionView(film: T.Mesh) {
   const sheet = document.createElement('canvas')
@@ -351,7 +351,7 @@ function createDiffusionView(film: T.Mesh) {
   return (phase: number) => {
     const smooth = T.MathUtils.smoothstep
     const intensity = smooth(phase, 1.65, 1.9) * (1 - smooth(phase, 3.55, 3.84))
-    const spread = smooth(phase, 2.1, 2.77)
+    const spread = smooth(phase, 2.01, 2.39)
     field.opacity = intensity * (1 - spread)
     surface.visible = field.opacity > 0
     lit.emissiveIntensity = intensity * spread * 1.42
@@ -545,7 +545,7 @@ export function createTelevision(): Exhibit {
     const open = [
       left(3.54, 4.05),
       left(3.06, 3.54),
-      left(2.08, 2.8),
+      left(2.42, 2.96),
       left(1.09, 1.78),
       left(0, 1),
       left(4.92, 5.62),

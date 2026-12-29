@@ -517,10 +517,22 @@ output small {
     background: var(--ink);
   }
 }
-@media (max-width: 700px) {
-  #pan,
-  .tips .pan-divider {
+@media (max-width: 540px) {
+  .tips {
+    gap: 5px;
+    letter-spacing: 0;
+  }
+  .tips .divider {
+    margin: 0 4px;
+  }
+  #mouse,
+  #hand {
     display: none;
+  }
+}
+@media (max-width: 350px) {
+  .tips {
+    font-size: 11px;
   }
 }
 @media (min-width: 701px) and (max-aspect-ratio: 5/4) {
@@ -642,6 +654,11 @@ output small {
   pointer-events: auto;
   border: 0;
   color: var(--ink);
+}
+.part-callout.btn::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
 }
 .part-callout.btn:hover,
 .part-callout.btn:focus-visible {

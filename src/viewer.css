@@ -27,12 +27,6 @@
   width: 14px;
 }
 @media (max-aspect-ratio: 5/4) and (orientation: portrait) {
-  #inspection:not([hidden]) {
-    position: absolute;
-    top: -8px;
-    right: calc(2 * var(--pad));
-    margin: 0;
-  }
   #inspection .btn {
     font-size: 12px;
     padding: 6px 10px;

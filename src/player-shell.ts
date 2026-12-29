@@ -45,8 +45,8 @@ export function renderPlayer(name: string, subtitle: string, symbol: string, det
 
         <div class="tips d-flex align-items-center justify-content-center">
           <span id="hand"></span>拖动旋转<span class="divider"></span><span id="mouse"></span
-          ><span id="zoom">滚轮缩放</span><span class="divider pan-divider"></span
-          ><span id="pan">右键平移</span>
+          ><span id="zoom">滚轮缩放</span><span class="divider"></span
+          ><span>点选零件</span>
         </div>
       </main>
       <footer>
@@ -73,7 +73,6 @@ export function renderPlayer(name: string, subtitle: string, symbol: string, det
   el('mouse').innerHTML = mouse
   if (matchMedia('(pointer:coarse)').matches) {
     el('zoom').textContent = '双指缩放'
-    el('pan').textContent = '双指平移'
   }
   el('reset').innerHTML = RESET_ICON
   const screen = el('full')

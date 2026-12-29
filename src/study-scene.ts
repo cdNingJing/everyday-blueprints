@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import type { Exhibit } from '../models/types'
-import type { Study } from './studies/types'
+import { stageAtPosition, type Study } from './studies/types'
 import { createStudio } from './studio'
 import { createCallouts } from './callouts'
 import { createSurfaceSampler } from './visible-parts'
@@ -89,7 +89,18 @@ export function createStudyScene(
     active = -1,
     dragging = false,
     paused = false
-  let automatic = true
+  // Hold the user's orbit near the edited frame. Blend back into the next
+  // chapter's composition before its parts can leave a zoomed-in view.
+  let position = 0
+  const manual = {
+    enabled: false,
+    position: 0,
+    zoom: 1,
+    span: 0,
+    rotation: new T.Quaternion(),
+    center: new T.Vector3(),
+    target: new T.Vector3(),
+  }
   function annotate() {
     labels(paused && !dragging, index, active < 0 ? undefined : active)
   }
@@ -116,7 +127,7 @@ export function createStudyScene(
     const elapsed = phase - interval
     const k = study.poses
     model.pose(k ? T.MathUtils.lerp(k[interval], k[interval + 1], elapsed) : 1 - p / 100)
-    index = pinned ?? Math.round(phase)
+    index = pinned ?? stageAtPosition(stages, p)
     const i = pinned ?? interval
     const nextIndex = pinned ?? i + 1
     const a = stages[i],
@@ -124,7 +135,12 @@ export function createStudyScene(
     const hold = a.hold ?? 0
     const f = Math.max(0, (elapsed - hold) / (1 - hold))
     const mix = smooth(f, 0.12, 0.86)
-    if (automatic) {
+    position = p
+    const follow = manual.enabled
+      ? smooth((Math.abs(p - manual.position) * (stages.length - 1)) / 100, 0.09, 0.89)
+      : 1
+    if (follow === 1) manual.enabled = false
+    if (!preserveFrame) {
       const start = new T.Spherical().setFromVector3(directions[i])
       const end = new T.Spherical().setFromVector3(directions[nextIndex])
       const angle = end.theta - start.theta
@@ -137,6 +153,15 @@ export function createStudyScene(
       start.phi = T.MathUtils.lerp(start.phi, overview.phi, wide)
       camera.position.setFromSpherical(start).setLength(1800)
       camera.lookAt(0, 0, 0)
+      if (manual.enabled) {
+        camera.quaternion.slerp(manual.rotation, 1 - follow)
+        controls.target.copy(manual.target).multiplyScalar(1 - follow)
+        camera.zoom = T.MathUtils.lerp(manual.zoom, 1, follow)
+        camera.position.set(0, 0, 1800).applyQuaternion(camera.quaternion).add(controls.target)
+      } else {
+        camera.zoom = 1
+        controls.target.set(0, 0, 0)
+      }
     }
     const boxes = preserveFrame ? [] : measureParts(groups)
     const combine = (ids: number[]) => {
@@ -153,8 +178,8 @@ export function createStudyScene(
     const box = boxA.clone()
     for (const edge of ['min', 'max'] as const) {
       box[edge]
-        .lerp(union[edge], smooth(f, 0.07, 0.48))
-        .lerp(boxB[edge], smooth(f, 0.52, 0.93))
+        .lerp(union[edge], smooth(f, 0.04, 0.37))
+        .lerp(boxB[edge], smooth(f, 0.63, 0.96))
         .lerp(full[edge], wide)
     }
     if (isolate && active >= 0) box.copy(boxes[active])
@@ -162,7 +187,7 @@ export function createStudyScene(
       const first = a.focus.length === 0 || a.focus.includes(j)
       const next = b.focus.length === 0 || b.focus.includes(j)
       let alpha =
-        first && next ? 1 : first ? 1 - smooth(f, 0.35, 0.59) : next ? smooth(f, 0.41, 0.65) : 0
+        first && next ? 1 : first ? 1 - smooth(f, 0.54, 0.76) : next ? smooth(f, 0.24, 0.46) : 0
       alpha = T.MathUtils.lerp(alpha, 1, wide)
       if (active >= 0) alpha = j === active ? 1 : isolate ? 0 : alpha * 0.12
       weights[j] = alpha
@@ -180,11 +205,15 @@ export function createStudyScene(
     const marginX = horizontal ? Math.min(w * 0.17, 136) : w * 0.052
     const marginY = horizontal ? h * 0.07 : Math.min(h * 0.17, 53)
     const padded = Math.max((size.y * h) / (h - marginY * 2), (size.x * h) / (w - marginX * 2))
-    frame(midpoint, new T.Vector3(0, padded, 0), 1)
+    const settle = manual.enabled
+      ? smooth((Math.abs(p - manual.position) * (stages.length - 1)) / 100, 0, 0.42)
+      : 1
+    midpoint.lerp(manual.center, 1 - settle)
+    frame(midpoint, new T.Vector3(0, T.MathUtils.lerp(manual.span, padded, settle), 0), 1)
     render()
   }
   function reset() {
-    automatic = true
+    manual.enabled = false
     controls.target.set(0, 0, 0)
     camera.zoom = 1
     camera.updateProjectionMatrix()
@@ -228,7 +257,13 @@ export function createStudyScene(
     pause()
   })
   controls.addEventListener('change', () => {
-    automatic = false
+    manual.enabled = true
+    manual.position = position
+    manual.zoom = camera.zoom
+    manual.span = camera.top * 2
+    manual.rotation.copy(camera.quaternion)
+    manual.target.copy(controls.target)
+    manual.center.copy(midpoint)
     render()
   })
   controls.addEventListener('end', () => {

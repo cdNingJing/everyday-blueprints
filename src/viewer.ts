@@ -9,6 +9,7 @@ import { catalogue, loadExhibit } from './catalogue'
 import { renderPlayer } from './player-shell'
 import { showStaticPreview } from './exhibit'
 import { createStudyScene, ordinal } from './study-scene'
+import { stageAtPosition } from './studies/types'
 import { studies, symbolFor } from './studies/catalogue'
 
 const slug = document.body.dataset.exhibit!
@@ -60,7 +61,7 @@ async function start() {
     return button
   })
   function heading() {
-    const stage = Math.round((progress * steps) / 100)
+    const stage = stageAtPosition(stages, progress)
     const section = stages[stage]
     const displayed = selected >= 0 ? selected : replaying
     const part = model.parts[displayed]
@@ -129,16 +130,16 @@ async function start() {
     goTo((end * 100) / steps, true, (start * 100) / steps)
     player.focus({ preventScroll: true })
   }
-  function clearSelection() {
+  function clearSelection(keepView = false) {
+    if (!keepView || solo || replaying >= 0) scene.reset()
     replaying = -1
     solo = false
     selected = -1
-    scene.reset()
   }
   function goTo(target: number, auto = false, clipStart?: number) {
     pausePlayback()
     const previous = selected
-    clearSelection()
+    clearSelection(auto && progress < 100 && clipStart === undefined)
     if (clipStart !== undefined) {
       replaying = previous
       show(clipStart)
@@ -183,14 +184,14 @@ async function start() {
   for (const type of ['pointercancel', 'pointerup', 'blur']) window.addEventListener(type, endScrub)
   range.oninput = () => {
     pausePlayback()
-    clearSelection()
+    clearSelection(true)
     show(range.valueAsNumber)
     renderPlayButton()
   }
   range.onkeydown = (e) => {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    if (!e.shiftKey && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
       e.preventDefault()
-      range.value = String(progress + (e.key === 'ArrowLeft' ? -1 : 1))
+      range.value = String(progress + (e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 1))
       range.dispatchEvent(new Event('input'))
     }
   }
