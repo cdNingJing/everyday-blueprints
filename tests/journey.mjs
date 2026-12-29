@@ -78,10 +78,12 @@ try {
       const suffix = parts ? '?view=parts' : ''
       const card = page.locator('[data-id="' + id + '"]')
       assert.equal(await card.getAttribute('href'), '/' + id + '/' + suffix)
-      if (parts) await card.locator('.structure-mark').click()
+      if (parts) await card.locator('.open-icon').click()
       else await card.click()
       await page.waitForURL('**/' + id + '/' + suffix)
       await page.locator('#progress').waitFor()
+      await page.getByRole('link', { name: '返回首页' }).locator('.back-icon').waitFor()
+      await page.getByRole('button', { name: '复位视角' }).locator('.reset-icon').waitFor()
       if (i >= 2) await page.locator('#labels button').first().waitFor()
       else
         await page.waitForFunction(() =>

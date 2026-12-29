@@ -1,7 +1,7 @@
 import { createLevelSwitch, isPartsView } from './common'
 import 'bootstrap/js/dist/modal'
 import { catalogue } from './catalogue'
-import structureMark from './structure-mark.svg?raw'
+import { OPEN_ICON } from './navigation-icons'
 import './home.css'
 const grid = document.querySelector('#objects')!
 document.querySelector('#count')!.textContent = String(catalogue.length).padStart(2, '0')
@@ -16,7 +16,7 @@ grid.innerHTML = catalogue
    </div>
    <div class="caption">
      <div><h2>${name}</h2><p>${question}</p></div>
-     ${structureMark}
+     <span class="entry-cue">${OPEN_ICON}</span>
    </div>
  </a>`,
   )

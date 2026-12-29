@@ -1,11 +1,11 @@
 import './host.css'
-import arrowLeft from 'bootstrap-icons/icons/arrow-left.svg?raw'
+import { BACK_ICON } from './navigation-icons'
 import './exhibit.css'
 
 export function setupExhibitNavigation() {
   const showParts = new URLSearchParams(location.search).get('view') === 'parts'
   const home = document.querySelector<HTMLAnchorElement>('.exhibit-home')!
-  home.innerHTML = arrowLeft
+  home.innerHTML = BACK_ICON
   const path = location.protocol === 'file:' ? '../index.html' : '../'
   home.href = path + (showParts ? '?view=parts' : '')
   return showParts

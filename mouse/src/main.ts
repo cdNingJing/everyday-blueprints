@@ -3,10 +3,9 @@ import './style.css'
 import layers from 'bootstrap-icons/icons/layers-half.svg?raw'
 import play from 'bootstrap-icons/icons/play-fill.svg?raw'
 import pause from 'bootstrap-icons/icons/pause-fill.svg?raw'
-import reset from 'bootstrap-icons/icons/arrow-counterclockwise.svg?raw'
+import { DRAG_ICON, RESET_ICON } from '../../src/navigation-icons'
 import full from 'bootstrap-icons/icons/fullscreen.svg?raw'
 import normal from 'bootstrap-icons/icons/fullscreen-exit.svg?raw'
-import hand from 'bootstrap-icons/icons/arrows-move.svg?raw'
 import mouse from 'bootstrap-icons/icons/mouse.svg?raw'
 import { createStudio } from './scene'
 import { clips } from './clips'
@@ -138,13 +137,13 @@ function initializePlayer() {
     document.querySelector('nav')!.append(button)
     return button
   })
-  byId('hand').innerHTML = hand
+  byId('hand').innerHTML = DRAG_ICON
   byId('mouse').innerHTML = mouse
   if (matchMedia('(pointer:coarse)').matches) {
     byId('zoom').textContent = '双指缩放'
     byId('pan').textContent = '双指平移'
   }
-  byId('reset').innerHTML = reset
+  byId('reset').innerHTML = RESET_ICON
   byId('reset').onclick = studio.resetView
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pauseMotion()

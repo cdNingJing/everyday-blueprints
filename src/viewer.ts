@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createLevelSwitch, isPartsView } from './common'
 import { createStudio } from './studio'
 import { catalogue, loadExhibit } from './catalogue'
+import { BACK_ICON, RESET_ICON } from './navigation-icons'
 import './viewer.css'
 
 const slug = document.body.dataset.exhibit!
@@ -12,7 +13,7 @@ const number = (n: number) => String(n + 1).padStart(2, '0')
 document.querySelector('#app')!.innerHTML = `
  <header>
    <div class="identity">
-    <a href="${home}" class="btn back" aria-label="返回首页" title="返回首页"><i class="bi bi-arrow-left"></i></a>
+    <a href="${home}" class="btn back" aria-label="返回首页" title="返回首页">${BACK_ICON}</a>
     <span class="vr"></span>
     <h1>${entry.name}</h1>
    </div>
@@ -24,7 +25,7 @@ document.querySelector('#app')!.innerHTML = `
      <img id="loading" src="/objects/${slug}${isPartsView() ? '-parts' : ''}.webp" alt="">
      <canvas aria-label="${entry.name}三维模型，拖动旋转，滚轮缩放，方向键旋转" tabindex="0"></canvas>
      <button hidden class="btn inspect"><i class="bi bi-zoom-in"></i> 单独看</button>
-     <button class="btn reset" title="复位视角" aria-label="复位视角"><i class="bi bi-arrow-counterclockwise"></i></button>
+     <button class="btn reset" title="复位视角" aria-label="复位视角">${RESET_ICON}</button>
     </div>
     <div class="timeline">
      <button class="btn" id="whole">整机</button>
