@@ -43,7 +43,9 @@
   gap: 18px;
   justify-self: end;
 }
-.actions .btn {
+.actions .btn,
+.modal-header .btn,
+.drawing-link {
   color: var(--sub);
   text-decoration: none;
   font-weight: 500;
@@ -52,12 +54,17 @@
   display: flex;
   align-items: center;
   gap: 9px;
+  min-height: 44px;
+  white-space: nowrap;
 }
-.actions .btn:hover {
+.actions .btn:hover,
+.modal-header .btn:hover,
+.drawing-link:hover {
   color: var(--ink);
 }
-.actions i {
-  font-size: 21px;
+.actions i,
+.drawing-link i {
+  font-size: 18px;
 }
 .actions .vr {
   height: 18px;
@@ -72,11 +79,21 @@ main.wrap {
 #objects {
   width: 100%;
   display: grid;
+  align-items: start;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: auto;
   max-width: min(1160px, 138vh);
   gap: clamp(26px, 5vh, 75px) 5vw;
-  padding: 1vh 0 max(6vh, 38px);
+  padding: 1vh 0 max(2vh, 14px);
+}
+.cooker-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.drawing-link {
+  justify-self: center;
+  color: var(--accent);
+  gap: 6px;
 }
 .specimen {
   display: grid;
@@ -160,12 +177,15 @@ a:focus-visible,
     font-size: 9px;
   }
   .actions {
-    gap: 12px;
+    gap: 9px;
+  }
+  .actions .btn {
+    gap: 5px;
   }
   #objects {
     padding-top: 0;
     gap: 8svh 3vw;
-    padding-bottom: 10svh;
+    padding-bottom: 5svh;
   }
   .specimen {
     grid-template-rows: min(40vw, 27svh) auto;
@@ -192,7 +212,20 @@ a:focus-visible,
     width: 14px;
   }
 }
-@media (max-width: 720px) and (orientation: landscape) {
+@media (max-width: 374px) {
+  .brand {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .brand small,
+  .actions .vr {
+    display: none;
+  }
+  .actions {
+    gap: 15px;
+  }
+}
+@media (min-width: 540px) and (max-height: 520px) and (orientation: landscape) {
   main.wrap {
     min-height: calc(100svh - 56px);
   }
@@ -200,17 +233,28 @@ a:focus-visible,
     min-height: 56px;
   }
   #objects {
-    padding-top: 1vh;
-    gap: 3vh 4vw;
-    padding-bottom: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 200svh;
+    padding-block: 1vh;
+    gap: 1.5vw;
   }
-  #objects .specimen img {
-    height: 30vh;
-    object-fit: contain;
+  .specimen img {
+    height: min(18vw, 40svh);
+    object-fit: cover;
   }
   .specimen {
-    grid-template-rows: 1fr auto;
-    gap: 4px;
+    grid-template-rows: min(18vw, 40svh) auto;
+    align-items: center;
+    gap: 8px;
+  }
+  [data-id='mouse'] img {
+    height: min(14vw, 31svh);
+  }
+  [data-id='rice-cooker'] img {
+    height: min(16vw, 35svh);
+  }
+  .specimen h2 {
+    font-size: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

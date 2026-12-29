@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>电饭煲 · 二维装配图 | 万物图纸</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="./drawing.css" />
+  </head>
+  <body>
+    <header>
+      <a href="../" class="btn" id="home" aria-label="返回首页">返回<span>首页</span></a>
+      <h1>电饭煲<span> · 二维装配图</span></h1>
+      <div class="actions">
+        <button class="btn" data-bs-toggle="modal" data-bs-target="#notes">
+          <i class="bi bi-info-circle" aria-hidden="true"></i><span>读图</span>说明
+        </button>
+        <a class="btn" id="download" download="电饭煲总装配图-RC-01-00.svg">
+          <i class="bi bi-download" aria-hidden="true"></i>下载<span>图纸</span>
+        </a>
+        <button class="btn" id="print">
+          <i class="bi bi-printer" aria-hidden="true"></i>打印<span>图纸</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div id="board" tabindex="0" role="region" aria-label="电饭煲图纸，按加减键缩放，放大后用方向键移动。"></div>
+      <aside aria-label="读图工具">
+        <nav aria-label="选择图纸视图">
+          <button class="btn" data-view="all">全图<small>整张图纸</small></button>
+          <button class="btn" data-view="front">主视图<small>从正面看</small></button>
+          <button class="btn" data-view="top">俯视图<small>从上面看</small></button>
+          <button class="btn" data-view="section">剖视图<small>沿 A—A 剖开</small></button>
+          <button class="btn" data-view="detail">局部图<small>放大锅底</small></button>
+          <button class="btn" data-view="schedule">明细栏<small>核对零件</small></button>
+        </nav>
+        <section>
+          <label for="parts">找零件</label>
+          <select id="parts" class="form-select" aria-label="按序号找零件">
+            <option value="">选择零件</option>
+          </select>
+          <p aria-live="polite" id="tip"></p>
+        </section>
+        <div class="zoom">
+          <div class="btn-group" role="group" aria-label="缩放图纸">
+            <button class="btn" id="out"><i class="bi bi-zoom-out" aria-hidden="true"></i>缩小</button>
+            <button class="btn" id="in"><i class="bi bi-zoom-in" aria-hidden="true"></i>放大</button>
+          </div>
+          <p id="gesture">滚轮缩放，放大后拖动图纸</p>
+        </div>
+      </aside>
+    </main>
+    <div id="notes" class="modal fade" tabindex="-1" aria-labelledby="notes-title">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="notes-title">怎样看这张图</h2>
+            <button type="button" class="btn" data-bs-dismiss="modal">
+              <i class="bi bi-x-lg" aria-hidden="true"></i>关闭
+            </button>
+          </div>
+          <div class="modal-body">
+            <p>试着在俯视图中找到两个 A。沿这条线竖直切开，顺着箭头看，就能看到剖视图里的内锅。斜线表示被切到的实体。</p>
+            <p>点序号或明细栏中的名称，观察同一零件在不同视图里的位置。再点一次取消选择。切到局部图，可以看清锅底与感温头接触的地方。</p>
+            <h3>图纸与尺寸</h3>
+            <p>下载的是完整 SVG 矢量图。使用 A3 横向纸张，按实际大小打印时，整机比例为 1∶2，局部图为 2∶1。标注值为教学设计尺寸，单位为毫米。屏幕缩放不改变标注值。</p>
+            <h3>绘制依据</h3>
+            <p>参考 GB/T 14689 的图幅、GB/T 4458 系列的视图和装配序号，以及
+              <a href="https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5B789BF5B537CF6F89B5D743DA71D883" target="_blank" rel="noopener">图线</a>、
+              <a href="https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=98FC4489987C8309C89CC2816AFFCE9C" target="_blank" rel="noopener">剖视图</a>、
+              <a href="https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=08588A5F3FE19F16B9EE8D5D87E064D5" target="_blank" rel="noopener">尺寸注法</a>等制图规则。标题栏和明细栏已简化。</p>
+            <p class="mb-0">零件关系参考<a href="https://www.partstown.com/modelManual/PAN-SRGA321FH_sm.pdf?v=1670975718320#page=14" target="_blank" rel="noopener">松下 SR-GA321 零件表</a>。本图展示机械式电饭煲，省略内部电路、连杆和部分紧固件，仅供读图，不能用于生产或拆修。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <img id="print-sheet" alt="电饭煲整张装配图" />
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

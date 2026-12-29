@@ -26,9 +26,9 @@
             href="https://github.com/cdNingJing/everyday-blueprints"
             target="_blank"
             rel="noopener"
-            aria-label="GitHub 开源仓库"
-            ><i class="bi bi-github"></i
-          ></a>
+            aria-label="在 GitHub 查看开源代码"
+            ><i class="bi bi-github" aria-hidden="true"></i>开源代码</a
+          >
         </div>
       </div>
     </header>
@@ -56,17 +56,26 @@
           />
           <h2>蓝牙鼠标<span class="entry-cue" aria-hidden="true"></span></h2>
         </a>
-        <a class="specimen" href="/rice-cooker/" data-id="rice-cooker">
-          <img
-            width="960"
-            height="560"
-            src="/objects/rice-cooker.webp"
-            alt=""
-            draggable="false"
-            fetchpriority="high"
-          />
-          <h2>电饭煲<span class="entry-cue" aria-hidden="true"></span></h2>
-        </a>
+        <div class="cooker-entry">
+          <a class="specimen" href="/rice-cooker/" data-id="rice-cooker">
+            <img
+              width="960"
+              height="560"
+              src="/objects/rice-cooker.webp"
+              alt=""
+              draggable="false"
+              fetchpriority="high"
+            />
+            <h2>电饭煲<span class="entry-cue" aria-hidden="true"></span></h2>
+          </a>
+          <a
+            class="btn btn-link drawing-link"
+            href="/rice-cooker-drawing/"
+            aria-label="电饭煲二维工程图"
+          >
+            <i class="bi bi-file-earmark-text" aria-hidden="true"></i>二维工程图
+          </a>
+        </div>
         <a class="specimen" href="/fan/" data-id="fan">
           <img
             width="960"
@@ -85,17 +94,15 @@
         <div class="modal-content">
           <div class="modal-header">
             <h2 class="modal-title fs-5" id="about-title">关于万物图纸</h2>
-            <button
-              type="button"
-              class="btn-close"
-              data-bs-dismiss="modal"
-              aria-label="关闭"
-            ></button>
+            <button type="button" class="btn btn-link ms-auto" data-bs-dismiss="modal">
+              <i class="bi bi-x-lg" aria-hidden="true"></i>关闭
+            </button>
           </div>
           <div class="modal-body">
             <p>
-              拖动物品可以转动视角，滚轮或双指可以放大细节。拖动时间轴，或点下方的名称跳到一处。暂停后，点编号或零件继续观察。
+              点物品打开立体模型。拖动可旋转，滚轮或双指可缩放。点「拆解」后拖动进度条，暂停时点零件名称看细节。
             </p>
+            <p>点电饭煲下方的「二维工程图」，从正面和上方看外形，再看剖面里的零件。</p>
             <p>
               每件物品都选取一种典型结构。为了看清零件，图中调整了位置、间距和展开顺序。请在屏幕上探索，不要照着图拆家电。
             </p>

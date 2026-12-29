@@ -26,6 +26,13 @@ const capture = async (name) => {
 const paths = ['cube', 'mouse', 'rice-cooker', 'fan']
 async function checkDirectory() {
   assert.equal(await page.locator('#levels').count(), 0)
+  assert.equal(
+    await page.getByRole('link', { name: '电饭煲二维工程图' }).getAttribute('href'),
+    '/rice-cooker-drawing/',
+  )
+  for (const button of await page.locator('.actions .btn, .drawing-link').all()) {
+    assert.match(await button.innerText(), /\p{Script=Han}/u)
+  }
   assert.deepEqual(
     await page.locator('.specimen').evaluateAll((items) => items.map((el) => el.dataset.id)),
     paths,
@@ -33,6 +40,14 @@ async function checkDirectory() {
   await page.waitForFunction(() =>
     [...document.querySelectorAll('.specimen img')].every((img) => img.naturalWidth > 0),
   )
+}
+async function checkVisibleButtonLabels() {
+  const missing = await page
+    .locator('button:visible, a.btn:visible')
+    .evaluateAll((items) =>
+      items.filter((item) => !/\p{Script=Han}/u.test(item.innerText)).map((item) => item.outerHTML),
+    )
+  assert.deepEqual(missing, [])
 }
 async function checkOverflow() {
   assert.equal(
@@ -53,7 +68,7 @@ try {
   await checkDirectory()
   await capture('gallery')
   await page.getByText('图鉴说明', { exact: true }).click()
-  await page.locator('.modal.show .btn-close').click()
+  await page.locator('.modal.show').getByRole('button', { name: '关闭' }).click()
   await page.locator('.modal').waitFor({ state: 'hidden' })
   for (const mobile of [false, true]) {
     if (mobile) {
@@ -75,6 +90,7 @@ try {
       assert.equal(await page.locator('#progress').isVisible(), false)
       await page.locator('button.part-callout').first().waitFor()
       assert.equal(Number(await page.locator('#progress').inputValue()), i === 0 ? 0 : 100)
+      await checkVisibleButtonLabels()
       await capture(id + (mobile ? '-mobile' : ''))
       const canvas = await page.locator('canvas').elementHandle()
       await views.last().click()
@@ -89,12 +105,14 @@ try {
       const range = page.locator('#progress')
       const value = Number(await range.inputValue())
       assert.equal(value, i === 0 ? 28.6 : 0)
+      await checkVisibleButtonLabels()
       await capture(id + (mobile ? '-parts-mobile' : '-parts'))
       await drag(range, 0.48)
       const mid = Number(await range.inputValue())
       assert.ok(mid > value * 0.3 && mid < Number(await range.getAttribute('max')) * 0.7)
       const player = page.locator('#play')
       await player.click()
+      await checkVisibleButtonLabels()
       await page.waitForTimeout(450)
       await player.click()
       await page.locator('#part-callouts').waitFor()
@@ -130,6 +148,7 @@ try {
         assert.equal(await page.locator('#part').textContent(), '零件 #' + number)
         await page.locator('#isolate').click()
         await page.waitForTimeout(200)
+        await checkVisibleButtonLabels()
         await capture(id + '-detail' + (mobile ? '-mobile' : ''))
         await drag(page.locator('canvas'), 0.64)
         await page.locator('#reset').click()
