@@ -8,3 +8,14 @@ body:has(#nl-badge-frame) #app footer {
 body:has(#nl-badge-frame) #objects {
   padding-bottom: 82px;
 }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

@@ -30,8 +30,20 @@ export function bindViews(change: (parts: boolean) => void) {
     button.onclick = () => {
       const next = button.dataset.view === 'parts'
       if (next === isPartsView()) return
-      selectView(next)
-      change(next)
+      const apply = () => {
+        selectView(next)
+        change(next)
+      }
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches)
+        apply()
+      else {
+        const transition = document.startViewTransition(apply)
+        // Resizing or starting a second gesture can cancel the visual transition.
+        // Chrome still runs the state update.
+        void transition.ready.catch((error: DOMException) => {
+          if (!['AbortError', 'InvalidStateError'].includes(error.name)) throw error
+        })
+      }
     }
   }
   // Leave the first product image in place until the canvas has a rendered frame.

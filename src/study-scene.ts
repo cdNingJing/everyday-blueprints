@@ -66,6 +66,7 @@ export function createStudyScene(
   )
   let inView: number[] = []
   let panoramic = false
+  let isolated = false
   const labels = createCallouts(
     sample,
     (i) => [ordinal(i), parts[i].name],
@@ -102,7 +103,7 @@ export function createStudyScene(
     target: new T.Vector3(),
   }
   function annotate() {
-    labels(paused && !dragging, index, active < 0 ? undefined : active)
+    labels(paused && !dragging && !isolated, index, active < 0 ? undefined : active)
   }
   function setPaused(value: boolean) {
     paused = value
@@ -121,6 +122,7 @@ export function createStudyScene(
     preserveFrame = false,
   ) {
     panoramic = wide > 0.5
+    isolated = isolate
     active = selection
     const phase = (p / 100) * (stages.length - 1)
     const interval = Math.min(Math.floor(phase), stages.length - 2)

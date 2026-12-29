@@ -1,0 +1,77 @@
+/* The first composition mirrors the whole-object canvas and its header.
+   Percentages below fit the transparent WebP's 90% drawing area. */
+html,
+body {
+  background: #202731;
+  color-scheme: dark;
+  margin: 0;
+}
+#poster {
+  --header: calc(clamp(20px, 4.5vh, 64px) + 42px);
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 60% 40%, #475564 0%, #27303a 51%, #12171d 100%);
+}
+#poster div {
+  position: absolute;
+  top: calc(var(--header) + (100% - var(--header)) * 0.03);
+  height: calc((100% - var(--header)) * 0.86);
+  left: 3%;
+  width: 94%;
+  container-type: size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+#poster img {
+  height: min(95.56cqh, var(--by-width));
+  width: auto;
+  max-width: none;
+}
+#poster[data-id='fan'] {
+  --by-width: 150cqw;
+}
+#poster[data-id='rice-cooker'] {
+  --by-width: 80.1cqw;
+}
+#poster[data-id='cube'] img {
+  height: min(88.2cqh, 92.2cqw);
+}
+#poster[data-id='mouse'] img {
+  height: min(72.4cqh, 54.8cqw);
+  transform: translateY(6.95%);
+}
+@media (max-width: 700px) {
+  #poster {
+    --header: 61px;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  #poster div {
+    top: var(--header);
+    left: 0;
+    width: 100%;
+    height: calc(100% - var(--header) - 120px);
+  }
+}
+@media (max-width: 700px) and (max-height: 650px) and (orientation: portrait) {
+  #poster {
+    --header: 51px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #poster {
+    --header: 51px;
+  }
+  #poster div {
+    top: var(--header);
+    height: calc((100% - var(--header)) * 0.98);
+  }
+}
+@media (max-width: 350px) {
+  #poster {
+    --header: 46px;
+  }
+}

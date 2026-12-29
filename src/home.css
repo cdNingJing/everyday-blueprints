@@ -64,7 +64,13 @@
   align-self: center;
 }
 
+main.wrap {
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - clamp(74px, 11vh, 116px));
+}
 #objects {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: auto;
@@ -157,12 +163,24 @@ a:focus-visible,
     gap: 12px;
   }
   #objects {
-    padding-top: 5vh;
-    gap: 6vh 3vw;
+    padding-top: 0;
+    gap: 8svh 3vw;
+    padding-bottom: 10svh;
+  }
+  .specimen {
+    grid-template-rows: min(40vw, 27svh) auto;
+    align-items: center;
+    gap: 2vh;
   }
   .specimen img {
-    height: 30vw;
+    height: min(39vw, 27svh);
     object-fit: cover;
+  }
+  [data-id='mouse'] img {
+    height: min(30vw, 25svh);
+  }
+  [data-id='rice-cooker'] img {
+    height: min(34vw, 25svh);
   }
   .specimen h2 {
     font-size: clamp(16px, 3.8vw, 20px);
@@ -175,6 +193,9 @@ a:focus-visible,
   }
 }
 @media (max-width: 720px) and (orientation: landscape) {
+  main.wrap {
+    min-height: calc(100svh - 56px);
+  }
   .site-header .wrap {
     min-height: 56px;
   }
@@ -183,11 +204,12 @@ a:focus-visible,
     gap: 3vh 4vw;
     padding-bottom: 20px;
   }
-  .specimen img {
+  #objects .specimen img {
     height: 30vh;
     object-fit: contain;
   }
   .specimen {
+    grid-template-rows: 1fr auto;
     gap: 4px;
   }
 }

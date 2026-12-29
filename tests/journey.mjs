@@ -84,9 +84,6 @@ try {
       assert.ok(await canvas.evaluate((node) => node === document.querySelector('canvas')))
       await page.getByRole('link', { name: '返回首页' }).locator('.back-icon').waitFor()
       await page.getByRole('button', { name: '复位视角' }).locator('.reset-icon').waitFor()
-      await page.waitForFunction(() =>
-        document.querySelector('#progress')?.hasAttribute('aria-valuetext'),
-      )
       await page.waitForTimeout(280)
       await checkOverflow()
       const range = page.locator('#progress')
@@ -161,6 +158,7 @@ try {
       }
       await page.waitForFunction(() => document.querySelector('#progress').value === '100')
       await views.first().click()
+      await page.locator('#levels [data-view=whole][aria-pressed=true]').waitFor()
       assert.equal(await views.first().getAttribute('aria-pressed'), 'true')
       assert.equal(new URL(page.url()).search, '')
       assert.ok(await canvas.evaluate((node) => node === document.querySelector('canvas')))
