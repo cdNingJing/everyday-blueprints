@@ -1,17 +1,23 @@
 import 'bootstrap/dist/css/bootstrap.min.css'
+import '../../src/player.css'
 import './style.css'
-import layers from 'bootstrap-icons/icons/layers-half.svg?raw'
+import { renderPlayer } from '../../src/player-shell'
+import { parts } from './annotations'
 import play from 'bootstrap-icons/icons/play-fill.svg?raw'
 import pause from 'bootstrap-icons/icons/pause-fill.svg?raw'
-import { DRAG_ICON, RESET_ICON } from '../../src/navigation-icons'
-import full from 'bootstrap-icons/icons/fullscreen.svg?raw'
-import normal from 'bootstrap-icons/icons/fullscreen-exit.svg?raw'
-import mouse from 'bootstrap-icons/icons/mouse.svg?raw'
 import { createStudio } from './scene'
 import { ease, topAngle } from './model'
-import { setupExhibitNavigation, showStaticPreview } from '../../src/exhibit'
+import { showStaticPreview } from '../../src/exhibit'
 
-const showParts = setupExhibitNavigation()
+const showParts = renderPlayer(
+  '三阶魔方',
+  'CUBE ANATOMY',
+  `<svg aria-hidden="true" viewBox="0 0 40 44" width="36">
+            <path fill="currentColor" d="M1 14 18.5 24V43L1 33ZM39 14 21.5 24V43L39 33Z" />
+            <path fill="var(--accent)" d="M1 10.5 20 0 39 10.5 20 21Z" />
+          </svg>`,
+  '',
+)
 const stages = [
   ['整装', '完整装配', '8 个角块、12 个棱块、6 个中心块。转来转去，方块为什么不会掉下来？'],
   ['转层', '顶层旋转', '顶层的 4 个棱块和 4 个角块跟着中心块转。点「转层透视」，找找谁没动。'],
@@ -34,10 +40,12 @@ function initializePlayer() {
   const canvas = byId('studio') as HTMLCanvasElement
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true })
   if (!gl) return showStaticPreview('cube', showParts)
-  const studio = createStudio(canvas, gl)
+  const studio = createStudio(canvas, gl, pauseMotion, replayPart)
+  let featured = -1,
+    scrubbing = false
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const inside = byId('inside')
-  inside.querySelector('span')!.innerHTML = layers
+  inside.lastChild!.textContent = '转层透视'
   let lens = 0,
     lensFrame = 0
   let frame = 0,
@@ -53,6 +61,7 @@ function initializePlayer() {
   function pauseMotion() {
     cancelAnimationFrame(frame)
     playing = false
+    studio.setPaused(!scrubbing)
     setButtonIcon(player, play, progress >= 100 ? '重新播放' : '播放')
   }
   function displayProgress(p: number) {
@@ -61,36 +70,52 @@ function initializePlayer() {
     slider.value = String(p)
     byId('percent').textContent = String(Math.round(p))
     byId('timeline').style.setProperty('--p', p + '%')
-    byId('shadow').style.opacity = String(1 - 0.7 * ease(p, 22, 38) + 0.28 * ease(p, 93, 100))
-    byId('mode').textContent = [
-      '装配状态',
-      '层转运动  ·  ' + Math.round(topAngle(p)) + '°',
-      '分解示意',
-      '局部示意',
-      '分解示意',
-      '分解示意',
-      '剖面示意',
-      '轴架细节',
-    ][index]
+    byId('mode').textContent =
+      featured >= 0
+        ? '单件观察'
+        : [
+            '装配状态',
+            '层转运动  ·  ' + Math.round(topAngle(p)) + '°',
+            '分解示意',
+            '局部示意',
+            '分解示意',
+            '分解示意',
+            '剖面示意',
+            '轴架细节',
+          ][index]
     if (index !== stage) {
       stage = index
-      byId('part').textContent = '0' + (stage + 1)
 
       labels.forEach((el, i) => el.setAttribute('aria-current', i === stage ? 'step' : 'false'))
     }
+    byId('part').textContent = featured >= 0 ? '零件 #0' + (featured + 1) : '步骤 0' + (index + 1)
     inside.hidden = p > 22
     const [, title, copy] =
-      lens > 0.5 && p <= 22
-        ? ['', '转层透视', '蓝色卡脚随顶层转动，橙色轴架保持不动。部分卡脚已隐去。']
-        : stages[index]
-    if (byId('chapter').textContent !== title) {
+      featured >= 0
+        ? ['', parts[featured][0], parts[featured][1]]
+        : lens > 0.5 && p <= 22
+          ? ['', '转层透视', '蓝色卡脚随顶层转动，橙色轴架保持不动。部分卡脚已隐去。']
+          : stages[index]
+    if (byId('chapter').textContent !== title || byId('caption').textContent !== copy) {
       byId('chapter').textContent = title
       byId('caption').textContent = copy
     }
     slider.setAttribute('aria-valuetext', title + ' ' + Math.round(p) + '%')
     studio.updatePose(p, lens)
   }
+  function replayPart(id: number) {
+    pauseMotion()
+    cancelAnimationFrame(lensFrame)
+    studio.resetView()
+    featured = id
+    lens = id >= 7 ? 1 : 0
+    inside.setAttribute('aria-pressed', String(lens === 1))
+    const [, , start, end] = parts[id]
+    displayProgress(start)
+    moveToProgress(end, true, true)
+  }
   inside.onclick = () => {
+    featured = -1
     pauseMotion()
     cancelAnimationFrame(lensFrame)
     const to = inside.getAttribute('aria-pressed') === 'true' ? 0 : 1
@@ -105,11 +130,12 @@ function initializePlayer() {
     }
     lensFrame = requestAnimationFrame(revealInside)
   }
-  function moveToProgress(destination: number, auto = false) {
+  function moveToProgress(destination: number, auto = false, clip = false) {
+    if (!clip) featured = -1
     pauseMotion()
     const start = progress
     const duration = auto
-      ? (destination - start) * 270
+      ? (destination - start) * (clip ? 435 : 270)
       : reduced.matches
         ? 0
         : Math.min(1800, 450 + Math.abs(destination - start) * 18)
@@ -119,6 +145,7 @@ function initializePlayer() {
       return
     }
     playing = true
+    studio.setPaused(false)
     setButtonIcon(player, pause, '暂停')
     const t = performance.now()
     function animate(now: number) {
@@ -138,29 +165,21 @@ function initializePlayer() {
     document.querySelector('nav')!.append(button)
     return button
   })
-  byId('hand').innerHTML = DRAG_ICON
-  byId('mouse').innerHTML = mouse
-  if (matchMedia('(pointer:coarse)').matches) {
-    byId('zoom').textContent = '双指缩放'
-    byId('pan').textContent = '双指平移'
-  }
-  byId('reset').innerHTML = RESET_ICON
   byId('reset').onclick = studio.resetView
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pauseMotion()
   })
-  byId('full').innerHTML = full
-  byId('full').hidden = !document.fullscreenEnabled
-  byId('full').onclick = async () => {
-    if (document.fullscreenElement) await document.exitFullscreen()
-    else await document.documentElement.requestFullscreen()
+  slider.onpointerdown = () => {
+    scrubbing = true
+    pauseMotion()
   }
-  document.addEventListener('fullscreenchange', () =>
-    document.fullscreenElement
-      ? setButtonIcon(byId('full'), normal, '退出全屏')
-      : setButtonIcon(byId('full'), full, '全屏'),
-  )
-  slider.onpointerdown = pauseMotion
+  for (const type of ['pointerup', 'pointercancel', 'blur'])
+    window.addEventListener(type, () => {
+      if (scrubbing) {
+        scrubbing = false
+        studio.setPaused(!playing)
+      }
+    })
   slider.addEventListener('keydown', (e) => {
     const delta = ['ArrowRight', 'ArrowUp'].includes(e.key)
       ? 1
@@ -169,10 +188,12 @@ function initializePlayer() {
         : 0
     if (!delta || e.shiftKey) return
     e.preventDefault()
+    featured = -1
     displayProgress(Math.min(100, Math.max(slider.valueAsNumber + delta, 0)))
     pauseMotion()
   })
   slider.oninput = () => {
+    featured = -1
     displayProgress(slider.valueAsNumber)
     pauseMotion()
   }

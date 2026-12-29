@@ -456,10 +456,10 @@ export function createTelevision(): Exhibit {
     offsets.push(offset)
     return object
   }
-  const graphite = finish(0x30343a, 0.6, 0.27)
+  const graphite = finish(0x8895a4, 0.49, 0.28)
   const dark = finish(0x101116)
   const alu = finish(0xb3bcc5, 0.64, 0.28)
-  const housing = finish(0x26292e, 0.14, 0.51)
+  const housing = finish(0x58606a, 0.14, 0.51)
   const bezel = assemble(
     '前框',
     '沿着屏幕四周围成一圈，压住面板边缘，也保护薄薄的玻璃。',

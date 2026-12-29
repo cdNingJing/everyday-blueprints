@@ -1,9 +1,9 @@
 :root {
-  --paper: #f4f4f0;
-  --ink: #222622;
-  --sub: #646761;
-  --accent: #ec5625;
-  --line: #dcddd7;
+  --paper: #222b35;
+  --ink: #f3f5f8;
+  --sub: #b2bac6;
+  --accent: #ff7442;
+  --line: #ffffff20;
   --bs-body-font-family:
     'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
   --bs-body-color: var(--ink);
@@ -23,55 +23,47 @@ input:focus-visible {
   box-shadow: none;
 }
 .levels {
-  padding: 4px;
-  background: #e8e9e4;
-  border-radius: 14px;
-  gap: 3px;
+  gap: clamp(12px, 2vw, 32px);
 }
 .levels.btn-group > .btn.level:nth-child(n) {
-  border-radius: 10px;
+  border-radius: 0;
+  border: 0;
+  margin: 0;
+  padding: 0 2px;
+  height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 41px;
-  padding: 0 18px;
+  gap: 7px;
   font-size: 15px;
-  font-weight: 600;
-  border: 0;
-  margin: 0;
+  font-weight: 500;
+  color: var(--sub);
 }
-.level[aria-pressed='true'] {
-  background: var(--ink);
-  color: #fff;
-  box-shadow: 0 2px 3px #23291b19;
+.levels .btn.level[aria-pressed='true']:nth-child(n) {
+  color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
 }
-.level[aria-pressed='false']:hover {
-  background: #fafaf8;
-}
-.levels .level:disabled {
-  color: #a3a59e;
-  opacity: 1;
-  font-weight: 400;
+.levels .btn.level[aria-pressed='false']:hover {
+  color: white;
 }
 .level i {
   font-size: 17px;
   line-height: 1;
 }
-@media (max-width: 880px) {
-  .levels.btn-group > .btn.level:nth-child(n) {
-    padding: 0 12px;
-  }
+.levels .btn.level:disabled {
+  opacity: 0.48;
 }
-@media (max-width: 540px) {
-  #levels,
+@media (max-width: 850px) {
   .levels {
+    display: flex;
     width: 100%;
+    gap: 0;
+    justify-content: space-between;
   }
   .levels.btn-group > .btn.level:nth-child(n) {
-    padding: 0;
-    gap: 5px;
     font-size: 14px;
+    flex: none;
+    gap: 5px;
   }
   .level i {
     font-size: 15px;
@@ -79,8 +71,8 @@ input:focus-visible {
 }
 @media (max-width: 365px) {
   .levels.btn-group > .btn.level:nth-child(n) {
-    gap: 3px;
     font-size: 13px;
+    gap: 3px;
   }
   .level i {
     font-size: 13px;

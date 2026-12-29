@@ -179,7 +179,7 @@ export function createDerailleur(): Exhibit {
   const moves: ((p: number) => void)[] = []
   const black = metal(0x2c3136, 0.46, 0.36)
   const shadow = metal(0x080a0b, 0.15, 0.53)
-  const graphite = metal(0x535d65, 0.58, 0.32)
+  const graphite = metal(0x65727a, 0.56, 0.32)
   const titanium = metal(0x919da7, 0.68, 0.28)
   const silver = metal(0xd6dcdf, 0.68, 0.24)
   const satin = metal(0xbec7cd, 0.72, 0.31)
@@ -235,7 +235,7 @@ export function createDerailleur(): Exhibit {
   function pulley(parent: THREE.Group, center: Point, teeth: number) {
     const wheel = subassembly(parent, ...center)
     const { section, r } = sprocket(teeth)
-    solid(wheel, metal(0x404951, 0.53, 0.36), section, 0, 2.05, 0.22, 4)
+    solid(wheel, metal(0x909ea8, 0.54, 0.33), section, 0, 2.05, 0.22, 4)
     for (const side of [-1, 1]) {
       collar(wheel, black, r - 4.7, side * 1.25, 0.62, r - 6.4)
       collar(wheel, titanium, r - 5.1, side * 1.57, 0.12, r - 5.39)
@@ -787,7 +787,7 @@ export function createDerailleur(): Exhibit {
   return {
     root,
     parts,
-    view: [0.56, 0.67, 1],
+    view: [0.39, 0.55, 1],
     pose(progress) {
       const p = THREE.MathUtils.clamp(1 - progress, 0, 1)
       for (const move of moves) move(p * 7)

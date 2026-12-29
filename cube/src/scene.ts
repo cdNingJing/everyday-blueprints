@@ -4,7 +4,12 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createModel } from './model'
 
-export function createStudio(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
+export function createStudio(
+  canvas: HTMLCanvasElement,
+  gl: WebGL2RenderingContext,
+  pause: () => void,
+  replay: (id: number) => void,
+) {
   const renderer = new T.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio * 1.25, 2))
   renderer.toneMapping = T.NeutralToneMapping
@@ -82,10 +87,11 @@ export function createStudio(canvas: HTMLCanvasElement, gl: WebGL2RenderingConte
   model.positionAllComponents(0)
   let inside = 0
   let pose = 0
-  const annotate = createAnnotations(camera, model)
+  const annotate = createAnnotations(renderer, camera, model, replay)
+  let paused = false,
+    dragging = false
   let size = 1,
     aspect = 1
-  const axes = [...document.querySelectorAll<SVGGElement>('#axes g')]
   function render() {
     const half = Math.max(2.76, 2.64 / aspect) * size
     camera.top = half
@@ -94,18 +100,16 @@ export function createStudio(canvas: HTMLCanvasElement, gl: WebGL2RenderingConte
     camera.right = half * aspect
     camera.updateProjectionMatrix()
     renderer.render(scene, camera)
-    annotate(pose, canvas.clientWidth, canvas.clientHeight, inside)
-    const inverse = camera.quaternion.clone().invert()
-    axes.forEach((g, i) => {
-      const v = new T.Vector3().setComponent(i, 1).applyQuaternion(inverse)
-      g.querySelector('line')!.setAttribute('x2', String(v.x * 24))
-      g.querySelector('line')!.setAttribute('y2', String(-v.y * 24))
-      g.querySelector('text')!.setAttribute(
-        'transform',
-        'translate(' + v.x * 34 + ' ' + -v.y * 34 + ')',
-      )
-    })
+    annotate(paused && !dragging, pose, inside)
   }
+  controls.addEventListener('start', () => {
+    dragging = true
+    pause()
+  })
+  controls.addEventListener('end', () => {
+    dragging = false
+    annotate(paused, pose, inside)
+  })
   function updatePose(progress: number, lens = 0) {
     inside = lens
     pose = progress
@@ -123,5 +127,12 @@ export function createStudio(canvas: HTMLCanvasElement, gl: WebGL2RenderingConte
   })
   observer.observe(canvas)
   canvas.addEventListener('webglcontextrestored', render)
-  return { updatePose, resetView: () => controls.reset() }
+  return {
+    updatePose,
+    setPaused(value: boolean) {
+      paused = value
+      annotate(value && !dragging, pose, inside)
+    },
+    resetView: () => controls.reset(),
+  }
 }

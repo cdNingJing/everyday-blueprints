@@ -25,8 +25,13 @@ export function createSurfaceSampler<Id>(
     })
     const meshes: { mesh: T.Mesh; source: T.Mesh }[] = []
     item.object.traverse((source) => {
-      if (!(source instanceof T.Mesh)) return
+      if (
+        !(source instanceof T.Mesh) ||
+        (!source.material.colorWrite && !Array.isArray(source.material))
+      )
+        return
       const mesh = new T.Mesh(source.geometry, material)
+      mesh.morphTargetInfluences = source.morphTargetInfluences
       mesh.matrixAutoUpdate = false
       mesh.matrix = source.matrixWorld
       scene.add(mesh)

@@ -4,18 +4,16 @@ import { catalogue } from './catalogue'
 import { OPEN_ICON } from './navigation-icons'
 import './home.css'
 const grid = document.querySelector('#objects')!
-document.querySelector('#count')!.textContent = String(catalogue.length).padStart(2, '0')
 grid.innerHTML = catalogue
   .map(
     ({ id, name, question }, i) =>
-      `<a class="card specimen" data-id="${id}">
+      `<a class="specimen" data-id="${id}">
    <div class="figure-box">
-    <span class="serial">FIG. ${String(i + 1).padStart(2, '0')}</span>
     <img width="960" height="560" src="/objects/${id}.webp" alt="" draggable="false">
     <img width="960" height="560" src="/objects/${id}-parts.webp" alt="" draggable="false">
    </div>
    <div class="caption">
-     <div><h2>${name}</h2><p>${question}</p></div>
+     <div><h2><span class="serial" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${name}</h2><p>${question}</p></div>
      <span class="entry-cue">${OPEN_ICON}</span>
    </div>
  </a>`,

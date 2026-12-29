@@ -398,5 +398,5 @@ export function createModel() {
       0.22 * ease(p, 94, 100)
     )
   }
-  return { root, top, pair, movable, positionAllComponents }
+  return { root, top, pair, movable, centers, hub, upperFeet, fixedFeet, positionAllComponents }
 }
