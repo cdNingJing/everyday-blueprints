@@ -7,7 +7,7 @@ import zoom from 'bootstrap-icons/icons/zoom-in.svg?raw'
 import close from 'bootstrap-icons/icons/x-lg.svg?raw'
 import { catalogue, loadExhibit } from './catalogue'
 import { renderPlayer } from './player-shell'
-import { showStaticPreview } from './exhibit'
+import { showStaticPreview, bindViews, isPartsView, selectView } from './exhibit'
 import { createStudyScene, ordinal } from './study-scene'
 import { stageAtPosition } from './studies/types'
 import { studies, symbolFor } from './studies/catalogue'
@@ -109,6 +109,13 @@ async function start() {
   function choose(i: number) {
     pausePlayback()
     if (i < 0 && selected < 0) return
+    if (!isPartsView() && i >= 0) {
+      selected = i
+      selectView(true)
+      scene.resize()
+      replaySelectedPart()
+      return
+    }
     const refit = solo
     selected = selected === i ? -1 : i
     solo = false
@@ -122,7 +129,8 @@ async function start() {
     scene.reset()
     show(progress)
   }
-  el('replay').onclick = () => {
+  el('replay').onclick = replaySelectedPart
+  function replaySelectedPart() {
     const [start, end] = study.clips[selected]
     cancelAnimationFrame(zoomFrame)
     overview = 0
@@ -168,6 +176,7 @@ async function start() {
     animation = requestAnimationFrame(move)
   }
   function togglePlayback() {
+    if (!isPartsView()) selectView(true)
     if (playing) pausePlayback()
     else goTo(100, true)
   }
@@ -233,6 +242,16 @@ async function start() {
   scene.resize()
   show(progress)
   pausePlayback()
+  bindViews((parts) => {
+    pausePlayback()
+    cancelAnimationFrame(zoomFrame)
+    overview = 0
+    wide.setAttribute('aria-pressed', 'false')
+    clearSelection()
+    scene.resize()
+    show(parts ? 0 : 100)
+    pausePlayback()
+  })
   new ResizeObserver(() => {
     scene.resize()
     draw()

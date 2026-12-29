@@ -7,7 +7,7 @@ import play from 'bootstrap-icons/icons/play-fill.svg?raw'
 import pause from 'bootstrap-icons/icons/pause-fill.svg?raw'
 import { createStudio } from './scene'
 import { ease, topAngle } from './model'
-import { showStaticPreview } from '../../src/exhibit'
+import { showStaticPreview, bindViews, isPartsView, selectView } from '../../src/exhibit'
 
 const showParts = renderPlayer(
   '三阶魔方',
@@ -104,6 +104,7 @@ function initializePlayer() {
     studio.updatePose(p, lens)
   }
   function replayPart(id: number) {
+    if (!isPartsView()) selectView(true)
     pauseMotion()
     cancelAnimationFrame(lensFrame)
     studio.resetView()
@@ -198,6 +199,7 @@ function initializePlayer() {
     pauseMotion()
   }
   function togglePlayback() {
+    if (!isPartsView()) selectView(true)
     if (playing) return pauseMotion()
     if (progress >= 100) displayProgress(0)
     moveToProgress(100, true)
@@ -211,5 +213,15 @@ function initializePlayer() {
   })
   displayProgress(showParts ? stops[2] : stops[0])
   pauseMotion()
+  bindViews((parts) => {
+    pauseMotion()
+    cancelAnimationFrame(lensFrame)
+    lens = 0
+    featured = -1
+    inside.setAttribute('aria-pressed', 'false')
+    studio.resetView()
+    displayProgress(parts ? stops[2] : 0)
+    pauseMotion()
+  })
 }
 initializePlayer()

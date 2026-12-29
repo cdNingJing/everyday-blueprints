@@ -7,7 +7,7 @@ import { clips } from './clips'
 import { PARTS, type PartId, stages, ease, stageAt, taskAt } from './assembly'
 import mouseSymbol from './mouse.svg?raw'
 import { renderPlayer } from '../../src/player-shell'
-import { showStaticPreview } from '../../src/exhibit'
+import { showStaticPreview, bindViews, isPartsView, selectView } from '../../src/exhibit'
 
 const showParts = renderPlayer(
   '蓝牙鼠标',
@@ -77,6 +77,7 @@ function initializePlayer() {
     ).padStart(2, '0')
   }
   function replayPart(id: PartId, name: string) {
+    if (!isPartsView()) selectView(true)
     pauseMotion()
     cancelAnimationFrame(lensFrame)
     lens = 0
@@ -173,6 +174,7 @@ function initializePlayer() {
     pauseMotion()
   }
   function togglePlayback() {
+    if (!isPartsView()) selectView(true)
     if (playing) return pauseMotion()
     if (progress >= 100) displayProgress(0)
     moveToProgress(100, true)
@@ -186,5 +188,15 @@ function initializePlayer() {
   })
   displayProgress(showParts ? stops[0] : stops[stops.length - 1])
   pauseMotion()
+  bindViews((parts) => {
+    pauseMotion()
+    cancelAnimationFrame(lensFrame)
+    lens = 0
+    featured = undefined
+    inside.setAttribute('aria-pressed', 'false')
+    studio.resetView()
+    displayProgress(parts ? 0 : 100)
+    pauseMotion()
+  })
 }
 initializePlayer()

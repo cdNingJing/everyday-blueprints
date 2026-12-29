@@ -19,6 +19,10 @@ export function renderPlayer(name: string, subtitle: string, symbol: string, det
           ${symbol}
           <h1>${name}<small>${subtitle}</small></h1>
         </div>
+        <div id="levels" class="btn-group" role="group" aria-label="查看方式">
+          <button class="btn" type="button" data-view="whole">观察</button>
+          <button class="btn" type="button" data-view="parts">拆解</button>
+        </div>
         <div class="tools d-flex align-items-center">
           <button class="btn tool" id="inside" aria-pressed="false"><span></span>全景</button>
           <button class="btn tool" id="reset" aria-label="复位视角" title="复位视角"></button>

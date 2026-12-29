@@ -4,10 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>万物图纸 · 日常物品图鉴</title>
-    <meta
-      name="description"
-      content="从魔方到液晶电视，转一转、拆开看。用交互式三维图鉴认识六件日常物品的内部结构。"
-    />
+    <meta name="description" content="转动三阶魔方，观察蓝牙鼠标、电饭煲与电风扇的装配关系。" />
+    <link rel="stylesheet" href="/src/home.css" />
     <link rel="icon" href="/mark.svg" />
   </head>
   <body>
@@ -18,7 +16,6 @@
             >万物图纸<small>EVERYDAY BLUEPRINTS</small></span
           >
         </h1>
-        <div id="levels"></div>
         <div class="actions d-flex align-items-center">
           <button type="button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#about">
             图鉴说明
@@ -30,13 +27,58 @@
             target="_blank"
             rel="noopener"
             aria-label="GitHub 开源仓库"
-            ><i class="bi bi-github"></i><span>GitHub</span></a
-          >
+            ><i class="bi bi-github"></i
+          ></a>
         </div>
       </div>
     </header>
     <main class="wrap">
-      <section id="objects" aria-label="物品目录"></section>
+      <section id="objects" aria-label="物品目录">
+        <a class="specimen" href="/cube/" data-id="cube">
+          <img
+            width="960"
+            height="560"
+            src="/objects/cube.webp"
+            alt=""
+            draggable="false"
+            fetchpriority="high"
+          />
+          <h2>三阶魔方<span class="entry-cue" aria-hidden="true"></span></h2>
+        </a>
+        <a class="specimen" href="/mouse/" data-id="mouse">
+          <img
+            width="960"
+            height="560"
+            src="/objects/mouse.webp"
+            alt=""
+            draggable="false"
+            fetchpriority="high"
+          />
+          <h2>蓝牙鼠标<span class="entry-cue" aria-hidden="true"></span></h2>
+        </a>
+        <a class="specimen" href="/rice-cooker/" data-id="rice-cooker">
+          <img
+            width="960"
+            height="560"
+            src="/objects/rice-cooker.webp"
+            alt=""
+            draggable="false"
+            fetchpriority="high"
+          />
+          <h2>电饭煲<span class="entry-cue" aria-hidden="true"></span></h2>
+        </a>
+        <a class="specimen" href="/fan/" data-id="fan">
+          <img
+            width="960"
+            height="560"
+            src="/objects/fan.webp"
+            alt=""
+            draggable="false"
+            fetchpriority="high"
+          />
+          <h2>电风扇<span class="entry-cue" aria-hidden="true"></span></h2>
+        </a>
+      </section>
     </main>
     <div id="about" class="modal fade" tabindex="-1" aria-labelledby="about-title">
       <div class="modal-dialog modal-dialog-centered">
@@ -51,7 +93,6 @@
             ></button>
           </div>
           <div class="modal-body">
-            <p>「观察」从整机开始，「拆解」先看零件。</p>
             <p>
               拖动物品可以转动视角，滚轮或双指可以放大细节。拖动时间轴，或点下方的名称跳到一处。暂停后，点编号或零件继续观察。
             </p>
@@ -59,7 +100,7 @@
               每件物品都选取一种典型结构。为了看清零件，图中调整了位置、间距和展开顺序。请在屏幕上探索，不要照着图拆家电。
             </p>
             <p class="mb-0">
-              「运行」「推理」「创造」暂未开放。<a
+              <a
                 href="https://github.com/cdNingJing/everyday-blueprints#readme"
                 target="_blank"
                 rel="noopener"

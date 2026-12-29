@@ -665,3 +665,94 @@ output small {
   background: #101923;
   box-shadow: inset 0 0 0 1px var(--accent);
 }
+#levels {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  border-radius: 30px;
+  background: #11182073;
+  padding: 3px;
+  gap: 2px;
+}
+#levels.btn-group > .btn:nth-child(n) {
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  margin: 0;
+  padding: 7px 19px;
+  color: var(--quiet);
+  border-radius: 25px;
+}
+#levels .btn:hover {
+  background: #ffffff12;
+}
+#levels.btn-group > .btn[aria-pressed='true']:nth-child(n) {
+  background: var(--ink);
+  color: #15202c;
+  font-weight: 650;
+}
+body[data-view='whole'] #inside,
+body[data-view='whole'] article,
+body[data-view='whole'] footer {
+  display: none;
+}
+body[data-view='whole'] #viewport {
+  inset: 3% 3% 11%;
+}
+body[data-view='whole'] .tips {
+  bottom: 5%;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  #levels {
+    bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  #levels.btn-group > .btn:nth-child(n) {
+    font-size: 13px;
+    padding: 7px 16px;
+  }
+  body[data-view='whole'] main {
+    margin-bottom: 72px;
+  }
+  body[data-view='whole'] #viewport {
+    inset: 0 0 48px;
+  }
+  body[data-view='whole'] .tips {
+    bottom: 20px;
+  }
+  body[data-view='parts'] footer {
+    margin-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 540px) and (orientation: portrait) {
+  body[data-view='parts'] #levels {
+    bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+  body[data-view='parts'] .tips {
+    display: none !important;
+  }
+  body[data-view='parts'] footer {
+    margin-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #levels.btn-group > .btn:nth-child(n) {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  body[data-view='whole'] #viewport {
+    inset: 0 3% 2%;
+  }
+}
+@media (max-width: 680px) and (orientation: landscape) {
+  .identity > svg,
+  .identity .vr,
+  #inside svg {
+    display: none;
+  }
+  .tools {
+    gap: 3px;
+  }
+  #inside {
+    padding-inline: 8px;
+  }
+}

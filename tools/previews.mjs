@@ -15,7 +15,7 @@ try {
   await mkdir('public/objects', { recursive: true })
   for (const id of process.argv.length > 2
     ? process.argv.slice(2)
-    : ['cube', 'mouse', 'rice-cooker', 'fan', 'derailleur', 'television']) {
+    : ['cube', 'mouse', 'rice-cooker', 'fan']) {
     const frames = await page.evaluate(async (slug) => {
       const { renderObjectViews } = await import('/tools/render.ts')
       return renderObjectViews(slug)
