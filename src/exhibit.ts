@@ -11,7 +11,7 @@ export function setupExhibitNavigation() {
   return showParts
 }
 
-export function showStaticPreview(slug: 'cube' | 'mouse', showParts: boolean) {
+export function showStaticPreview(slug: string, showParts: boolean) {
   document.querySelector('.tools')!.classList.add('d-none')
   document.querySelector('footer')!.classList.add('d-none')
   const main = document.querySelector('main')!

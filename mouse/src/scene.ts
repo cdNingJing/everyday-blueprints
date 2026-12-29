@@ -1,5 +1,5 @@
-import { createCallouts } from './callouts'
-import { createSurfaceSampler } from './visible-parts'
+import { createMouseCallouts } from './callouts'
+import { createSurfaceSampler } from '../../src/visible-parts'
 import { createBench } from './shadows'
 import { createLabels } from './labels'
 import * as T from 'three'
@@ -78,7 +78,17 @@ export function createStudio(
   const model = createAssembly()
   scene.add(model.rig)
   const updateBench = createBench(model)
-  const updateCallouts = createCallouts(createSurfaceSampler(renderer, model, camera))
+  const updateCallouts = createMouseCallouts(
+    createSurfaceSampler(
+      renderer,
+      model.all.map((item) => ({
+        id: item.id,
+        object: item.object,
+        isVisible: () => item.materials[0].opacity > 0.15,
+      })),
+      camera,
+    ),
+  )
   let paused = false,
     selected = false,
     featured: PartId | undefined

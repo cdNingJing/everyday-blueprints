@@ -84,61 +84,58 @@ try {
       await page.locator('#progress').waitFor()
       await page.getByRole('link', { name: '返回首页' }).locator('.back-icon').waitFor()
       await page.getByRole('button', { name: '复位视角' }).locator('.reset-icon').waitFor()
-      if (i >= 2) await page.locator('#labels button').first().waitFor()
-      else
-        await page.waitForFunction(() =>
-          document.querySelector('#progress')?.hasAttribute('aria-valuetext'),
-        )
+      await page.waitForFunction(() =>
+        document.querySelector('#progress')?.hasAttribute('aria-valuetext'),
+      )
       await page.waitForTimeout(280)
       await checkOverflow()
       const range = page.locator('#progress')
       const value = Number(await range.inputValue())
-      assert.equal(
-        value,
-        i === 0 ? (parts ? 28.6 : 0) : i === 1 ? (parts ? 0 : 100) : parts ? 1000 : 0,
-      )
+      assert.equal(value, i === 0 ? (parts ? 28.6 : 0) : parts ? 0 : 100)
       await capture(id + (parts ? '-parts' : ''))
       await drag(range, 0.48)
       const mid = Number(await range.inputValue())
       assert.ok(mid > value * 0.3 && mid < Number(await range.getAttribute('max')) * 0.7)
-      if (i < 2) {
-        await page.locator('#play').click()
-        await page.waitForTimeout(450)
-        await page.locator('#play').click()
-        if (id === 'mouse') await page.locator('#part-callouts').waitFor()
-        await page.locator('#reset').click()
-        const steps = page.locator('footer nav button')
-        assert.equal(await steps.count(), 8)
-        const badge = await page.locator('#nl-badge-frame').count()
-        if (badge) {
-          const area = await page.locator('#nl-badge-frame').boundingBox()
-          const last = await steps.last().boundingBox()
-          if (area) assert.ok(last.y + last.height <= area.y, 'Stage overlaps host badge')
-        }
-        for (const step of await steps.all()) {
-          await step.click()
-          await page.waitForTimeout(100)
-        }
-        await page.waitForFunction(() => document.querySelector('#progress').value === '100')
-      } else {
-        await checkLevels()
-        await page.locator('#separate').click()
-        await page.waitForFunction(() => document.querySelector('#progress').value === '1000')
-        const buttons = page.locator('#labels button')
-        const target = buttons.nth([3, 3, 6, 3][i - 2])
-        await target.click()
-        assert.equal(await target.getAttribute('aria-pressed'), 'true')
-        assert.ok(await page.locator('.note').innerText())
-        await page.locator('.inspect').click()
+      const player = page.locator('#play')
+      await player.click()
+      await page.waitForTimeout(450)
+      await player.click()
+      if (id !== 'cube') await page.locator('#part-callouts').waitFor()
+      const paused = await range.inputValue()
+      await page.waitForTimeout(150)
+      assert.equal(await range.inputValue(), paused)
+      await page.locator('#reset').click()
+      const steps = page.locator('footer nav button')
+      assert.equal(await steps.count(), id === 'rice-cooker' ? 7 : 8)
+      if (await page.locator('#nl-badge-frame').count()) {
+        const area = await page.locator('#nl-badge-frame').boundingBox()
+        const last = await steps.last().boundingBox()
+        if (area) assert.ok(last.y + last.height <= area.y, 'Stage overlaps host badge')
+      }
+      if (i >= 2) {
+        await steps.nth([3, 4, 4, 2][i - 2]).click()
+        await page.getByRole('button', { name: '播放', exact: true }).waitFor()
+        const tag = page.locator('button.part-callout').first()
+        await tag.waitFor()
+        const number = await tag.getAttribute('data-number')
+        await tag.click()
+        assert.equal(await page.locator('#part').textContent(), '零件 #' + number)
+        await page.locator('#isolate').click()
         await page.waitForTimeout(200)
         await capture(id + '-detail' + (parts ? '-mobile' : ''))
         await drag(page.locator('canvas'), 0.64)
-        await page.locator('.reset').click()
-        await page.locator('.inspect').click()
+        await page.locator('#reset').click()
+        await page.locator('#isolate').click()
         await page.keyboard.press('Escape')
-        await page.getByText('观察', { exact: true }).click()
-        await page.waitForFunction(() => document.querySelector('#progress').value === '0')
+        await page.locator('#inside').click()
+        assert.equal(await page.locator('#inside').getAttribute('aria-pressed'), 'true')
+        await page.locator('#inside').click()
       }
+      for (const step of await steps.all()) {
+        await step.click()
+        await page.waitForTimeout(100)
+      }
+      await page.waitForFunction(() => document.querySelector('#progress').value === '100')
       await page.getByRole('link', { name: '返回首页' }).click()
       await page.waitForURL(url + suffix)
       await checkOverflow()

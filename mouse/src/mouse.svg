@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 48" width="36" fill="none" aria-hidden="true">
+            <rect
+              x="4"
+              y="2"
+              width="32"
+              height="44"
+              rx="15"
+              stroke="currentColor"
+              stroke-width="2.6"
+            />
+            <path d="M20 2V9m0 9v4M4 22h32" stroke="currentColor" stroke-width="2" />
+            <rect x="17" y="8" width="6" height="10" rx="3" fill="var(--accent)" />
+          </svg>

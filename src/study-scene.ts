@@ -1,0 +1,230 @@
+import * as T from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import type { Exhibit } from '../models/types'
+import type { Study } from './studies/types'
+import { createStudio } from './studio'
+import { createCallouts } from './callouts'
+import { createSurfaceSampler } from './visible-parts'
+
+const smooth = T.MathUtils.smoothstep
+export const ordinal = (index: number) => String(index + 1).padStart(2, '0')
+
+function makeFade(group: T.Group) {
+  const versions = new Map<T.Material, T.Material>()
+  function clone(normal: T.Material) {
+    if (!versions.has(normal)) {
+      const faded = normal.clone()
+      faded.transparent = true
+      faded.depthWrite = false
+      versions.set(normal, faded)
+    }
+    return versions.get(normal)!
+  }
+  const meshes: Array<(dim: boolean) => void> = []
+  group.traverse((mesh) => {
+    if (!(mesh instanceof T.Mesh || mesh instanceof T.Line)) return
+    const original = mesh.material
+    const ghost = Array.isArray(original) ? original.map(clone) : clone(original)
+    meshes.push((dim) => {
+      mesh.material = dim ? ghost : original
+    })
+  })
+  let fading = false
+  return (weight: number) => {
+    group.visible = weight > 0.001
+    const dim = weight < 0.999 && group.visible
+    if (dim !== fading) for (const mesh of meshes) mesh(dim)
+    fading = dim
+    if (dim) for (const [normal, ghost] of versions) ghost.opacity = normal.opacity * weight
+  }
+}
+
+export function createStudyScene(
+  canvas: HTMLCanvasElement,
+  model: Exhibit,
+  study: Study,
+  pause: () => void,
+  choose: (i: number) => void,
+) {
+  const { stages } = study
+  const { parts, root } = model
+  const groups = parts.map((part) => part.object)
+  const fade = groups.map(makeFade)
+  const { renderer, camera, draw, frame, measureParts } = createStudio(model, canvas)
+  renderer.setPixelRatio(Math.min(devicePixelRatio * 1.25, 2))
+  const controls = new OrbitControls(camera, canvas)
+  controls.minZoom = 0.55
+  controls.maxZoom = 4
+  controls.zoomToCursor = true
+  controls.rotateSpeed = 0.68
+  controls.zoomSpeed = 0.82
+  const weights = groups.map(() => 1)
+  const sample = createSurfaceSampler(
+    renderer,
+    groups.map((object, id) => ({ object, id, isVisible: () => weights[id] > 0.22 })),
+    camera,
+  )
+  const labels = createCallouts(
+    sample,
+    (i) => [ordinal(i), parts[i].name],
+    (stage, visible) => {
+      const order = stages[stage].labels
+      return [...order, ...Array.from(visible.keys()).filter((i) => !order.includes(i))].slice(
+        0,
+        Math.max(4, order.length),
+      )
+    },
+    choose,
+  )
+  const midpoint = new T.Vector3(),
+    size = new T.Vector3()
+  const directions = stages.map((stage) => new T.Vector3(...(stage.view ?? model.view)).normalize())
+  let index = 0,
+    active = -1,
+    dragging = false,
+    paused = false
+  let automatic = true
+  function annotate() {
+    labels(paused && !dragging, index, active < 0 ? undefined : active)
+  }
+  function setPaused(value: boolean) {
+    paused = value
+    annotate()
+  }
+  function render() {
+    draw()
+    annotate()
+  }
+  function fit(p: number, wide: number, selection: number, isolate: boolean) {
+    active = selection
+    const phase = (p / 100) * (stages.length - 1)
+    index = Math.round(phase)
+    const i = Math.min(Math.floor(phase), stages.length - 2)
+    const f = phase - i
+    const a = stages[i],
+      b = stages[i + 1]
+    const mix = smooth(f, 0.12, 0.86)
+    if (automatic) {
+      const start = new T.Spherical().setFromVector3(directions[i])
+      const end = new T.Spherical().setFromVector3(directions[i + 1])
+      const angle = end.theta - start.theta
+      start.theta += Math.atan2(Math.sin(angle), Math.cos(angle)) * mix
+      start.phi = T.MathUtils.lerp(start.phi, end.phi, mix)
+      camera.position.setFromSpherical(start).setLength(1800)
+      camera.lookAt(0, 0, 0)
+    }
+    const k = study.poses
+    model.pose(k ? T.MathUtils.lerp(k[i], k[i + 1], f) : 1 - p / 100)
+    const boxes = measureParts(groups)
+    const combine = (ids: number[]) => {
+      const box = new T.Box3()
+      boxes.forEach((item, j) => {
+        if (!ids.length || ids.includes(j)) box.union(item)
+      })
+      return box
+    }
+    const boxA = combine(a.focus),
+      boxB = combine(b.focus),
+      full = combine([])
+    const union = boxA.clone().union(boxB)
+    const box = boxA.clone()
+    for (const edge of ['min', 'max'] as const) {
+      box[edge]
+        .lerp(union[edge], smooth(f, 0.07, 0.48))
+        .lerp(boxB[edge], smooth(f, 0.52, 0.93))
+        .lerp(full[edge], wide)
+    }
+    if (isolate && active >= 0) box.copy(boxes[active])
+    for (let j = 0; j < parts.length; j++) {
+      const first = a.focus.length === 0 || a.focus.includes(j)
+      const next = b.focus.length === 0 || b.focus.includes(j)
+      let alpha =
+        first && next ? 1 : first ? 1 - smooth(f, 0.35, 0.59) : next ? smooth(f, 0.41, 0.65) : 0
+      alpha = T.MathUtils.lerp(alpha, 1, wide)
+      if (active >= 0) alpha = j === active ? 1 : isolate ? 0 : alpha * 0.12
+      weights[j] = alpha
+      fade[j](alpha)
+    }
+    box.getCenter(midpoint).applyQuaternion(camera.quaternion)
+    box.getSize(size)
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight
+    const horizontal = w / h > 1.16 && w >= 555
+    const marginX = horizontal ? Math.min(w * 0.17, 136) : w * 0.052
+    const marginY = horizontal ? h * 0.07 : Math.min(h * 0.17, 53)
+    const padded = Math.max((size.y * h) / (h - marginY * 2), (size.x * h) / (w - marginX * 2))
+    frame(midpoint, new T.Vector3(0, padded, 0), 1)
+    render()
+  }
+  function reset() {
+    automatic = true
+    controls.target.set(0, 0, 0)
+    camera.zoom = 1
+    camera.updateProjectionMatrix()
+  }
+  function resize() {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight
+    if (w && h) renderer.setSize(w, h, false)
+  }
+  const ray = new T.Raycaster()
+  const lookup = new Map<T.Object3D, number>()
+  groups.forEach((group, i) =>
+    group.traverse((child) => {
+      if (child instanceof T.Mesh) lookup.set(child, i)
+    }),
+  )
+  let down: T.Vector2 | undefined
+  const pointer = new T.Vector2()
+  canvas.addEventListener('pointerdown', (e) => {
+    down = e.isPrimary ? new T.Vector2(e.clientX, e.clientY) : undefined
+  })
+  canvas.addEventListener('pointercancel', () => {
+    down = undefined
+  })
+  canvas.addEventListener('pointerup', (e) => {
+    if (!down || e.button !== 0 || down.distanceTo(pointer.set(e.clientX, e.clientY)) > 5) return
+    const rect = canvas.getBoundingClientRect()
+    pointer.set(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      1 - ((e.clientY - rect.top) / rect.height) * 2,
+    )
+    ray.setFromCamera(pointer, camera)
+    const hit = ray.intersectObject(root).find(({ object }) => {
+      const id = lookup.get(object)
+      return id !== undefined && object.visible && weights[id] > 0.22
+    })
+    choose(hit ? lookup.get(hit.object)! : -1)
+  })
+  controls.addEventListener('start', () => {
+    dragging = true
+    pause()
+  })
+  controls.addEventListener('change', () => {
+    automatic = false
+    render()
+  })
+  controls.addEventListener('end', () => {
+    dragging = false
+    annotate()
+  })
+  canvas.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      choose((active + 1) % groups.length)
+      return
+    }
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return
+    e.preventDefault()
+    pause()
+    const orbit = new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
+    const delta = Math.PI / 24
+    if (e.key === 'ArrowUp') orbit.phi -= delta
+    if (e.key === 'ArrowDown') orbit.phi += delta
+    if (e.key === 'ArrowRight') orbit.theta += delta
+    if (e.key === 'ArrowLeft') orbit.theta -= delta
+    camera.position.setFromSpherical(orbit.makeSafe()).add(controls.target)
+    controls.update()
+  })
+  return { fit, resize, reset, setPaused }
+}

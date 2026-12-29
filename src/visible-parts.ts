@@ -1,31 +1,36 @@
 import * as T from 'three'
-import { type createAssembly, type PartId } from './assembly'
-
-type Assembly = ReturnType<typeof createAssembly>
-export type SurfacePoint = { id: PartId; x: number; y: number; area: number }
-
-// A small flat-colour pass uses the actual depth buffer. A point on the visible rim
-// of a wheel is unambiguous, whereas its projected centre might be the axle.
-export function createSurfaceSampler(renderer: T.WebGLRenderer, model: Assembly, camera: T.Camera) {
+export type SurfacePoint<Id> = { id: Id; x: number; y: number; area: number }
+export interface SampleGroup<Id> {
+  id: Id
+  object: T.Object3D
+  isVisible: () => boolean
+}
+// A second low resolution pass with one colour per part finds points on the
+// visible surface, including annular shapes with empty or occluded centres.
+export function createSurfaceSampler<Id>(
+  renderer: T.WebGLRenderer,
+  groups: SampleGroup<Id>[],
+  camera: T.Camera,
+) {
   const scene = new T.Scene()
   const target = new T.WebGLRenderTarget(1, 1, {
     minFilter: T.NearestFilter,
     magFilter: T.NearestFilter,
   })
-  const parts = model.all.map((item, index) => {
+  const parts = groups.map((item, index) => {
     const material = new T.MeshBasicMaterial({
       color: new T.Color((index + 1) / 255, 0, 0),
       side: T.DoubleSide,
       toneMapped: false,
     })
-    const meshes: T.Mesh[] = []
+    const meshes: { mesh: T.Mesh; source: T.Mesh }[] = []
     item.object.traverse((source) => {
       if (!(source instanceof T.Mesh)) return
       const mesh = new T.Mesh(source.geometry, material)
       mesh.matrixAutoUpdate = false
       mesh.matrix = source.matrixWorld
       scene.add(mesh)
-      meshes.push(mesh)
+      meshes.push({ mesh, source })
     })
     return { item, meshes }
   })
@@ -43,8 +48,8 @@ export function createSurfaceSampler(renderer: T.WebGLRenderer, model: Assembly,
     }
     target.setSize(w, h)
     for (const { item, meshes } of parts) {
-      const visible = item.object.visible && item.materials[0].opacity > 0.15
-      for (const mesh of meshes) mesh.visible = visible
+      const visible = item.object.visible && item.isVisible()
+      for (const { mesh, source } of meshes) mesh.visible = visible && source.visible
     }
     const original = renderer.getRenderTarget()
     try {

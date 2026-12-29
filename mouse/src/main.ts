@@ -1,18 +1,20 @@
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './style.css'
-import layers from 'bootstrap-icons/icons/layers-half.svg?raw'
 import play from 'bootstrap-icons/icons/play-fill.svg?raw'
 import pause from 'bootstrap-icons/icons/pause-fill.svg?raw'
-import { DRAG_ICON, RESET_ICON } from '../../src/navigation-icons'
-import full from 'bootstrap-icons/icons/fullscreen.svg?raw'
-import normal from 'bootstrap-icons/icons/fullscreen-exit.svg?raw'
-import mouse from 'bootstrap-icons/icons/mouse.svg?raw'
 import { createStudio } from './scene'
 import { clips } from './clips'
 import { PARTS, type PartId, stages, ease, stageAt, taskAt } from './assembly'
-import { setupExhibitNavigation, showStaticPreview } from '../../src/exhibit'
+import mouseSymbol from './mouse.svg?raw'
+import { renderPlayer } from '../../src/player-shell'
+import { showStaticPreview } from '../../src/exhibit'
 
-const showParts = setupExhibitNavigation()
+const showParts = renderPlayer(
+  '蓝牙鼠标',
+  'MOUSE ASSEMBLY',
+  mouseSymbol,
+  '<div class="tally"><span id="placed">00</span> / 24　已就位</div>',
+)
 const stops = stages.map((_, i) => Math.round((i * 1000) / (stages.length - 1)) / 10)
 const byId = (id: string) => document.getElementById(id)!
 function initializePlayer() {
@@ -25,7 +27,7 @@ function initializePlayer() {
   const studio = createStudio(canvas, gl, pauseMotion, replayPart)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const inside = byId('inside')
-  inside.querySelector('span')!.innerHTML = layers
+
   let lens = 0,
     lensFrame = 0
   let frame = 0,
@@ -137,28 +139,10 @@ function initializePlayer() {
     document.querySelector('nav')!.append(button)
     return button
   })
-  byId('hand').innerHTML = DRAG_ICON
-  byId('mouse').innerHTML = mouse
-  if (matchMedia('(pointer:coarse)').matches) {
-    byId('zoom').textContent = '双指缩放'
-    byId('pan').textContent = '双指平移'
-  }
-  byId('reset').innerHTML = RESET_ICON
   byId('reset').onclick = studio.resetView
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pauseMotion()
   })
-  byId('full').innerHTML = full
-  byId('full').hidden = !document.fullscreenEnabled
-  byId('full').onclick = async () => {
-    if (document.fullscreenElement) await document.exitFullscreen()
-    else await document.documentElement.requestFullscreen()
-  }
-  document.addEventListener('fullscreenchange', () =>
-    document.fullscreenElement
-      ? setButtonIcon(byId('full'), normal, '退出全屏')
-      : setButtonIcon(byId('full'), full, '全屏'),
-  )
   slider.onpointerdown = () => {
     scrubbing = true
     pauseMotion()

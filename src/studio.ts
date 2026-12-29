@@ -23,6 +23,39 @@ export function createStudio(model: Pick<Exhibit, 'root' | 'view'>, canvas: HTML
   camera.position.set(...model.view).setLength(1800)
   camera.lookAt(0, 0, 0)
   // Measure in the image plane so long assemblies fit without wasting the corners.
+  const samples = new WeakMap<T.BufferGeometry, T.Vector3[]>()
+  function samplesOf(geometry: T.BufferGeometry) {
+    let points = samples.get(geometry)
+    if (!points) {
+      const source = geometry.getAttribute('position')
+      const step = Math.max(1, Math.floor(source.count / 700))
+      points = []
+      for (let i = 0; i < source.count; i += step)
+        points.push(new T.Vector3().fromBufferAttribute(source, i))
+      samples.set(geometry, points)
+    }
+    return points
+  }
+  // Measure all moving groups in a single pass. Sample a fixed set of vertices
+  // rather than transforming every vertex of a detailed grill every frame.
+  function measureParts(groups: T.Group[]) {
+    mount.position.set(0, 0, 0)
+    mount.quaternion.copy(camera.quaternion).invert()
+    mount.updateMatrixWorld(true)
+    const point = new T.Vector3()
+    const bounds = groups.map((group) => {
+      const box = new T.Box3()
+      group.traverse((child) => {
+        if (!(child instanceof T.Mesh || child instanceof T.Line) || !child.visible) return
+        for (const vertex of samplesOf(child.geometry)) {
+          box.expandByPoint(point.copy(vertex).applyMatrix4(child.matrixWorld))
+        }
+      })
+      return box
+    })
+    mount.quaternion.identity()
+    return bounds
+  }
   function measure() {
     mount.position.set(0, 0, 0)
     mount.quaternion.copy(camera.quaternion).invert()
@@ -55,5 +88,5 @@ export function createStudio(model: Pick<Exhibit, 'root' | 'view'>, canvas: HTML
   function draw() {
     renderer.render(scene, camera)
   }
-  return { renderer, camera, measure, frame, draw }
+  return { renderer, camera, measure, measureParts, frame, draw }
 }

@@ -491,17 +491,37 @@ export function createTelevision(): Exhibit {
   )
   createFeet(feet, graphite)
   function pose(progress: number) {
-    parts.forEach(({ object }, index) => {
-      object.position.fromArray(offsets[index]).multiplyScalar(progress)
-    })
-    root.rotation.y = -0.47 * progress
-    film.position.z = 2.2 + 6 * progress
-    // Turn the rear boards towards the viewer after they clear the chassis.
-    boards.position.y *= T.MathUtils.smoothstep(progress, 0.1, 0.55)
-    boards.position.add(boardPivot)
-    boards.rotation.x = Math.PI * T.MathUtils.smoothstep(progress, 0.52, 1)
-    // A disconnected LCD has no light of its own.
-    picture.opacity = 1 - T.MathUtils.smoothstep(progress, 0, 0.2)
+    // Seven assembly intervals, stored in reverse so pose(1) remains the exploded drawing.
+    const phase = 7 * (1 - progress)
+    const left = (start: number, end: number) => 1 - T.MathUtils.smoothstep(phase, start, end)
+    const open = [
+      left(3.54, 4.05),
+      left(3.06, 3.54),
+      left(2.08, 2.8),
+      left(1.09, 1.78),
+      left(0, 1),
+      left(4.92, 5.62),
+      left(6, 6.34),
+      left(6.38, 6.78),
+    ]
+    // Keep the still loose layers clear of the components underneath.
+    const travel = [38 * open[0], 65 * open[1], 56 * open[2], 44 * open[3]]
+    let z = -58 * open[4]
+    tray.position.z = z
+    for (let i = 3; i >= 0; i--) {
+      z += travel[i]
+      parts[i].object.position.z = z
+    }
+    film.position.z = 2.2 + 5 * open[2]
+    root.rotation.y = -0.47 * left(0, 1)
+    boards.position.copy(boardPivot)
+    boards.position.y += 73 * left(0.1, 1.2)
+    boards.position.z = boardPivot.z + tray.position.z - 46 * open[5]
+    boards.rotation.x = Math.PI * left(0.28, 0.9)
+    shell.position.z = boards.position.z + 6 - 71 * open[6]
+    feet.position.fromArray(offsets[7]).multiplyScalar(open[7])
+    feet.position.z = tray.position.z
+    picture.opacity = T.MathUtils.smoothstep(phase, 6.86, 7)
     picture.visible = picture.opacity > 0
   }
   pose(0)

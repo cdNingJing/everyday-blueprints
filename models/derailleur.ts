@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import type { Exhibit } from './types'
 
 type Point = [x: number, y: number]
-type XYZ = [x: number, y: number, z: number]
+type PositionKey = [stage: number, x: number, y: number, z: number]
 type Finish = THREE.MeshStandardMaterial
 
 // 原创机械后拨示意。导轮以常见的半英寸链条节距排齿，其余尺寸仅供展示。
@@ -185,18 +185,25 @@ export function createDerailleur(): Exhibit {
   const satin = metal(0xbec7cd, 0.72, 0.31)
   const red = metal(0xff541a, 0.32, 0.31)
 
-  // 展开路径为观察零件而设置，不代表实际换挡轨迹或维修拆卸顺序。
-  function offset(part: THREE.Group, delta: XYZ, from = 0, to = 1) {
+  // 以讲解停点为时间单位。每次都从装好时的局部坐标算起，支持任意方向拖动。
+  function track(part: THREE.Group, ...keys: PositionKey[]) {
     const base = part.position.clone()
-    const travel = new THREE.Vector3(...delta)
-    moves.push((p) =>
-      part.position.copy(base).addScaledVector(travel, THREE.MathUtils.smootherstep(p, from, to)),
-    )
+    const path = keys.map(([stage, x, y, z]) => ({
+      stage,
+      position: base.clone().add(new THREE.Vector3(x, y, z)),
+    }))
+    moves.push((stage) => {
+      let i = 1
+      while (i < path.length - 1 && stage > path[i].stage) i++
+      const a = path[i - 1]
+      const b = path[i]
+      const blend = THREE.MathUtils.smootherstep(stage, a.stage, b.stage)
+      part.position.lerpVectors(a.position, b.position, blend)
+    })
   }
-  function assembly(name: string, description: string, delta: XYZ) {
+  function assembly(name: string, description: string) {
     const object = subassembly(root)
     parts.push({ object, name, description })
-    offset(object, delta)
     return object
   }
 
@@ -371,7 +378,12 @@ export function createDerailleur(): Exhibit {
       collar(hub, outside ? red : satin, 6.95, side * 2.15, 0.55, 2.65)
       if (outside) {
         const screw = bolt(hub, 0, 0, 4.85, 5.35, 16.35, silver, 2.48)
-        offset(screw, [0, 0, 21], 0.16, 0.96)
+        const delay = station === 0 ? 0 : 0.08
+        track(screw, [2.19 + delay, 0, 0, 21], [2.44 + delay, 0, 0, 0])
+        moves.push((stage) => {
+          screw.rotation.z =
+            TURN * (1 - THREE.MathUtils.smoothstep(stage, 2.31 + delay, 2.44 + delay))
+        })
       } else collar(hub, titanium, 5.5, -2.6, 1.2, 2.45)
     }
     if (!outside) {
@@ -549,7 +561,8 @@ export function createDerailleur(): Exhibit {
         )
       }
     }
-    offset(link, [outer ? 3 : -8, outer ? -7 : 12, outer ? 39 : -39], 0.08, 0.93)
+    if (outer) track(link, [3.48, 3, -7, 39], [4, 0, 0, 20], [4.36, 0, 0, 0])
+    else track(link, [3.48, -8, 12, -39], [4, 0, 0, -20], [4.3, 0, 0, 0])
   }
 
   function returnSpring(frame: THREE.Group) {
@@ -628,7 +641,9 @@ export function createDerailleur(): Exhibit {
       const axis = subassembly(plane, x, -depth)
       collar(axis, black, 4.8, 13.55, 0.95, 2.9)
       collar(axis, titanium, 4.22, 13.98, 0.48, 2.9)
-      bolt(axis, 0, 0, 15.7, 3.98, 26.1)
+      const pin = bolt(axis, 0, 0, 15.7, 3.98, 26.1)
+      const delay = (upper ? 0.04 : 0) + (depth === z ? 0 : 0.02)
+      track(pin, [4.67 + delay, 0, 0, 31], [4.94 + delay, 0, 0, 0])
       collar(axis, satin, 3.6, -13.38, 0.75, 0)
       collar(axis, black, 2.2, -13.83, 0.35)
     }
@@ -716,43 +731,66 @@ export function createDerailleur(): Exhibit {
     }
   }
 
-  const hanger = assembly('尾钩螺栓', '把后拨固定在车架的尾钩上。', [45, 96, 126])
+  const hanger = assembly('尾钩螺栓', '把后拨固定在车架的尾钩上。')
   const screw = bolt(linkageFrame(hanger), 92, -8, 37.86, 8.96, 33.8)
   collar(screw, black, 9.48, -4.69, 0.88, 5.43)
   spring(screw, satin, 5.46, 8.6, 9, 0.47, -33.1)
-  const top = assembly('上支座', '支撑连杆，转动调线筒可以微调变速线的松紧。', [45, 96, 19])
+  const top = assembly('上支座', '支撑连杆，转动调线筒可以微调变速线的松紧。')
   upperBody(linkageFrame(top))
 
-  const bars = assembly(
-    '平行四边形连杆',
-    '两根连杆带着导轮横移，松开变速线后弹簧把连杆拉回。',
-    [-16, 68, 10],
-  )
+  const bars = assembly('连杆与回位弹簧', '两根连杆带着导轮横移，松开变速线后弹簧把连杆拉回。')
   const links = linkageFrame(bars)
   linkArm(links, false)
   linkArm(links, true)
   returnSpring(links)
 
-  const bottom = assembly('下支座', '跟着连杆一起移动，托住导板旋转的轴。', [-47, 31, 67])
+  const bottom = assembly('下支座', '跟着连杆一起移动，托住导板旋转的轴。')
   lowerBody(linkageFrame(bottom))
-  const springPart = assembly('导板扭簧', '推着导板转动，让下导轮收紧松弛的链条。', [-8, 31, 59])
+  const springPart = assembly('导板扭簧', '推着导板转动，让下导轮收紧松弛的链条。')
   torsionSpring(springPart)
 
-  const outer = assembly('外导板', '连接两只导轮，围绕上端的转轴摆动。', [0, 0, 64])
+  const outer = assembly('外导板', '连接两只导轮，围绕上端的转轴摆动。')
   cagePlate(outer, true)
-  const guide = assembly('上导轮', '将链条引向后轮上选中的那片齿轮。', [0, 0, 0])
+  const guide = assembly('上导轮', '将链条引向后轮上选中的那片齿轮。')
   pulley(guide, GUIDE, 12)
-  const tension = assembly('下导轮', '跟着导板摆动，收起换挡时多出来的链条。', [0, 0, 0])
+  const tension = assembly('下导轮', '跟着导板摆动，收起换挡时多出来的链条。')
   pulley(tension, TENSION, 14)
-  const inner = assembly('内导板', '从内侧支撑两只导轮，和外导板一起限制链条的位置。', [0, 0, -64])
+  const inner = assembly('内导板', '从内侧支撑两只导轮，和外导板一起限制链条的位置。')
   cagePlate(inner, false)
+
+  // 先将两只导轮依次送至内导板，再合上外导板，最后让各自的轴螺钉穿入。
+  track(inner, [0.75, 0, 0, -64], [1.34, 0, 0, -20], [1.91, 0, 0, 0])
+  track(guide, [1.03, 0, 0, 0], [1.34, 0, 0, -20], [1.91, 0, 0, 0])
+  track(tension, [0.67, 0, 0, 0], [1.22, 0, 0, 12], [1.84, 0, 0, 0])
+  track(outer, [1.5, 0, 0, 64], [2, 0, 0, 32], [2.23, 0, 0, 0])
+
+  // 扭簧和下支座沿导板的转轴靠拢。这段轨迹只展示位置关系，省略弹簧预紧。
+  track(springPart, [2.31, -10, 35, 59], [2.98, 0, 0, 35], [3.31, 0, 0, 0])
+  track(bottom, [2.31, -53, 30, 67], [2.96, 0, 0, 86], [3.41, 0, 0, 0])
+
+  // 两条连杆夹住回位弹簧，上下支座对齐轴孔，四根销轴随后沿各自轴线落下。
+  track(bars, [3.28, -16, 68, 10], [4, 18, 13.4, 0], [4.35, 18, 13.4, 0], [4.67, 0, 0, 0])
+  track(top, [3.28, 62, 101, 19], [4, 36, 26.8, 0], [4.35, 36, 26.8, 0], [4.67, 0, 0, 0])
+  track(
+    hanger,
+    [3.28, 62, 101, 126],
+    [4, 36, 26.8, 107],
+    [4.35, 36, 26.8, 107],
+    [4.67, 0, 0, 107],
+    [6, 0, 0, 57],
+    [6.49, 0, 0, 0],
+  )
+  moves.push((stage) => {
+    screw.rotation.z = TURN * (1 - THREE.MathUtils.smoothstep(stage, 6.29, 6.49))
+  })
 
   return {
     root,
     parts,
     view: [0.56, 0.67, 1],
     pose(progress) {
-      for (const move of moves) move(progress)
+      const p = THREE.MathUtils.clamp(1 - progress, 0, 1)
+      for (const move of moves) move(p * 7)
     },
   }
 }

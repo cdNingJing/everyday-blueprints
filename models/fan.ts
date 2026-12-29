@@ -200,9 +200,30 @@ function paddle() {
   return geometry
 }
 
+const PIN_ANGLE = -Math.PI / 3.8
+const HUB_TURNS = 3
+const CAP_TURNS = 2
+
+// Two half rings on the back of the hub leave a slot across the bore.
+function driveSlotHalf() {
+  const halfWidth = 2.6
+  const arc = (r: number) => Math.acos(halfWidth / r)
+  const half = new THREE.Shape()
+  half.absarc(0, 0, 12, -arc(12), arc(12), false)
+  half.absarc(0, 0, 3.65, arc(3.65), -arc(3.65), true)
+  half.closePath()
+  return new THREE.ExtrudeGeometry(half, {
+    depth: 4,
+    bevelThickness: 0.16,
+    bevelSize: 0.15,
+    bevelSegments: 2,
+  }).translate(0, 0, -18)
+}
+
 function impeller(m: Palette) {
   const a = new Assembly()
   a.repeat(m.blade, paddle(), 4, 0.95)
+  a.repeat(m.shell, driveSlotHalf(), 2, PIN_ANGLE)
   a.add(
     m.enamel,
     turn([
@@ -251,6 +272,11 @@ function spinner(m: Palette) {
   a.add(m.brass, rim(14.6, 0.5, 22.2))
   a.repeat(m.shell, box(1.9, 2.6, 6, 0.9).translate(15, 0, 18.8), 12)
   a.add(m.enamel, rim(6.3, 0.55, 25.8))
+  a.add(
+    m.steel,
+    thread(3.4, 0.3, 15, 23.5, -CAP_TURNS).rotateZ(Math.PI - (TAU * CAP_TURNS * 0.5) / 8.5),
+  )
+  a.add(m.enamel, box(1.85, 4.2, 1.1, 0.5).rotateX(-0.32).translate(0, 10, 24.9))
   return a.build()
 }
 
@@ -271,17 +297,37 @@ function guardNut(m: Palette) {
   )
   a.repeat(m.enamel, box(3, 2, 6).translate(14.5, 0, -28), 16)
   a.add(m.brass, rim(11.4, 0.58, -24))
+  // The inner ridge runs halfway between adjacent turns on the motor sleeve.
+  a.add(m.enamel, thread(10.46, 0.47, -33, -24, HUB_TURNS * 0.9).rotateZ(Math.PI))
+  a.add(m.brass, box(2.4, 1.1, 4.3, 0.5).translate(0, 15.9, -28))
   return a.build()
+}
+
+// Exaggerated pitch so the two opposite thread directions remain visible on a small screen.
+function thread(radius: number, wire: number, from: number, to: number, turns: number) {
+  const count = Math.ceil(Math.abs(turns) * 32)
+  const path: Point[] = Array.from({ length: count + 1 }, (_, i) => {
+    const angle = (TAU * turns * i) / count
+    return [radius * Math.cos(angle), radius * Math.sin(angle), from + ((to - from) * i) / count]
+  })
+  return pipe(path, wire, count)
 }
 
 function motor(m: Palette) {
   const a = new Assembly()
-  a.add(m.steel, pin(3.2, -88, 23))
+  a.add(m.steel, pin(3, -88, 23))
+  a.add(
+    m.brass,
+    pin(2.1, -9.7, 9.7, 20)
+      .rotateX(-Math.PI / 2)
+      .rotateZ(PIN_ANGLE)
+      .translate(0, 0, -16.2),
+  )
   a.add(m.dark, pin(13.5, -78, -45))
   a.add(m.brass, pin(6.5, -46, -37))
   a.add(m.steel, pin(9.9, -39, -23))
-  for (let i = 0; i < 7; i++) a.add(m.wire, rim(10, 0.47, -32 + i * 1.35, 32))
-  for (let i = 0; i < 5; i++) a.add(m.wire, rim(3.2, 0.32, 17 + i * 1.1, 24))
+  a.add(m.wire, thread(9.9, 0.55, -33, -23, HUB_TURNS))
+  a.add(m.wire, thread(3.05, 0.23, 14.5, 23, -CAP_TURNS))
   a.add(m.dark, pin(27, -72, -53))
   for (let i = 0; i < 10; i++) a.add(m.steel, rim(26.9, 0.53, -71 + i * 1.85, 48))
 
@@ -596,32 +642,63 @@ export function createFan(): Exhibit {
   const root = new THREE.Group()
   const m = createPalette()
   const parts: Exhibit['parts'] = []
-  const offsets: Point[] = []
 
-  function add(object: THREE.Group, name: string, description: string, offset: Point) {
+  function add(object: THREE.Group, name: string, description: string) {
     object.name = name
     parts.push({ object, name, description })
-    offsets.push(offset)
     root.add(object)
+    return object
   }
 
-  add(guard(m, true), '前网罩', '细金属丝围住扇叶，空气可以从缝隙里吹出来。', [0, 0, 342])
-  add(spinner(m), '叶帽', '旋在电机轴前端，把扇叶压紧在轴上。', [0, 0, 169])
-  const blades = impeller(m)
-  add(blades, '扇叶', '四片弯曲的叶片一起转动，把空气推向前方。', [0, 0, 112])
-  add(guardNut(m), '网罩锁母', '中间留有圆孔，拧紧后把后网罩固定在电机前面。', [0, 0, 32])
-  add(guard(m, false), '后网罩', '从背面围住扇叶，边缘和前网罩扣在一起。', [0, 0, -34])
-  add(motor(m), '电机与转轴', '线圈通电产生磁场，让中间的转子带着轴旋转。', [0, 0, -196])
-  add(housing(m), '机壳与摇头钮', '机壳留有散热孔，顶部的小钮控制扇头是否左右摆动。', [0, 0, -316])
-  add(stand(m), '支柱与转轴座', '上端的关节让扇头可以抬起或低下。', [0, -48, -180])
-  add(base(m), '底座与调速钮', '宽底座让风扇站稳，转动旋钮可以改变风速。', [0, -84, -180])
+  const front = add(guard(m, true), '前网罩', '金属丝围住扇叶，空气从缝隙里吹出来。')
+  const cap = add(spinner(m), '叶帽', '旋在转轴尖端，压住扇叶，阻止它向前滑。')
+  const blades = add(impeller(m), '扇叶', '中心的凹槽卡住轴上的横销，转轴就能带着扇叶转。')
+  const nut = add(guardNut(m), '网罩锁母', '拧在电机前端的固定套筒上，把后网罩压紧。')
+  const back = add(guard(m, false), '后网罩', '中间的圆孔套在电机前端，外圈和前网罩扣在一起。')
+  const drive = add(motor(m), '电机与转轴', '通电后，线圈产生的磁场带动转子和轴一起旋转。')
+  const cover = add(housing(m), '机壳与摇头钮', '机壳留有散热孔，顶部的小钮控制扇头是否左右摆动。')
+  const post = add(stand(m), '支柱与转轴座', '上端的关节让扇头可以抬起或低下。')
+  const foot = add(base(m), '底座与调速钮', '宽底座让风扇站稳，转动旋钮可以改变风速。')
 
   function pose(progress: number) {
-    // Rotate the loose impeller to reveal the locknut. This is a display motion.
-    blades.rotation.z = 0.68 * THREE.MathUtils.smoothstep(progress, 0.12, 0.64)
-    parts.forEach(({ object }, index) => {
-      object.position.fromArray(offsets[index]).multiplyScalar(progress)
-    })
+    // The eight stops in fanStudy run from loose parts (0) to the assembled fan (7).
+    const p = 1 - progress
+    const step = 7 * p
+    const ease = (start: number, end: number) => THREE.MathUtils.smoothstep(step, start, end)
+    const remaining = (start: number, end: number) => 1 - ease(start, end)
+
+    // Keep the motor spindle as our datum. The stand engages the foot before the
+    // trunnion comes up under the motor. The shell slides over the stator from behind.
+    const origin = -196 * remaining(0.36, 2.9)
+    const standZ = origin + 16 * remaining(0.1, 0.72)
+    const standY = -60 * remaining(0.56, 1.02) - 24 * remaining(2.38, 2.63)
+    foot.position.set(0, standY, standZ)
+    post.position.set(0, standY + 36 * remaining(0.72, 1.34), standZ)
+    drive.position.z = origin
+    cover.position.z = origin - 52 * remaining(0.89, 1.92) - 68 * remaining(2.03, 2.4)
+
+    // Seat the rear cage, then thread its nut onto the fixed sleeve, clockwise
+    // looking at the fan. The pin and spindle pass freely through the large bore.
+    back.position.z = origin + 162 * remaining(2.59, 3.26)
+    const onSleeve = remaining(4.12, 4.45)
+    nut.position.z =
+      origin + 124 * remaining(2.68, 3.28) + 94 * remaining(3.64, 4.12) + 10 * onSleeve
+    nut.rotation.z = TAU * HUB_TURNS * onSleeve
+
+    // Expose the slot, align it to the cross pin, then engage it along the spindle.
+    blades.position.z = origin + 203 * remaining(3.1, 4.73) + 105 * remaining(4.93, 5.42)
+    blades.rotation.z = 0.68 * remaining(4.56, 4.93)
+
+    // The spinner has the opposite thread. It approaches only after the blade is seated.
+    const onShaft = remaining(6.18, 6.49)
+    cap.position.z =
+      origin +
+      153 * remaining(3.25, 4.78) +
+      118 * remaining(4.72, 5.54) +
+      85.5 * remaining(5.92, 6.18) +
+      8.5 * onShaft
+    cap.rotation.z = -TAU * CAP_TURNS * onShaft
+    front.position.z = origin + 336 * remaining(3.85, 5.9) + 202 * remaining(6.55, 6.98)
   }
 
   return { root, parts, pose, view: [0.86, 0.46, 1] }
