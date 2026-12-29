@@ -1,6 +1,7 @@
 import { createLevelSwitch, isPartsView } from './common'
 import 'bootstrap/js/dist/modal'
 import { catalogue } from './catalogue'
+import structureMark from './structure-mark.svg?raw'
 import './home.css'
 const grid = document.querySelector('#objects')!
 document.querySelector('#count')!.textContent = String(catalogue.length).padStart(2, '0')
@@ -13,7 +14,10 @@ grid.innerHTML = catalogue
     <img width="960" height="560" src="/objects/${id}.webp" alt="" draggable="false">
     <img width="960" height="560" src="/objects/${id}-parts.webp" alt="" draggable="false">
    </div>
-   <div class="caption"><div><h2>${name}</h2><p>${question}</p></div><i class="bi bi-arrow-up-right" aria-hidden="true"></i></div>
+   <div class="caption">
+     <div><h2>${name}</h2><p>${question}</p></div>
+     ${structureMark}
+   </div>
  </a>`,
   )
   .join('')

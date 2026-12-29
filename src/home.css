@@ -139,10 +139,29 @@ h1 {
   gap: 8px;
   padding: 13px 24px 24px;
 }
+.caption > div {
+  flex: auto;
+}
 .caption h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-size: 21px;
   font-weight: 650;
   margin: 0;
+}
+.caption h2::after {
+  content: '';
+  flex: 1;
+  align-self: flex-end;
+  height: 18px;
+  background:
+    radial-gradient(circle at 3px 4px, var(--accent) 2.7px, transparent 3.2px),
+    linear-gradient(#a2a69e 0 0) 3px 3.5px / calc(100% - 15px) 1px no-repeat,
+    linear-gradient(45deg, transparent 46%, #a2a69e 47% 53%, transparent 54%) right 0 top 3.5px /
+      12px 12px no-repeat;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.28s ease-out;
 }
 .caption p {
   font-size: 14px;
@@ -150,25 +169,39 @@ h1 {
   margin: 7px 0 0;
   line-height: 1.45;
 }
-.caption i {
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-content: center;
+.structure-mark {
+  width: 38px;
+  height: 38px;
   flex: none;
-  transition: all 0.22s;
+  color: var(--ink);
 }
-@media (hover: hover) {
+.viewfinder {
+  stroke: #a2a69e;
+  transition: stroke 0.2s;
+}
+.plate-lid,
+.plate-base {
+  transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+.expanded .plate-lid {
+  transform: translateY(-5px);
+}
+.expanded .plate-base {
+  transform: translateY(4px);
+}
+.specimen:is(:focus-visible, :active) .viewfinder {
+  stroke: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .specimen:not(:hover, :focus-visible, :active) .caption h2::after {
+    clip-path: inset(0 100% 0 0);
+  }
   .specimen:hover {
     border-color: #bbbbb1;
     box-shadow: 0 8px 28px #3637290c;
   }
-  .specimen:hover .caption i {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: white;
+  .specimen:hover .viewfinder {
+    stroke: var(--accent);
   }
   .specimen:hover img {
     transform: scale(1.044);
@@ -230,7 +263,7 @@ h1 {
   .levels .btn.level {
     padding: 0;
   }
-  .caption i {
+  .structure-mark {
     width: 30px;
     height: 30px;
   }
@@ -265,7 +298,7 @@ h1 {
   .caption p {
     font-size: 14px;
   }
-  .caption i {
+  .structure-mark {
     width: 36px;
     height: 36px;
   }

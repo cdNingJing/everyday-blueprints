@@ -78,7 +78,8 @@ try {
       const suffix = parts ? '?view=parts' : ''
       const card = page.locator('[data-id="' + id + '"]')
       assert.equal(await card.getAttribute('href'), '/' + id + '/' + suffix)
-      await card.click()
+      if (parts) await card.locator('.structure-mark').click()
+      else await card.click()
       await page.waitForURL('**/' + id + '/' + suffix)
       await page.locator('#progress').waitFor()
       if (i >= 2) await page.locator('#labels button').first().waitFor()
