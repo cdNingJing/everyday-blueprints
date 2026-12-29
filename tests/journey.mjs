@@ -104,6 +104,19 @@ try {
         await page.locator('#play').click()
         if (id === 'mouse') await page.locator('#part-callouts').waitFor()
         await page.locator('#reset').click()
+        const steps = page.locator('footer nav button')
+        assert.equal(await steps.count(), 8)
+        const badge = await page.locator('#nl-badge-frame').count()
+        if (badge) {
+          const area = await page.locator('#nl-badge-frame').boundingBox()
+          const last = await steps.last().boundingBox()
+          if (area) assert.ok(last.y + last.height <= area.y, 'Stage overlaps host badge')
+        }
+        for (const step of await steps.all()) {
+          await step.click()
+          await page.waitForTimeout(100)
+        }
+        await page.waitForFunction(() => document.querySelector('#progress').value === '100')
       } else {
         await checkLevels()
         await page.locator('#separate').click()

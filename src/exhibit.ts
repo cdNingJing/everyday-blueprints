@@ -1,3 +1,4 @@
+import './host.css'
 import arrowLeft from 'bootstrap-icons/icons/arrow-left.svg?raw'
 import './exhibit.css'
 

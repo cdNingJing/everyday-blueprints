@@ -1,0 +1,10 @@
+/* Keep the host's floating badge clear of the timeline and the final card. */
+html:has(#nl-badge-frame) {
+  scroll-padding-bottom: 74px;
+}
+body:has(#nl-badge-frame) #app footer {
+  margin-bottom: max(74px, 5vh);
+}
+body:has(#nl-badge-frame) #objects {
+  padding-bottom: 82px;
+}
