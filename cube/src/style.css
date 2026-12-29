@@ -11,12 +11,6 @@
   fill: none;
 }
 @media (max-width: 430px) {
-  #inside svg {
-    display: none;
-  }
-  #inside {
-    padding-inline: 9px;
-  }
   .identity {
     gap: 7px;
   }

@@ -2,11 +2,10 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 import './player.css'
 import './viewer.css'
 import play from 'bootstrap-icons/icons/play-fill.svg?raw'
-import pause from 'bootstrap-icons/icons/pause-fill.svg?raw'
 import zoom from 'bootstrap-icons/icons/zoom-in.svg?raw'
 import close from 'bootstrap-icons/icons/x-lg.svg?raw'
 import { catalogue, loadExhibit } from './catalogue'
-import { renderPlayer } from './player-shell'
+import { renderPlayer, updatePlaybackButton } from './player-shell'
 import { showStaticPreview, bindViews, isPartsView, selectView } from './exhibit'
 import { createStudyScene, ordinal } from './study-scene'
 import { stageAtPosition } from './studies/types'
@@ -25,7 +24,7 @@ const showParts = renderPlayer(
 <div id="inspection" hidden>
 <button class="btn" id="isolate">${zoom}<span>单独看</span></button>
 <button class="btn" id="replay">${play}看装配</button>
-<button class="btn" id="dismiss" title="返回装配" aria-label="返回装配">${close}</button>
+<button class="btn" id="dismiss" title="返回装配" aria-label="返回装配">${close}关闭</button>
 </div>`,
 )
 const prefersStill = matchMedia('(prefers-reduced-motion: reduce)')
@@ -94,17 +93,11 @@ async function start() {
     heading()
     draw()
   }
-  function renderPlayButton() {
-    const title = playing ? '暂停' : progress >= 100 ? '重新播放' : '播放'
-    player.title = title
-    player.setAttribute('aria-label', title)
-    player.innerHTML = playing ? pause : play
-  }
   function pausePlayback() {
     cancelAnimationFrame(animation)
     playing = false
     scene.setPaused(!dragging)
-    renderPlayButton()
+    updatePlaybackButton(player, playing, progress)
   }
   function choose(i: number) {
     pausePlayback()
@@ -165,7 +158,7 @@ async function start() {
     }
     const started = performance.now()
     playing = true
-    renderPlayButton()
+    updatePlaybackButton(player, playing, progress)
     scene.setPaused(false)
     function move(now: number) {
       const t = Math.max(0, Math.min(1, (now - started) / duration))
@@ -195,7 +188,7 @@ async function start() {
     pausePlayback()
     clearSelection(true)
     show(range.valueAsNumber)
-    renderPlayButton()
+    updatePlaybackButton(player, playing, progress)
   }
   range.onkeydown = (e) => {
     if (!e.shiftKey && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {

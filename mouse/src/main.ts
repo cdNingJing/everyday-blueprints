@@ -1,12 +1,10 @@
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './style.css'
-import play from 'bootstrap-icons/icons/play-fill.svg?raw'
-import pause from 'bootstrap-icons/icons/pause-fill.svg?raw'
 import { createStudio } from './scene'
 import { clips } from './clips'
 import { PARTS, type PartId, stages, ease, stageAt, taskAt } from './assembly'
 import mouseSymbol from './mouse.svg?raw'
-import { renderPlayer } from '../../src/player-shell'
+import { renderPlayer, updatePlaybackButton } from '../../src/player-shell'
 import { showStaticPreview, bindViews, isPartsView, selectView } from '../../src/exhibit'
 
 const showParts = renderPlayer(
@@ -36,16 +34,11 @@ function initializePlayer() {
     playing = false,
     scrubbing = false
 
-  function setButtonIcon(button: HTMLElement, icon: string, label: string) {
-    button.innerHTML = icon
-    button.title = label
-    button.setAttribute('aria-label', label)
-  }
   function pauseMotion() {
     cancelAnimationFrame(frame)
     playing = false
     studio.showPartLabels(!scrubbing, featured?.id)
-    setButtonIcon(player, play, progress >= 100 ? '重新播放' : '播放')
+    updatePlaybackButton(player, playing, progress)
   }
   function displayProgress(p: number) {
     progress = p
@@ -121,7 +114,7 @@ function initializePlayer() {
     }
     playing = true
     studio.showPartLabels(false)
-    setButtonIcon(player, pause, '暂停')
+    updatePlaybackButton(player, playing, progress)
     const t = performance.now()
     function animate(now: number) {
       const f = Math.min(1, Math.max(0, (now - t) / duration))

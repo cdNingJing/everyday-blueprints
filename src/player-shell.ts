@@ -3,7 +3,21 @@ import full from 'bootstrap-icons/icons/fullscreen.svg?raw'
 import normal from 'bootstrap-icons/icons/fullscreen-exit.svg?raw'
 import layers from 'bootstrap-icons/icons/layers-half.svg?raw'
 import mouse from 'bootstrap-icons/icons/mouse.svg?raw'
+import play from 'bootstrap-icons/icons/play-fill.svg?raw'
+import pause from 'bootstrap-icons/icons/pause-fill.svg?raw'
 import { setupExhibitNavigation } from './exhibit'
+
+function updateTool(button: HTMLElement, icon: string, title: string, text = title) {
+  button.title = title
+  button.setAttribute('aria-label', title)
+  button.innerHTML = icon
+  button.append(text)
+}
+
+export function updatePlaybackButton(player: HTMLElement, playing: boolean, progress: number) {
+  const title = playing ? '暂停' : progress >= 100 ? '重新播放' : '播放'
+  updateTool(player, playing ? pause : play, title, title === '重新播放' ? '重播' : title)
+}
 
 export function renderPlayer(name: string, subtitle: string, symbol: string, detail: string) {
   document.querySelector('#app')!.innerHTML =
@@ -54,7 +68,7 @@ export function renderPlayer(name: string, subtitle: string, symbol: string, det
         </div>
       </main>
       <footer>
-        <button class="btn rounded-circle" id="play" aria-label="播放" title="播放"></button>
+        <button class="btn rounded-pill" id="play" aria-label="播放" title="播放"></button>
         <div id="timeline">
           <div id="ruler" aria-hidden="true"></div>
           <input
@@ -78,18 +92,19 @@ export function renderPlayer(name: string, subtitle: string, symbol: string, det
   if (matchMedia('(pointer:coarse)').matches) {
     el('zoom').textContent = '双指缩放'
   }
-  el('reset').innerHTML = RESET_ICON
+  updateTool(el('reset'), RESET_ICON, '复位视角')
   const screen = el('full')
-  screen.innerHTML = full
+  updateTool(screen, full, '全屏')
   screen.hidden = !document.fullscreenEnabled
   screen.onclick = async () => {
     if (document.fullscreenElement) await document.exitFullscreen()
     else await document.documentElement.requestFullscreen()
   }
   document.addEventListener('fullscreenchange', () => {
-    screen.innerHTML = document.fullscreenElement ? normal : full
-    screen.title = document.fullscreenElement ? '退出全屏' : '全屏'
-    screen.setAttribute('aria-label', screen.title)
+    if (document.fullscreenElement) updateTool(screen, normal, '退出全屏')
+    else updateTool(screen, full, '全屏')
   })
-  return setupExhibitNavigation()
+  const parts = setupExhibitNavigation()
+  document.querySelector('.exhibit-home')!.append('返回')
+  return parts
 }

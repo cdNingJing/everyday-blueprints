@@ -19,10 +19,6 @@
   color: white;
   background: #ffffff26;
 }
-#dismiss {
-  padding: 0;
-  width: 34px;
-}
 #inspection svg {
   width: 14px;
 }
@@ -39,16 +35,12 @@
   h1 small {
     letter-spacing: 0.08em;
   }
-  #inside {
-    padding-inline: 10px;
-  }
   #chapter.long-name {
     font-size: 22px;
   }
 }
 @media (max-width: 370px) {
-  h1 small,
-  #inside svg {
+  h1 small {
     display: none;
   }
   .identity {
@@ -56,9 +48,6 @@
   }
   .tools {
     gap: 4px;
-  }
-  #inside {
-    padding-inline: 6px;
   }
   #mode,
   #part:after {
@@ -77,6 +66,9 @@
   }
 }
 @media (max-aspect-ratio: 5/4) {
+  article:has(#inspection:not([hidden])) h2 {
+    margin-top: 14px;
+  }
   article:has(#inspection:not([hidden])) #mode,
   article:has(#inspection:not([hidden])) #part:after {
     display: none;
@@ -88,22 +80,33 @@
     margin: 0;
   }
 }
-@media (min-aspect-ratio: 5/4) and (max-width: 1230px), (max-width: 355px) {
+@media (min-aspect-ratio: 5/4) and (max-width: 1370px) {
   #inspection .btn {
-    padding-inline: 7px;
+    font-size: 12px;
+    line-height: 1.2;
+    flex-direction: column;
+    padding: 6px 7px;
+    border-radius: 9px;
   }
-  #inspection .btn:not(#dismiss) svg {
-    display: none;
+  #inspection svg {
+    height: 14px;
   }
 }
 @media (max-width: 760px) and (orientation: landscape) {
   #inspection .btn {
-    padding-inline: 4px;
+    padding: 4px;
+    font-size: 11px;
   }
   #inspection:not([hidden]) {
     gap: 2px;
   }
-  #dismiss {
-    width: 23px;
+}
+@media (max-width: 380px) and (orientation: portrait) {
+  #inspection .btn {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  #inspection:not([hidden]) {
+    gap: 3px;
   }
 }
