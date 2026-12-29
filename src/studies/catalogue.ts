@@ -5,7 +5,14 @@ import type { Study } from './types'
 const cookerStudy: Study = {
   subtitle: 'RICE COOKER',
   scope: '机械式电饭煲',
-  poses: [1, 0.935, 0.62, 0.5, 0.33, 0.205, 0],
+  clips: [
+    [5, 6, 5],
+    [3.6, 4.46, 4],
+    [1.85, 3, 2],
+    [3.8, 4.46, 4],
+    [2.25, 3, 3],
+  ],
+  poses: [1, 0.935, 0.62, 0.5, 0.267, 0.205, 0],
   stages: [
     {
       label: '散件',
@@ -23,7 +30,7 @@ const cookerStudy: Study = {
       view: [2, 2.8, 7],
     },
     {
-      label: '发热盘',
+      label: '热盘',
       title: '盘心的圆孔',
       caption: '发热盘围住感温头，给它留出上下活动的空间。',
       focus: [2, 3],
@@ -41,10 +48,11 @@ const cookerStudy: Study = {
     {
       label: '内锅',
       title: '内锅落座',
-      caption: '内锅落下时，锅底压住感温头。弹簧让它一直贴着锅底。',
-      focus: [1, 2, 3, 4],
-      labels: [1, 3, 4],
-      view: [2.4, 9, 6],
+      caption: '暂时隐去锅身和发热盘。慢慢往前拖，看锅底压下感温头，弹簧随之缩短。',
+      focus: [1, 3],
+      labels: [1, 3],
+      view: [1, -0.18, 7],
+      hold: 0.47,
     },
     {
       label: '锅盖',
@@ -66,6 +74,16 @@ const cookerStudy: Study = {
 const televisionStudy: Study = {
   subtitle: 'LCD TELEVISION',
   scope: '直下式背光',
+  clips: [
+    [3.55, 4.11, 4],
+    [2.94, 3.65, 3],
+    [1.94, 2.94, 2],
+    [0.98, 1.88, 1],
+    [0.98, 1.88, 1],
+    [4.84, 5.7, 5],
+    [5.85, 6.37, 6],
+    [6.32, 7, 7],
+  ],
   stages: [
     {
       label: '散件',
@@ -85,7 +103,7 @@ const televisionStudy: Study = {
     {
       label: '扩散',
       title: '从亮点到亮面',
-      caption: '灯条和扩散板之间留有距离。光先散开，再穿过板和薄膜，亮暗差别就小了。',
+      caption: '光路示意。对照灯条和板上的光斑，看看相邻的光怎样叠在一起，铺匀整面背光。',
       focus: [2, 3, 4],
       labels: [2, 3, 4],
       view: [1.6, 0.45, 1],

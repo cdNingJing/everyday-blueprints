@@ -88,6 +88,7 @@ export function createStudio(
       })),
       camera,
     ),
+    onReplay,
   )
   let paused = false,
     selected = false,

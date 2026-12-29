@@ -310,6 +310,52 @@ function createBacklight(group: T.Group) {
   add(group, white, mergeGeometries(pads), 0, 0, 0)
   add(group, lens, mergeGeometries(lenses), 0, 0, 0)
   add(group, light, mergeGeometries(leds), 0, 0, 0)
+  return light
+}
+
+// Illustration of a spatial distribution, not radiometric simulation.
+// Project the same 9 x 5 array onto the optical sheet. As the film seats,
+// the broad overlapping spots give way to a nearly uniform lit surface.
+function createDiffusionView(film: T.Mesh) {
+  const sheet = document.createElement('canvas')
+  sheet.width = 640
+  sheet.height = 360
+  const ctx = sheet.getContext('2d')!
+  ctx.fillStyle = '#6596a7'
+  ctx.fillRect(0, 0, 640, 360)
+  for (let y = -2; y <= 2; y++)
+    for (let x = -4; x <= 4; x++) {
+      const cx = 320 + 17.2 * 4 * x,
+        cy = 180 + 17.5 * 4 * y
+      const light = ctx.createRadialGradient(cx, cy, 0, cx, cy, 54)
+      light.addColorStop(0, '#fffef2')
+      light.addColorStop(0.4, '#e0f9ffdf')
+      light.addColorStop(1, '#cae9ff00')
+      ctx.fillStyle = light
+      ctx.fillRect(cx - 54, cy - 54, 108, 108)
+    }
+  const map = new T.CanvasTexture(sheet)
+  map.colorSpace = T.SRGBColorSpace
+  map.anisotropy = 4
+  const field = new T.MeshBasicMaterial({
+    map,
+    transparent: true,
+    depthWrite: false,
+    toneMapped: false,
+  })
+  const surface = new T.Mesh(new T.PlaneGeometry(158.6, 88.6), field)
+  surface.position.z = 0.085
+  film.add(surface)
+  const lit = film.material as T.MeshStandardMaterial
+  lit.emissive.set(0xdff6ff)
+  return (phase: number) => {
+    const smooth = T.MathUtils.smoothstep
+    const intensity = smooth(phase, 1.65, 1.9) * (1 - smooth(phase, 3.55, 3.84))
+    const spread = smooth(phase, 2.1, 2.77)
+    field.opacity = intensity * (1 - spread)
+    surface.visible = field.opacity > 0
+    lit.emissiveIntensity = intensity * spread * 1.42
+  }
 }
 
 function rectangle(width: number, height: number, x = 0, y = 0) {
@@ -452,7 +498,8 @@ export function createTelevision(): Exhibit {
     '光就从这些小灯发出来。这台电视把灯条一排排装在屏幕后面。',
     [0, 0, -8],
   )
-  createBacklight(strips)
+  const leds = createBacklight(strips)
+  const diffusionView = createDiffusionView(film)
   const tray = assemble(
     '反光背板',
     '金属背板托住灯条，白色反光层把向后散开的光送回屏幕。',
@@ -490,6 +537,7 @@ export function createTelevision(): Exhibit {
     [0, -49, -58],
   )
   createFeet(feet, graphite)
+  const litWhite = new T.Color(0xffffff)
   function pose(progress: number) {
     // Seven assembly intervals, stored in reverse so pose(1) remains the exploded drawing.
     const phase = 7 * (1 - progress)
@@ -512,6 +560,8 @@ export function createTelevision(): Exhibit {
       z += travel[i]
       parts[i].object.position.z = z
     }
+    diffusionView(phase)
+    leds.color.set(0xffd055).lerp(litWhite, T.MathUtils.smoothstep(phase, 1.44, 1.8))
     film.position.z = 2.2 + 5 * open[2]
     root.rotation.y = -0.47 * left(0, 1)
     boards.position.copy(boardPivot)

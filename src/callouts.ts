@@ -75,7 +75,7 @@ export function createCallouts<Id extends string | number>(
     const limit = horizontal
       ? Math.max(1, Math.floor((w - 8) / (small ? 106 : 145)))
       : Math.max(1, Math.floor((h - 8) / (small ? 44 : 65)))
-    const count = Math.min(limit * 2, small ? 4 : opening ? 8 : 6)
+    const count = Math.min(limit * 2, small ? (w >= 369 ? 5 : 4) : opening ? 8 : 6)
     const byId = new Map(
       points.filter((pt) => featured === pt.id || pt.area >= 4).map((pt) => [pt.id, pt]),
     )

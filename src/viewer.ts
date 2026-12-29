@@ -23,6 +23,7 @@ const showParts = renderPlayer(
   `
 <div id="inspection" hidden>
 <button class="btn" id="isolate">${zoom}<span>单独看</span></button>
+<button class="btn" id="replay">${play}看装配</button>
 <button class="btn" id="dismiss" title="返回装配" aria-label="返回装配">${close}</button>
 </div>`,
 )
@@ -38,6 +39,7 @@ async function start() {
   const wide = el('inside')
   const steps = stages.length - 1
   const stops = stages.map((_, i) => (i * 100) / steps)
+  let replaying = -1
   let progress = showParts ? 0 : 100,
     selected = -1,
     solo = false,
@@ -60,25 +62,28 @@ async function start() {
   function heading() {
     const stage = Math.round((progress * steps) / 100)
     const section = stages[stage]
-    const part = model.parts[selected]
+    const displayed = selected >= 0 ? selected : replaying
+    const part = model.parts[displayed]
     const title = part?.name ?? section.title
     el('chapter').classList.toggle('long-name', title.length > 5)
     for (const [id, text] of Object.entries({
-      part: part ? '零件 #' + ordinal(selected) : '步骤 ' + ordinal(stage),
-      mode: study.scope,
+      part: part ? '零件 #' + ordinal(displayed) : '步骤 ' + ordinal(stage),
+      mode: replaying >= 0 && selected < 0 ? '单件装配' : study.scope,
       chapter: title,
       caption: part?.description ?? section.caption,
     })) {
       if (el(id).textContent !== text) el(id).textContent = text
     }
     buttons.forEach((btn, i) => btn.setAttribute('aria-current', i === stage ? 'step' : 'false'))
-    el('inspection').hidden = !part
-    el('isolate').setAttribute('aria-pressed', String(solo))
-    el('isolate').querySelector('span')!.textContent = solo ? '查看位置' : '单独看'
+    el('inspection').hidden = selected < 0
+    if (part) {
+      el('isolate').setAttribute('aria-pressed', String(solo))
+      el('isolate').querySelector('span')!.textContent = solo ? '查看位置' : '单独看'
+    }
     range.setAttribute('aria-valuetext', title + ' ' + Math.round(progress) + '%')
   }
-  function draw() {
-    scene.fit(progress, overview, selected, solo)
+  function draw(preserveFrame = false) {
+    scene.fit(progress, overview, selected, solo, study.clips[replaying]?.[2], preserveFrame)
   }
   function show(p: number) {
     progress = p
@@ -102,10 +107,13 @@ async function start() {
   }
   function choose(i: number) {
     pausePlayback()
+    if (i < 0 && selected < 0) return
+    const refit = solo
     selected = selected === i ? -1 : i
     solo = false
-    if (selected >= 0 || i < 0) scene.reset()
-    show(progress)
+    if (refit) scene.reset()
+    heading()
+    draw(!refit)
   }
   el('dismiss').onclick = () => choose(-1)
   el('isolate').onclick = () => {
@@ -113,18 +121,31 @@ async function start() {
     scene.reset()
     show(progress)
   }
+  el('replay').onclick = () => {
+    const [start, end] = study.clips[selected]
+    cancelAnimationFrame(zoomFrame)
+    overview = 0
+    wide.setAttribute('aria-pressed', 'false')
+    goTo((end * 100) / steps, true, (start * 100) / steps)
+    player.focus({ preventScroll: true })
+  }
   function clearSelection() {
+    replaying = -1
     solo = false
     selected = -1
     scene.reset()
   }
-  function goTo(target: number, auto = false) {
+  function goTo(target: number, auto = false, clipStart?: number) {
     pausePlayback()
+    const previous = selected
     clearSelection()
-    if (auto && progress >= 100) show(0)
+    if (clipStart !== undefined) {
+      replaying = previous
+      show(clipStart)
+    } else if (auto && progress >= 100) show(0)
     const from = progress
     const duration = auto
-      ? (target - from) * steps * 40
+      ? (target - from) * steps * (clipStart === undefined ? 40 : 54)
       : prefersStill.matches
         ? 0
         : Math.min(1550, 360 + Math.abs(target - from) * 23)

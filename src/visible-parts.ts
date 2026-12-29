@@ -1,5 +1,5 @@
 import * as T from 'three'
-export type SurfacePoint<Id> = { id: Id; x: number; y: number; area: number }
+export type SurfacePoint<Id> = { id: Id; x: number; y: number; area: number; radius: number }
 export interface SampleGroup<Id> {
   id: Id
   object: T.Object3D
@@ -67,6 +67,7 @@ export function createSurfaceSampler<Id>(
       x: 0,
       y: 0,
       area: 0,
+      radius: 0,
       score: -Infinity,
       cx: 0,
       cy: 0,
@@ -113,6 +114,7 @@ export function createSurfaceSampler<Id>(
       const score = depth[i] - 0.14 * Math.hypot(x - s.cx / s.area, y - s.cy / s.area)
       if (score > s.score) {
         s.score = score
+        s.radius = depth[i]
         s.x = ((x + 0.5) * width) / w
         s.y = ((y + 0.5) * height) / h
       }

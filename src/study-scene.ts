@@ -64,15 +64,21 @@ export function createStudyScene(
     groups.map((object, id) => ({ object, id, isVisible: () => weights[id] > 0.22 })),
     camera,
   )
+  let inView: number[] = []
+  let panoramic = false
   const labels = createCallouts(
     sample,
     (i) => [ordinal(i), parts[i].name],
     (stage, visible) => {
       const order = stages[stage].labels
-      return [...order, ...Array.from(visible.keys()).filter((i) => !order.includes(i))].slice(
-        0,
-        Math.max(4, order.length),
-      )
+      inView = Array.from(visible.keys())
+      const primary = order.filter((id) => {
+        const pt = visible.get(id)
+        return pt && (pt.radius > 1 || pt.area > 280)
+      })
+      return panoramic || !primary.length
+        ? [...primary, ...inView.filter((id) => !primary.includes(id))].slice(0, 5)
+        : primary
     },
     choose,
   )
@@ -95,27 +101,44 @@ export function createStudyScene(
     draw()
     annotate()
   }
-  function fit(p: number, wide: number, selection: number, isolate: boolean) {
+  function fit(
+    p: number,
+    wide: number,
+    selection: number,
+    isolate: boolean,
+    pinned?: number,
+    preserveFrame = false,
+  ) {
+    panoramic = wide > 0.5
     active = selection
     const phase = (p / 100) * (stages.length - 1)
-    index = Math.round(phase)
-    const i = Math.min(Math.floor(phase), stages.length - 2)
-    const f = phase - i
+    const interval = Math.min(Math.floor(phase), stages.length - 2)
+    const elapsed = phase - interval
+    const k = study.poses
+    model.pose(k ? T.MathUtils.lerp(k[interval], k[interval + 1], elapsed) : 1 - p / 100)
+    index = pinned ?? Math.round(phase)
+    const i = pinned ?? interval
+    const nextIndex = pinned ?? i + 1
     const a = stages[i],
-      b = stages[i + 1]
+      b = stages[nextIndex]
+    const hold = a.hold ?? 0
+    const f = Math.max(0, (elapsed - hold) / (1 - hold))
     const mix = smooth(f, 0.12, 0.86)
     if (automatic) {
       const start = new T.Spherical().setFromVector3(directions[i])
-      const end = new T.Spherical().setFromVector3(directions[i + 1])
+      const end = new T.Spherical().setFromVector3(directions[nextIndex])
       const angle = end.theta - start.theta
       start.theta += Math.atan2(Math.sin(angle), Math.cos(angle)) * mix
       start.phi = T.MathUtils.lerp(start.phi, end.phi, mix)
+      // A consistent viewpoint for the entire build makes long travel easy to follow.
+      const overview = new T.Spherical().setFromVector3(directions[0])
+      const turn = overview.theta - start.theta
+      start.theta += Math.atan2(Math.sin(turn), Math.cos(turn)) * wide
+      start.phi = T.MathUtils.lerp(start.phi, overview.phi, wide)
       camera.position.setFromSpherical(start).setLength(1800)
       camera.lookAt(0, 0, 0)
     }
-    const k = study.poses
-    model.pose(k ? T.MathUtils.lerp(k[i], k[i + 1], f) : 1 - p / 100)
-    const boxes = measureParts(groups)
+    const boxes = preserveFrame ? [] : measureParts(groups)
     const combine = (ids: number[]) => {
       const box = new T.Box3()
       boxes.forEach((item, j) => {
@@ -144,6 +167,10 @@ export function createStudyScene(
       if (active >= 0) alpha = j === active ? 1 : isolate ? 0 : alpha * 0.12
       weights[j] = alpha
       fade[j](alpha)
+    }
+    if (preserveFrame) {
+      render()
+      return
     }
     box.getCenter(midpoint).applyQuaternion(camera.quaternion)
     box.getSize(size)
@@ -211,7 +238,7 @@ export function createStudyScene(
   canvas.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault()
-      choose((active + 1) % groups.length)
+      if (inView.length) choose(inView[(inView.indexOf(active) + 1) % inView.length])
       return
     }
     if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return

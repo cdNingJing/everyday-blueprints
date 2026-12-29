@@ -112,6 +112,14 @@ try {
         const last = await steps.last().boundingBox()
         if (area) assert.ok(last.y + last.height <= area.y, 'Stage overlaps host badge')
       }
+      if (id === 'mouse') {
+        const part = page.locator('button.part-callout').first()
+        const code = await part.getAttribute('data-number')
+        await part.click()
+        assert.equal(await page.locator('#part').textContent(), '零件 #' + code)
+        assert.equal(await page.locator('#mode').textContent(), '单件装配')
+        await player.click()
+      }
       if (i >= 2) {
         await steps.nth([3, 4, 4, 2][i - 2]).click()
         await page.getByRole('button', { name: '播放', exact: true }).waitFor()
@@ -126,7 +134,20 @@ try {
         await drag(page.locator('canvas'), 0.64)
         await page.locator('#reset').click()
         await page.locator('#isolate').click()
-        await page.keyboard.press('Escape')
+        if (parts) {
+          await page.locator('#replay').click()
+          assert.equal(await page.locator('#part').textContent(), '零件 #' + number)
+          assert.equal(await page.locator('#mode').textContent(), '单件装配')
+          const start = Number(await range.inputValue())
+          await page.waitForFunction(
+            () => document.querySelector('#play').getAttribute('aria-label') !== '暂停',
+          )
+          assert.ok(Number(await range.inputValue()) > start)
+          await capture(id + '-clip')
+        } else {
+          await page.keyboard.press('Escape')
+          assert.equal(await page.locator('#inspection').isVisible(), false)
+        }
         await page.locator('#inside').click()
         assert.equal(await page.locator('#inside').getAttribute('aria-pressed'), 'true')
         await page.locator('#inside').click()

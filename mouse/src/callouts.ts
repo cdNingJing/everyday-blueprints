@@ -23,6 +23,14 @@ function currentParts(p: number, visible: ReadonlyMap<PartId, SurfacePoint<PartI
   return ['back', 'tire', 'keyL', 'keyR', 'base', 'frontPad', 'rearPad']
 }
 
-export function createMouseCallouts(sample: ReturnType<typeof createSurfaceSampler<PartId>>) {
-  return createCallouts(sample, (id) => PARTS[id], currentParts)
+export function createMouseCallouts(
+  sample: ReturnType<typeof createSurfaceSampler<PartId>>,
+  replay: (id: PartId, name: string) => void,
+) {
+  return createCallouts(
+    sample,
+    (id) => PARTS[id],
+    currentParts,
+    (id) => replay(id, PARTS[id][1]),
+  )
 }
