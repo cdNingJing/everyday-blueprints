@@ -112,6 +112,77 @@ async function checkMode(page, mode) {
   await checkLayout(page)
 }
 
+async function checkCubeAssemblyOrder(page, travel) {
+  const snapshots = []
+  for (const at of [0, 20, 33, 48, 60, 79, 100]) {
+    await travel.fill(String(at))
+    snapshots.push(
+      await page.locator(stage).evaluate((svg) => {
+        const parts = [
+          '.housing',
+          '.spring',
+          '.screw',
+          '.cap',
+          '.wing,.block[data-part="6"]',
+          '.block[data-part="7"]',
+        ]
+        return parts.map((selector) =>
+          [...svg.querySelectorAll(selector)].map((node) => {
+            const { e, f } = node.getCTM()
+            return [e, f]
+          }),
+        )
+      }),
+    )
+  }
+  // Each set of pieces stays loose until its own step, then stays in its final position.
+  const loose = snapshots[0]
+  const fitted = snapshots.at(-1)
+  for (const [part, positions] of fitted.entries()) {
+    assert.notDeepEqual(positions, loose[part], 'stationary cube part ' + (part + 2))
+    for (const [step, snapshot] of snapshots.entries())
+      assert.deepEqual(snapshot[part], step > part ? positions : loose[part])
+  }
+}
+
+async function checkCubeTurn(page, travel) {
+  const sample = async (at) => {
+    await travel.fill(String(at))
+    return page.locator(stage).evaluate((svg) => {
+      const { a, b } = svg.querySelector('#turning-layer').getCTM()
+      const box = (el) => {
+        const { x, y, width, height } = el.getBoundingClientRect()
+        return {
+          x: Math.round(x),
+          y: Math.round(y),
+          width: Math.round(width),
+          height: Math.round(height),
+        }
+      }
+      const lower = [...svg.querySelectorAll('#elevation rect:first-child')]
+        .filter((el) => !el.closest('#red-band,#blue-band'))
+        .map(box)
+      return {
+        angle: Math.round((Math.atan2(b, a) * 180) / Math.PI),
+        red: box(svg.querySelector('#red-band')),
+        blue: box(svg.querySelector('#blue-band')),
+        lower,
+      }
+    })
+  }
+  const start = await sample(0)
+  const half = await sample(24)
+  const aligned = await sample(48)
+  assert.deepEqual([start.angle, half.angle, aligned.angle], [0, 45, 90])
+  assert.ok(half.red.width > 0 && half.red.width === half.blue.width, 'unequal 45° projections')
+  assert.deepEqual(aligned.blue, start.red)
+  assert.equal(aligned.red.width, 0)
+  assert.equal(start.lower.length, 6)
+  assert.deepEqual(half.lower, start.lower)
+  assert.deepEqual(aligned.lower, start.lower)
+  assert.deepEqual(await sample(100), start)
+}
+
 async function checkAnimation(page, use, mobile, shot, dragToPercent) {
   const play = page.locator('#play-assembly')
   const travel = page.locator('#travel')
@@ -237,6 +308,16 @@ async function checkJourney(mobile) {
       if (mode === 'sheet') await checkSheet(page, use, capture)
       else {
         await capture('start')
+        if (id === 'cube' && !mobile) {
+          const travel = page.locator('#travel')
+          const original = await travel.inputValue()
+          try {
+            if (mode === 'motion') await checkCubeAssemblyOrder(page, travel)
+            else await checkCubeTurn(page, travel)
+          } finally {
+            await travel.fill(original)
+          }
+        }
         // Distinct positions catch modes that accidentally share a playhead.
         saved[mode] = await checkAnimation(page, use, mobile, capture, mode === 'motion' ? 43 : 61)
       }

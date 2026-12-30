@@ -146,20 +146,23 @@ main.wrap {
     gap: 4px;
   }
   .specimen img {
-    height: 30vw;
+    height: min(42vw, 28vh);
+    object-fit: cover;
   }
   #objects {
     column-gap: 16px;
-    row-gap: 10vh;
+    row-gap: 8vh;
   }
   main.wrap {
-    padding-bottom: 10vh;
+    padding-bottom: 6vh;
   }
   .specimen[data-id='cube'] img {
-    padding-block: 3vw;
+    object-fit: contain;
+    padding-block: 2vw;
   }
   .specimen[data-id='rice-cooker'] img {
-    padding-block: 4vw;
+    object-fit: contain;
+    padding-block: 1vw;
   }
   .specimen h2 {
     font-size: 16px;

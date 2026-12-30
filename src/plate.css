@@ -61,3 +61,31 @@
     font-size: 12px;
   }
 }
+#plate-stage .lit text {
+  fill: var(--accent);
+  font-weight: 700;
+}
+#plate-stage .lit path {
+  stroke: var(--accent);
+  stroke-width: 0.86;
+}
+#plate-stage .lit circle {
+  fill: var(--accent);
+}
+.modes .btn {
+  transition: none;
+}
+#board .part-tag text {
+  font-size: var(--legend);
+}
+#plate-stage .part-tag {
+  pointer-events: visiblePainted;
+}
+#plate-stage .part-tag path {
+  pointer-events: none;
+}
+@media (max-width: 500px) {
+  #assembly-stops .btn {
+    font-size: clamp(11px, 3.1vw, 13px);
+  }
+}

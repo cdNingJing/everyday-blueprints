@@ -13,7 +13,7 @@ export type Plate = {
   title: string
   parts: string[]
   scenes: Record<Mode, Scene>
-  notes?: string[]
+  notes: string[]
 }
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
@@ -39,18 +39,14 @@ export function attachPlate(plate: Plate) {
   let tall = false
   let frame = 0
   let cue = -1
+  let chapters: number[] = []
   let drag: { id: number; x: number; from: number } | undefined
   function highlightSelectedPart() {
     const n = Number(parts.value)
     for (const piece of svg.querySelectorAll<SVGElement>('[data-part]')) {
       piece.classList.toggle('picked', piece.dataset.part === parts.value)
     }
-    const description = plate.scenes.assembly.cues.find(([, title]) =>
-      title.match(/\d+/g)?.some((id) => Number(id) === n),
-    )
-    get('tip').textContent = n
-      ? (plate.notes?.[n - 1] ?? description?.[2] ?? plate.parts[n - 1])
-      : plate.scenes.drawing.cues[0][2]
+    get('tip').textContent = n ? plate.notes[n - 1] : plate.scenes.drawing.cues[0][2]
   }
   plate.parts.forEach((name, i) => parts.add(new Option(i + 1 + '　' + name, String(i + 1))))
   parts.onchange = highlightSelectedPart
@@ -80,7 +76,7 @@ export function attachPlate(plate: Plate) {
     motion.dataset.progress = p.toFixed(2)
     travel.value = String(p)
     travel.style.setProperty('--position', p + '%')
-    const { cues, stops: marks } = plate.scenes[mode]
+    const { cues } = plate.scenes[mode]
     const current = cues.findIndex((_, i) => !cues[i + 1] || cues[i + 1][0] > p)
     if (cue !== current) {
       cue = current
@@ -89,12 +85,13 @@ export function attachPlate(plate: Plate) {
       get('motion-tip').textContent = note
       travel.setAttribute('aria-valuetext', title)
     }
-    const active = marks.findIndex((_, i) => !marks[i + 1] || marks[i + 1][0] > p)
+    const active = chapters.findIndex((_, i) => i === chapters.length - 1 || chapters[i + 1] > p)
     if (stops.children[active]?.getAttribute('aria-current') !== 'step') {
       stops.querySelector('[aria-current]')?.removeAttribute('aria-current')
       stops.children[active]?.setAttribute('aria-current', 'step')
     }
-    if (!frame || p === 100) pause()
+    if (p === 100) pause()
+    else if (!frame) refreshPlayButton()
   }
   function fitPlate(reset = false) {
     const { clientWidth: w, clientHeight: h } = mode === 'drawing' ? board : area
@@ -130,6 +127,11 @@ export function attachPlate(plate: Plate) {
     travel.setAttribute('aria-label', '拖动查看' + name)
     stops.setAttribute('aria-label', '跳到' + name + '的指定位置')
     stops.style.setProperty('--stop-count', String(scene.stops.length))
+    // A stop shows the fitted part. Highlight its label from the beginning of that step.
+    chapters = scene.stops.map(([at], index) => {
+      const start = scene.cues.reduce((n, [from]) => (from <= at ? from : n), 0)
+      return index > 0 && start <= scene.stops[index - 1][0] ? at : start
+    })
     stops.replaceChildren()
     for (const [at, label] of scene.stops) {
       const button = document.createElement('button')
@@ -167,6 +169,20 @@ export function attachPlate(plate: Plate) {
     frame = requestAnimationFrame(advance)
     refreshPlayButton()
   })
+  travel.onkeydown = (event) => {
+    const steps: Record<string, number> = {
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: 1,
+      ArrowDown: -1,
+      PageUp: 10,
+      PageDown: -10,
+    }
+    if (!Object.hasOwn(steps, event.key)) return
+    event.preventDefault()
+    pause()
+    seek(progress[mode] + steps[event.key])
+  }
   travel.onpointerdown = pause
   travel.oninput = () => {
     pause()

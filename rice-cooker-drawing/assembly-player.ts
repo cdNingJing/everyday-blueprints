@@ -68,9 +68,6 @@ function createTimeline(cues: Cue[], duration: number) {
   }
 }
 
-// Chrome may suppress a synthetic click immediately after a drag on a touch screen.
-// Use one activation per tap, retaining ordinary clicks for mouse and keyboard input.
-
 export function attachDrawingPlayer(sheet: SVGSVGElement) {
   const root = document.getElementById('motion')!
   const area = document.getElementById('drawing-area')!

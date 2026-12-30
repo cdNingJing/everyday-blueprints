@@ -37,10 +37,10 @@ function mountTurn(svg: SVGSVGElement) {
     <g id="turning-layer">${makeFace('#fdfdfb')}${strips}<g transform="translate(42 0)">${dot}</g></g>
     <circle r="8" stroke="#839cab" stroke-width=".45"/><path d="M-11 0H11M0 -11V11" class="axis"/>
     <circle r="2" fill="#263d50"/>
-    <path d="M48 0A48 48 0 0 1 0 48" stroke="#426b92" stroke-width=".85" stroke-dasharray="2 2"/>
+    <path d="M42 0A42 42 0 0 1 0 42" stroke="#426b92" stroke-width=".85" stroke-dasharray="2 2"/>
     <g id="follow"><path d="M0 0L36 -14H66" stroke="#384f65" stroke-width=".52"/>
-      <text x="66" y="-17" text-anchor="end">蓝白棱块</text></g>
-    <text text-anchor="middle" y="-87" id="angle"/>
+      <text x="117" y="81" text-anchor="end">蓝白棱块</text></g>
+    <text text-anchor="start" x="-115" y="-84" id="angle"/>
   </g>
   <g id="elevation">
     <g transform="translate(0 42)">${row(red)}</g>${row(red)}
@@ -65,9 +65,9 @@ function mountTurn(svg: SVGSVGElement) {
   return (p: number, tall: boolean) => {
     const deg = 90 * (ease(p, 5, 43) - ease(p, 58, 96))
     const radians = (deg * Math.PI) / 180
-    const c = Math.cos(radians),
+    const c = deg === 90 ? 0 : Math.cos(radians),
       s = Math.sin(radians)
-    setGroupPosition(select('overhead'), tall ? 150 : 125, tall ? 98 : 113, tall ? 0.92 : 1)
+    setGroupPosition(select('overhead'), tall ? 150 : 125, tall ? 99 : 113, tall ? 0.92 : 1)
     setGroupPosition(select('elevation'), tall ? 150 : 367, tall ? 316 : 113, tall ? 0.92 : 1)
     setGroupPosition(select('overhead-title'), tall ? 150 : 125, tall ? 206 : 229)
     setGroupPosition(select('elevation-title'), tall ? 150 : 367, tall ? 416 : 229)
@@ -75,8 +75,7 @@ function mountTurn(svg: SVGSVGElement) {
     angle.textContent = (p > 58 ? '回转 · ' : '顺时针 · ') + Math.round(deg) + '°'
     redBand.setAttribute('transform', `translate(${-63 * s} -42) scale(${c} 1)`)
     blueBand.setAttribute('transform', `translate(${63 * c} -42) scale(${s} 1)`)
-    line.setAttribute('d', `M${42 * c + 5} ${42 * s - 3}L77 -17H117`)
-    select('follow').querySelector('text')!.setAttribute('transform', 'translate(51 -3)')
+    line.setAttribute('d', `M${42 * c + 4} ${42 * s + 5}L75 84H117`)
   }
 }
 export const operation: Scene = {
