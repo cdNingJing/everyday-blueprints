@@ -126,12 +126,12 @@ export function drawAssembly(p: number, tall: boolean) {
     y = tall ? 78 : 91 - 4 * closing
   const map = ([u, v]: [number, number]): [number, number] => [x + u * scale, y + v * scale]
   const labels: [number, number, number, [number, number], number, number][] = [
-    [1, 39, 191, front(-40, 120, -42), 78, 98],
+    [1, 39, 191, front(-26, 119, -46), 78, 98],
     [2, 94, 20, spinner(0, -13, -35), 64, 78],
-    [3, 146, 202, wheel(57, 103, -4), 49, 64],
+    [3, 146, 202, wheel(86, 63, 0), 49, 64],
     [4, 192, 17, lock(0, -26, 32), 36, 49],
-    [5, 239, 188, rear(0, 141, 36), 21, 36],
-    [6, 318, 30, head(0, 0, -30), 11, 21],
+    [5, 261, 178, rear(0, 141, 36), 21, 36],
+    [6, 318, 30, head(0, -8, 12), 11, 21],
     [7, 455, 28, head(34, -35, 126), 11, 21],
     [8, 470, 149, view(14, 154, 92), 0, 11],
     [9, 367, 222, base(26, 260, -33), 0, 11],
@@ -143,9 +143,25 @@ export function drawAssembly(p: number, tall: boolean) {
       (1 - ease(p, end - 3, end)) * (current ? 1 : 1 - ease(p, 4, 12)) * (1 - ease(p, 81, 93))
     if (alpha < 0.02) continue
     const initial = tall ? u * 0.585 + 4 : u
-    const cx = initial + (map(target)[0] - initial) * ease(p, 21, 36) * 0.74
-    const cy = id === 3 && p >= 49 ? (tall ? 17 : 15) : tall ? v * 0.78 : v
-    leaders += `<g opacity="${alpha}">${callout(map(target), cx, cy, id + (tall ? '' : '  ' + parts[id - 1]), 'middle', current)}</g>`
+    const cx =
+      id === 5 && current
+        ? tall
+          ? 164
+          : 276
+        : initial + (map(target)[0] - initial) * ease(p, 21, 36) * 0.74
+    const cy =
+      id === 3 && current
+        ? tall
+          ? 16
+          : 13
+        : id === 5 && current
+          ? tall
+            ? 144
+            : 167
+          : tall
+            ? v * 0.78
+            : v
+    leaders += `<g opacity="${alpha}">${callout(id === 3 && current ? map(wheel(-5, -115, -5)) : map(target), cx, cy, id + (tall ? '' : '  ' + parts[id - 1]), 'middle', current)}</g>`
   }
   return `<g transform="translate(${x} ${y}) scale(${scale})">${svg}</g>` + leaders
 }

@@ -42,7 +42,7 @@ function slice(polygon: Point[], color = SHELL, direction: 1 | -1 = 1, pitch = 4
 
 function cage(front: boolean) {
   const [root, waist, bend] = front ? [-55, -54, -40] : [51, 45, 41]
-  const y = front ? 31 : 51
+  const y = front ? 52 : 51
   const wire = (k: number) =>
     `M${root} ${-y * k} C${waist} ${-110 * k} ${bend} ${-141 * k} 0 ${-168 * k}`
   const rings: Point[] = front
@@ -67,9 +67,9 @@ function cage(front: boolean) {
 
 const frontGuard = `
   ${cage(true)}
-  <path d="M-51 -34H-56Q-62 0 -56 34H-51V30H-54Q-58 0 -54 -30H-51Z" fill="${SHELL}"/>
-  <path d="M-54 -30V30 M-56 -23V23" stroke-width=".68"/>
-  ${reflectAcrossShaft('<rect x="-57" y="-34" width="5.5" height="4" rx="1.3" fill="#91afb9"/>')}`
+  <path d="M-51 -54H-56Q-62 0 -56 54H-51V50H-54Q-58 0 -54 -50H-51Z" fill="${SHELL}"/>
+  <path d="M-54 -50V50 M-56 -23V23" stroke-width=".68"/>
+  ${reflectAcrossShaft('<rect x="-57" y="-54" width="5.5" height="4" rx="1.3" fill="#91afb9"/>')}`
 
 // The cap bears against the hub, leaving clearance at the end of the shaft.
 const spinner = `
@@ -430,7 +430,12 @@ function composeSection(close: boolean) {
     spinner,
     close ? hub : blades + hub,
     guardNut,
-    close ? rearSeat : cage(false) + rearMount + rearSeat,
+    close
+      ? rearSeat
+      : cage(false) +
+        '<path d="M39 -113L52 -130Q55 -137 64 -137V-131Q59 -131 57 -126L44 -110Z" fill="#abbdc8"/>' +
+        rearMount +
+        rearSeat,
     axle(close ? 146 : 167),
     close ? endSupports : endSupports + housing,
     close ? '' : post,

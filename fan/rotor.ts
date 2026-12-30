@@ -51,7 +51,7 @@ function blade(view: Project, angle: number) {
   )
 }
 export function rotor(view: Project, degrees: number) {
-  const a = rad * degrees
+  const a = rad * (degrees - 20)
   const ribs = repeat(6, (i) =>
     line([at(view, a + (i * Math.PI) / 3, 10, -23), at(view, a + (i * Math.PI) / 3, 27, -23)]),
   )
@@ -103,8 +103,8 @@ export function nut(view: Project, spinner: boolean, angle: number) {
   )
 }
 
-function clip(view: Project, a: number) {
-  const p = (delta: number, r: number, z: number) => at(view, a + delta, r, z)
+function clip(view: Project, a: number, lift: number) {
+  const p = (delta: number, r: number, z: number) => at(view, a + delta, r + lift, z)
   return (
     path(
       line(
@@ -172,7 +172,12 @@ export function grille(view: Project, front: boolean, open = 0) {
           5,
         ),
       )
-    return part(5, mesh + rim + mount)
+    const h = (x: number, y: number, z: number) => xy(view(x, y, z))
+    const handle = `M${h(-48, -113, 40)}L${h(-47, -122, 59)}Q${h(-46, -137, 64)} ${h(-30, -137, 64)}L${h(30, -137, 64)}Q${h(46, -137, 64)} ${h(47, -122, 59)}L${h(48, -113, 40)}`
+    return part(
+      5,
+      path(handle, 'none', ink, 7) + path(handle, 'none', steel, 4.5) + mesh + rim + mount,
+    )
   }
   const badge =
     barrel(view, -59, -54, 54, paper, silver) +
@@ -188,7 +193,11 @@ export function grille(view: Project, front: boolean, open = 0) {
       paper,
       1.8,
     )
-  const clips = repeat(6, (i) => clip(view, (30 + i * 60) * rad))
+  const clips =
+    repeat(6, (i) => clip(view, (30 + i * 60) * rad, 4 * open)) +
+    path(line([view(-12, -169, -5), view(12, -169, -5)]), 'none', sea, 5) +
+    path(line([view(-10, 169, -6), view(10, 169, -6)]), 'none', ink, 6) +
+    path(line([view(-8, 169, -6), view(8, 169, -6)]), 'none', silver, 3.6)
   return (
     part(1, mesh + rim) + part(17, `<g opacity="${1 - 0.28 * open}">${clips}</g>`) + part(1, badge)
   )

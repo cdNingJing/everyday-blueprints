@@ -7,12 +7,12 @@ const anchors: Point[] = [
   [-52, -80],
   [-34, 15],
   [-8, -115],
-  [37, 23],
+  [37, -23],
   [46, -96],
-  [12, -9],
+  [12, 9],
   [98, -53],
   [95, 178],
-  [145, 263],
+  [161, 262],
   [81, -31],
   [99, 13],
   [69, 9],
@@ -95,19 +95,19 @@ export function mountDrawing(svg: SVGSVGElement) {
   ${sectionTag(7, tall ? 259 : 278, 38, true)}
   ${sectionTag(8, tall ? 282 : 310, 149, true)}
   ${sectionTag(9, tall ? 285 : 329, tall ? 171 : 186, true)}
-  ${sectionTag(13, tall ? 291 : 331, 95, true)}
+  ${sectionTag(13, tall ? 291 : 341, 85, true)}
   ${sectionTag(14, tall ? 291 : 331, 53, true)}
   ${sectionTag(15, tall ? 291 : 329, 127, true)}
   ${sectionTag(16, tall ? 154 : 153, tall ? 174 : 186)}
-  ${sectionTag(17, tall ? 155 : 155, tall ? 147 : 153)}
+  ${sectionTag(17, 155, tall ? 147 : 153)}
   ${dimension(sx - 61 * s, cut - 11, 258 * s, cut - 11 - (y + 295 * s), '258')}
   ${group(motor[0], motor[1], mag, driveCut)}
   ${driveTag(4, tall ? 11 : 343, tall ? 209 : 17)}
   ${driveTag(10, tall ? 287 : 493, tall ? 209 : 20, true)}
   ${driveTag(6, tall ? 10 : 343, tall ? 319 : 108)}
   ${driveTag(11, tall ? 285 : 489, tall ? 319 : 108, true)}
-  ${driveTag(12, tall ? 179 : 431, tall ? 322 : 119, true)}
-  ${label(tall ? 137 : 407, tall ? 207 : 10, '轴端局部放大')}
+  ${driveTag(12, tall ? 181 : 433, tall ? 322 : 117, true)}
+  ${label(tall ? 137 : 409, tall ? 207 : 11, '轴端局部放大')}
   ${group(topX, topY, tall ? 0.278 : 0.285, top + axes(184, 0))}
   ${label(topX, tall ? 415 : 211, '俯视图')}
   ${

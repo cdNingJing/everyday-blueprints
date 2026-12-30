@@ -81,3 +81,11 @@
 - [装配过程](flat/cube-motion-middle-mobile.png)突出当前零件的引线和名称，时间轴在零件开始移动时标记对应阶段。[完整图纸](flat/cube-sheet-full.png)为同一类部件标注整机数量。窄屏标注移出轮廓，隔离原有局部图的字号规则，点选[弹簧](flat/cube-spring-390.png)能看到剖面内的四处对应位置。
 - Chrome 关闭 WebGL 后从首页进入四个物品。覆盖桌面、模拟触屏和横竖屏切换。播放到结尾并重播三件新图纸的六段动画，逐项选中 7、24、9 类零件。复验电饭煲装配和温控。魔方额外核对镜头内装配的先后、45° 红蓝投影等宽、90° 对齐、下两排固定以及反向复位。
 - 本轮没有实机手机和实物标定。魔方分离路径仅帮助识别零件，切面沿中间层，八个角块都在切面之外。鼠标省略通信时序，台扇省略摇头减速机构，气流示意不表示测量数据。
+
+## 三叶台扇 · 从产品外形到传动机构
+
+- `c71e0b5` 的[早期图纸](fan/original.png)展示四片叶和调速旋钮，机头被当作一组，后网罩与叶轮各自怎样固定不易看清。此次转用美的 MF-12FT17NB 的[公开规格](https://www.midea.com/my/domestic-appliances/fan/midea-table-fan-mf-12ft17nb.mf-12ft17nb)与[中文说明书](https://www.midea.com/content/dam/midea-aem/my/fan-air-cooler-purifier/table-fans/12-table-fan-mf-12ft17nb/pdf1.pdf#page=11)作为外形和装配依据。
+- `fc15aab` 引入三叶、四个按键、双锁母与机械摇头。Chrome 初看[透视散件](fan/exploded-first.png)时，底座侧壁没有闭合，叶轮引线指向空白。改用投影轮廓的左右极点连接底座上下缘。[第一幅俯视图](fan/first-plan.png)的机壳端面压成直线，改为单独描绘顶部可见轮廓。窄屏的[摇头机构标题](fan/first-linkage.png)也曾碰到齿轮。
+- 修订后对照[散件](fan/loose.png)、[叶轮入轴](fan/wheel.png)与[整机](fan/fitted.png)。装配中段在空白区域放大配合关系，[窄屏](fan/mobile.png)把它放在整机下方。完整图纸内点选[转轴与横销](fan/pin.png)，对照转轴和固定套筒之间的间隙。可独立查看[总装配图 SVG](fan/assembly.svg)与[窄屏图纸](fan/sheet-phone.png)。
+- 运行时比对[整机与连杆](fan/running.png)和[窄屏摆动位置](fan/swing.png)。调整标注后，连杆支点、抽钮与转动的机头能同时看清。Chrome 桌面和模拟触屏复验了播放、暂停、拖动、重播与视图切换。桌面自动检查 17 个零件、三片叶的实际轮廓、网罩合拢、转动和停转、支座位置及连杆长度。
+- 未取得原厂制造图，尺寸、内部零件轮廓和减速机构为教学复原。未做实物拆测、气动仿真或真机手机测试。详见[技术说明](../../README.md)。

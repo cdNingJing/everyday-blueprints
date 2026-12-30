@@ -11,7 +11,7 @@
 | [三阶魔方](http://127.0.0.1:5186/cube/) | 看剖面上棱块的弯脚。切到工作演示，盯着圆点，看同一块蓝白棱块从右侧转到正面。 |
 | [蓝牙鼠标](http://127.0.0.1:5186/mouse/) | 在图纸里找 5 号传感器和 12 号透镜。对比鼠标移动前后的两张桌面图像。 |
 | [电饭煲](http://127.0.0.1:5186/rice-cooker-drawing/) | 点「内锅」上下拖动，看锅底接触感温头。对比「沸腾」和「跳起」时的水量、磁铁和按键。 |
-| [电风扇](http://127.0.0.1:5186/fan/) | 在侧剖图里找转轴和锁母。断电后观察扇叶和气流怎样慢下来。 |
+| [电风扇](http://127.0.0.1:5186/fan/) | 对比两只锁母，找出靠横销转动的叶轮。再看偏心销如何通过连杆带动机头。 |
 
 ## 本地启动
 
@@ -50,6 +50,13 @@ pnpm test
 - `cooking.ts` 按播放进度计算米、水和温控器的示意状态。`operation-scene.ts` 将该状态应用到三幅联动图。B—B 是本演示增设的水平剖切，省略正面开关外壳。橙色标记表示热量传递。颜色、米粒数、液位和时间仅用于对照变化，不代表实测值。
 - A3 横向图幅，主图 1∶2，局部图 2∶1。制图参考 [GB/T 4457.4 图线](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5B789BF5B537CF6F89B5D743DA71D883)、[GB/T 4458.6 剖视图](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=98FC4489987C8309C89CC2816AFFCE9C)和 [GB/T 4458.4 尺寸注法](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=08588A5F3FE19F16B9EE8D5D87E064D5)。标题栏、限位结构及明细栏已简化，尺寸与行程是教学设计值，不能作为生产依据。
 
+### 台扇二维透视与剖面
+
+- [美的 MF-12FT17NB 规格及外形](https://www.midea.com/my/domestic-appliances/fan/midea-table-fan-mf-12ft17nb.mf-12ft17nb)与[中文说明书第 11–12 页](https://www.midea.com/content/dam/midea-aem/my/fan-air-cooler-purifier/table-fans/12-table-fan-mf-12ft17nb/pdf1.pdf#page=11)给出了 12 英寸、三片叶、三档的台扇，图示前后网罩、两种锁母、机头抽钮和按键。装配时将支柱、底座和机头分开以便观察。
+- `fan/projection.ts` 把沿轴深度和横向距离投到二维纸面。竖线保持竖直，水平方向有两个消失点。`fan/product.ts` 组合网罩、扭曲叶片、轴、壳体、支架与底座。装配时轴端剖面特意放大零件间距。首页封面采用装配完成的正视图。
+- `fan/sheet.ts` 组合正视图、纵剖视图、俯视图和轴端局部放大图。轮廓尺寸、轴承间隙和内部位置均为教学复原。⌀340、465、258 分别表示图中网罩的参考直径、整机参考高度和底座参考深度，单位为毫米。未取得原厂加工图、实测尺寸、公差或零件明细。
+- 电机剖面参考[电机轴承与转轴布置](https://patents.google.com/patent/CN201947099U/zh)。摇头采用[机械摇头机构背景图](https://patents.google.com/patent/CN2340956Y/zh)所述的一类偏心销、连杆结构。`fan/operation.ts` 以支点和连杆固定端为约束求解机头角度。图中只显示减速输出端，省略前级传动和电路。内部结构、叶片旋向、齿数、摆角与减速比未经该型号实机核定。为同时看清快慢运动，叶轮和摇头分别使用示意时间尺度，气流线只表示流向和相对变化。
+
 ## 结构依据与边界
 
 各模型采用典型结构，尺寸、颜色、局部细节为原创示意。为了让遮挡的部件可见，图中会移开、转向或隐去部分组件。展开方向、行程与顺序服务于阅读，请勿按图拆卸实物。
@@ -57,7 +64,7 @@ pnpm test
 - 魔方的轴架、中心组件和卡脚参考[三阶魔方结构图](https://patents.google.com/patent/CN201558522U/zh)与[同心球构形案例](https://fab.cba.mit.edu/classes/863.22/Harvard/people/Cedric-Pascal/projects/week_4_rubiks_cube.html)。以螺钉与弹簧定位中心块的结构为例。穿过轴架的中间层剖面只切到四组侧向中心组件和四个棱块。整机共有六个中心块、十二个棱块和八个角块。
 - 鼠标的单节 AA 电池和蓝牙方案参考 [Pebble M350 规格](https://support.logi.com/hc/en-001/articles/17368821485335-Pebble-M350-Technical-Specifications)，滚轮与中键参考[滚轮装置](https://patents.google.com/patent/US8248369B2/en)，光学组件参考 [ADNS-5050 装配说明](https://www.espruino.com/datasheets/ADNS5050.pdf#page=6)。省略接收器与部分紧固件。
 - 传统电饭煲的发热盘、中央温控器与开关依据 [Panasonic SR-GA321 维修资料第 5 节](https://www.partstown.com/modelManual/PAN-SRGA321FH_sm.pdf?v=1670975718320#page=7)。省略内部连杆、布线和热熔断器。
-- 台扇的网罩、锁母及轴参考[美的 MF-12FT17NB 说明书](https://www.midea.com/content/dam/midea-aem/my/fan-air-cooler-purifier/table-fans/12-table-fan-mf-12ft17nb/pdf1.pdf#page=11)与 [Bharat Skills 电工教材](https://bharatskills.gov.in/pdf/E_Books/Electrician_SEM2_TT.pdf#page=267)。演示四叶台扇，气流线只表达方向及相对变化。省略摇头传动箱和电路。
+- 台扇资料及边界见上节。更多常见部件示意见 [Bharat Skills 电工教材](https://bharatskills.gov.in/pdf/E_Books/Electrician_SEM2_TT.pdf#page=267)。
 ## 许可
 
 本项目原创代码、图纸和预览图按 [MIT](LICENSE) 开源。依赖许可见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。外链资料归各自作者所有。

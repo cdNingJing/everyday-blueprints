@@ -24,7 +24,7 @@ function travel(p: number, a: number, b: number) {
   const dt = Math.max(0, p - a)
   return dt < b - a ? (0.5 * dt * dt) / (b - a) : dt - (b - a) / 2
 }
-function revolutions(p: number) {
+function driveTravel(p: number) {
   return travel(p, 2, 14) + 0.65 * travel(p, 63, 70) - 1.65 * travel(p, 78, 98)
 }
 
@@ -36,7 +36,7 @@ const arm = 53,
   bracket = 32
 const start = Math.acos(-radius / (2 * Math.hypot(arm, bracket))) - Math.atan2(bracket, arm)
 function linkage(p: number) {
-  const phase = start + Math.max(0, revolutions(p) - revolutions(38)) * 0.182
+  const phase = start + Math.max(0, driveTravel(p) - driveTravel(38)) * 0.182
   const u = arm + radius * Math.cos(phase),
     v = radius * Math.sin(phase)
   const distance = Math.hypot(u, v)
@@ -55,6 +55,7 @@ function crankTop(p: number, x: number, y: number, s: number, tall: boolean) {
     const r = i % 4 < 2 ? 19 : 17
     return [r * Math.cos(angle), r * Math.sin(angle)]
   })
+  // The tooth count illustrates the output gear. the angular rates use separate teaching scales.
   const gear =
     path(line(teeth, true), '#e0ebef', ink, 0.86) +
     circleAt([0, 0], 14.7, paper, sea) +
@@ -80,7 +81,7 @@ function crankTop(p: number, x: number, y: number, s: number, tall: boolean) {
     <path d="M-4 0H4M0 -4V4" stroke="white" stroke-width=".75"/>
     <g transform="translate(${arm} 0) rotate(${phase})">${gear}</g>
   </g>
-  ${path(rod, 'none', ink, 8)}${path(rod, 'none', '#eab280', 6.3)}
+  ${path(rod, 'none', ink, 8, 'id="fan-link"')}${path(rod, 'none', '#eab280', 6.3)}
   ${circleAt([0, bracket], 5, paper)}${circleAt([0, bracket], 2, ink)}
   ${circleAt(pin, 5.2, paper)}${circleAt(pin, 3.6, orange)}
   </g>`
@@ -113,7 +114,7 @@ function air(view: Project, p: number, front: boolean) {
   return (
     `<g opacity="${wind}">` +
     repeat(7, (i) => {
-      const h = (i - 3) * 36
+      const h = Math.sign(i - 3) * (39 + Math.abs(i - 3) * 26)
       if (!h) return ''
       const a = front ? view(0, h, -69) : view(0, h * 1.24, 263)
       const b = front ? view(0, h * 1.16, -219) : view(0, h, 63)
@@ -134,7 +135,7 @@ function air(view: Project, p: number, front: boolean) {
           'none',
           '#168492',
           2.2,
-          `stroke-dasharray="16 39" stroke-dashoffset="${-revolutions(p) * 12 + i * 4}"`,
+          `stroke-dasharray="16 39" stroke-dashoffset="${-driveTravel(p) * 12 + i * 4}"`,
         ) +
         path(arrow, 'none', '#168492', 1.65)
       )
@@ -158,8 +159,9 @@ function motorView(p: number, angle: number, tall: boolean) {
     2.5,
     `opacity="${ease(p, 1, 9) * (1 - ease(p, 89, 98))}"`,
   )
-  const strokeY = Math.sin(angle * rad) * 13
-  const indicator = path(`M86 ${strokeY}h27`, 'none', '#0a7b87', 2.6)
+  // Show a rotation cue on each side of the rotor, leaving the shaft clear.
+  const mark = Math.sin(angle * rad) * 5
+  const indicator = path(`M87 ${11 + mark}h25M87 ${-11 - mark}h25`, 'none', '#25889a', 1.6)
   return (
     `<g transform="translate(${x} ${y}) scale(${k})">${driveCut}${current}${key}${indicator}</g>` +
     callout([x + 12 * k, y - 10 * k], x - 62, y - 45, '横销', 'start', p >= 8 && p < 20) +
@@ -176,7 +178,7 @@ export function mountOperation(svg: SVGSVGElement) {
       0.65 * Math.min(1, Math.max(0, (p - 63) / 7)) -
       1.65 * Math.min(1, Math.max(0, (p - 78) / 20))
     const { yaw } = linkage(p)
-    const angle = 16 * revolutions(p)
+    const angle = 16 * driveTravel(p)
     const run = {
       yaw,
       angle,
@@ -187,14 +189,32 @@ export function mountOperation(svg: SVGSVGElement) {
     const head = turnHead(view, yaw)
     const fan = makeProduct(view, 100, run)
     const x = tall ? 149 : 141,
-      y = tall ? 78 : 86,
+      y = tall ? 73 : 86,
       k = tall ? 0.354 : 0.398
     const dx = tall ? 122 : 346,
       dy = tall ? 390 : 183
+    const marker = (point: Point, title: string, top: boolean) => {
+      const target: Point = [x + point[0] * k, y + point[1] * k]
+      return callout(
+        target,
+        x + (top ? 110 : -103),
+        y + (top ? -53 : 87),
+        title,
+        top ? 'end' : 'start',
+        true,
+      )
+    }
+    const key = p < 8 || (p >= 63 && p < 72) || (p >= 78 && p < 85)
+    const note = key
+      ? marker(view((run.setting - 1.5) * 24, 248, 20), run.setting + ' 键', false)
+      : p >= 34 && p <= 38
+        ? marker(head(0, -74 + run.engaged * 8, 167), '摇头钮', true)
+        : ''
     svg.innerHTML =
       `<g transform="translate(${x} ${y}) scale(${k})" stroke-linecap="round" stroke-linejoin="round">
    ${air(head, p, false)}${fan.svg}${air(head, p, true)}
    </g>` +
+      note +
       label(
         x,
         tall ? 205 : 233,
@@ -207,7 +227,7 @@ export function mountOperation(svg: SVGSVGElement) {
               : '叶轮停稳',
       ) +
       motorView(p, angle, tall) +
-      crankTop(p, dx, dy, tall ? 0.83 : 1.01, tall) +
-      label(dx + 25, tall ? 335 : 132, '摇头机构 · 从上往下看')
+      crankTop(p, dx, dy, tall ? 0.83 : 0.93, tall) +
+      label(dx + 25, tall ? 337 : 133, '摇头机构 · 俯视示意')
   }
 }

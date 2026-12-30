@@ -83,10 +83,10 @@ const mount = part(
 
 const nut = part(
   4,
-  rounded(-34, -48, 68, 19, 1.6, silver) +
-    path('M-33 -45H33V-30H-33Z', paper, ink, 0.85) +
+  rounded(-28, -48, 56, 19, 1.6, silver) +
+    path('M-27 -45H27V-30H-27Z', paper, ink, 0.85) +
     path(
-      repeat(11, (i) => `M${fmt(34 * Math.sin((i - 5) * 15 * rad))} -43V-32`),
+      repeat(11, (i) => `M${fmt(28 * Math.sin((i - 5) * 15 * rad))} -43V-32`),
       'none',
       '#607d8e',
       0.88,
@@ -181,5 +181,5 @@ const latches = part(
 
 export const plan = `<g fill="none" stroke-linejoin="round" stroke-linecap="round">
   ${base}${controls}${casing}${clutch}${mount}${nut}${shaft}${impeller}${spinner}
-  ${mesh(false)}${mesh(true)}${badge}${latches}
+  ${mesh(false)}${part(5, path('M-48 -40Q-50 -64 -35 -64H35Q50 -64 48 -40', 'none', ink, 6) + path('M-48 -40Q-50 -64 -35 -64H35Q50 -64 48 -40', 'none', steel, 4))}${mesh(true)}${badge}${latches}
 </g>`

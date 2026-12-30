@@ -23,12 +23,12 @@ export function mountAssembly(svg: SVGSVGElement) {
       rear = -31 * (1 - ease(p, 21, 36))
     const offsets = [cap, hub, lock, rear]
     pieces.forEach((piece, i) => piece.setAttribute('transform', 'translate(' + offsets[i] + ' 0)'))
-    const k = (tall ? 253 : 122) / (191 - cap)
+    const k = (tall ? 253 : 112) / (191 - cap)
     const x = (tall ? 150 : 197) - (51 + cap / 2) * k,
-      y = tall ? 311 : 202
+      y = tall ? 311 : 198
     cut.setAttribute('transform', `translate(${x} ${y}) scale(${k})`)
     if (!tall) {
-      notes.innerHTML = label(197, 237, '轴端剖面 · 放大间隙')
+      notes.innerHTML = label(197, 235, '轴端剖面 · 放大间隙')
       return
     }
     notes.innerHTML =

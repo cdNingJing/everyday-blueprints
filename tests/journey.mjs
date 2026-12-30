@@ -209,6 +209,7 @@ async function checkDesktopFan(page, mode) {
       const { angle, speed, yaw, clearance } = fan.dataset
       return {
         blades,
+        rod: document.querySelector('#fan-link')?.getTotalLength(),
         base: fan.querySelector('[data-part="9"]')?.getBoundingClientRect().toJSON(),
         angle: Number(angle),
         speed: Number(speed),
@@ -241,7 +242,10 @@ async function checkDesktopFan(page, mode) {
     assert.ok(running.speed > 0 && tilted.speed > 0 && turning.speed > 0)
     assert.notDeepEqual(tilted.blades, running.blades)
     assert.ok(start.base.width > 0 && start.base.height > 0)
-    for (const state of [running, tilted, turning, stop]) assert.deepEqual(state.base, start.base)
+    for (const state of [running, tilted, turning, stop]) {
+      assert.deepEqual(state.base, start.base)
+      assert.ok(Math.abs(state.rod - start.rod) < 0.02, 'connecting rod changes length')
+    }
   } finally {
     await travel.fill(original)
   }
