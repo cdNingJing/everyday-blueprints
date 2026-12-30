@@ -93,6 +93,14 @@
 ## 鹤望兰标志与首页分隔线
 
 - [原首页](identity/before.png)有四件物品。第五个案例沿用所提供的鹤望兰动画。把[完整标志和简化版放在两种底色上对照](identity/icons.png)，每行左侧是简化版。16 像素时省去细蕊和瓣内刻线，保留蓝色苞片和上方三片亮瓣。
-- [桌面首页](../gallery.png)分两排展示五个案例。[手机竖屏](identity/gallery-mobile.png)的第五个案例独占一行。分隔线只在首页案例之间出现。[横屏初版](identity/initial-landscape.png)沿用竖屏的三排，最后一项需要滚动。改用[两排布局](identity/landscape.png)后，740 × 360 下可同时看到五个入口。
+- [桌面首页](identity/gallery.png)分两排展示五个案例。[手机竖屏](identity/gallery-mobile.png)的第五个案例独占一行。分隔线只在首页案例之间出现。[横屏初版](identity/initial-landscape.png)沿用竖屏的三排，最后一项需要滚动。改用[两排布局](identity/landscape.png)后，740 × 360 下可同时看到五个入口。
 - 原动画的 SVG 类名与 Bootstrap 高亮样式冲突，改用独立类名后背景恢复。Chrome 对照[线稿](identity/logo-sketch.png)和[完成稿](identity/logo-complete.png)，在四种配色、两种背景下，分别比较原文件和接入版在 0%、8.6%、40%、56%、71%、85%、92%、100% 的可见 SVG 元素与样式，64 组一致。
 - Chrome 在 12 种视口下检查首页，使用桌面和模拟触屏检查五个入口、浏览器图标及播放控件。未使用实体手机。
+
+## 先看完整图纸
+
+- [首页](../gallery.png)把鹤望兰放到第一位，[竖屏](sheet-first/gallery-mobile.png)第一行只放鹤望兰。四件物品都先打开「完整图纸」，再按「装配动画」「工作演示」排列。电饭煲在第一次进入动画时才初始化播放器。
+- [鼠标的原图](sheet-first/mouse-first-1320.png)能看到内部和底面，但要从下拉列表逐个定位传感器和透镜。沿用[台扇图纸](sheet-first/fan-sheet-full.png)的引线和编号，在[新图](sheet-first/mouse-sheet-full.png)上点 5 号传感器或 12 号透镜就能定位。窄屏给这两个零件保留数字，[选中后显示名称](sheet-first/optics-390.png)。
+- [鹤望兰](sheet-first/logo-complete.png)切换为浅色起始。原版在[上色](sheet-first/850.png)时反复创建辅助圆、轮廓、渐变节点。Chrome 里分别隐藏三层，隐藏虚线辅助圆时帧间隔明显缩短。先复用节点，再让三个 SVG 图层各自在可见区域合成，保留辅助线淡出的过程。
+- 本机 Chrome，1440 × 900，关闭 WebGL。记录 70% 至结束的 requestAnimationFrame 回调间隔。两次普通速度的均值从 48.1 和 44.3 毫秒降至 16.7 和 16.7 毫秒。首次全程播放在线稿阶段遇到一次 167 毫秒的间隔，接下来两次从头播放均未超过 19 毫秒。结果只代表当次环境。
+- 对照原文件，四种配色、两种背景各取 15 个进度点，含倒拖。忽略图层容器后，绘制路径和颜色一致。Chrome 桌面与模拟触屏验证五个入口、切换和回放，未做实体手机测试。

@@ -18,7 +18,7 @@ export type Plate = {
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const clamp = (value: number) => Math.max(0, Math.min(100, value))
-const modes = { assembly: 'to-motion', drawing: 'to-sheet', operation: 'to-operation' } as const
+const modes = { drawing: 'to-sheet', assembly: 'to-motion', operation: 'to-operation' } as const
 
 export function attachPlate(plate: Plate) {
   document.body.insertAdjacentHTML('afterbegin', reader)
@@ -34,7 +34,7 @@ export function attachPlate(plate: Plate) {
   const parts = get<HTMLSelectElement>('parts')
   const stops = get('assembly-stops')
   const progress = { assembly: 0, operation: 0, drawing: 100 }
-  let mode: Mode = 'assembly'
+  let mode: Mode = 'drawing'
   let paint: ReturnType<Scene['mount']>
   let tall = false
   let frame = 0

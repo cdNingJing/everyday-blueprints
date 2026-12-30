@@ -142,16 +142,19 @@ new ResizeObserver(() => {
 showView('all')
 const motion = document.getElementById('motion')!
 const sheetReader = document.getElementById('sheet-reader')!
-const player = attachDrawingPlayer(svg)
-const modes = ['motion', 'sheet', 'operation'] as const
+let player: ReturnType<typeof attachDrawingPlayer> | undefined
+const modes = ['sheet', 'motion', 'operation'] as const
 for (const mode of modes) {
   const button = document.getElementById('to-' + mode)!
   handleDrawingButton(button, () => {
     if (button.getAttribute('aria-pressed') === 'true') return
-    player.pause()
+    player?.pause()
     motion.hidden = mode === 'sheet'
     sheetReader.hidden = mode !== 'sheet'
-    if (mode !== 'sheet') player.show(mode)
+    if (mode !== 'sheet') {
+      player ??= attachDrawingPlayer(svg)
+      player.show(mode)
+    }
     for (const name of modes) {
       document.getElementById('to-' + name)!.setAttribute('aria-pressed', String(name === mode))
     }

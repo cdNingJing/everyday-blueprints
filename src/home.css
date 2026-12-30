@@ -206,11 +206,10 @@ main.wrap {
     content: '';
     grid-row: 3;
   }
-  .specimen:nth-child(odd)::before {
+  .specimen:nth-child(even)::before {
     display: none;
   }
-  .specimen:nth-child(even)::before {
-    display: block;
+  .specimen:nth-child(odd)::before {
     left: calc(-0.5 * var(--column-gap));
   }
   .specimen[data-id='logo'] {

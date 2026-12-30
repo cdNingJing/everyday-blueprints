@@ -260,7 +260,6 @@ export function attachDrawingPlayer(sheet: SVGSVGElement) {
     renderStops()
     resizeDrawing()
   }
-  show('motion')
   new ResizeObserver(resizeDrawing).observe(area)
   return { pause, show }
 }

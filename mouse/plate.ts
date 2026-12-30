@@ -1,4 +1,5 @@
 import cover from './cover.svg?raw'
+import { callout, type Point } from '../src/drawing-ink'
 import type { Plate } from '../src/plate'
 
 // One plan supplies the parts for the cutaway, exploded view and catalogue cover.
@@ -107,25 +108,70 @@ function mountDrawing(svg: SVGSVGElement) {
     plan(1, 15, 22, 23, 24),
     plan(...inside, 21),
     bottom,
-    `<path class="mb-guide" d="M-38 0H38M0-33V35"/>${wheelDiagram()}
-    <path class="mb-lead" d="M-18-18L-30-32H-38M17-10L30-25H36M1 1L30 32H36"/>
-    ${note(-29, -36, '轮套')}${note(29, -29, '轮毂')}${note(29, 41, '轮轴')}`,
+    `<path class="mb-guide" d="M-38 0H38M0-33V35"/>${wheelDiagram()}`,
   ]
   const captions = ['从上面看', '取下外壳', '翻看底面', '滚轮侧面 · 放大']
   let previous: boolean | undefined
   return (_: number, tall: boolean) => {
     if (previous === tall) return
     previous = tall
-    const scale = tall ? 1.43 : 1.59
+    const views: Point[] = tall
+      ? [
+          [75, 96],
+          [225, 96],
+          [75, 309],
+          [225, 309],
+        ]
+      : [
+          [64, 109],
+          [188, 109],
+          [312, 109],
+          [436, 109],
+        ]
+    const scale = tall ? 1.26 : 1.36
+    const wheelScale = tall ? 1.63 : 1.58
+    // Anchor each callout in the same coordinates as its part, independent of sheet layout.
+    function identify(
+      view: number,
+      id: number,
+      point: Point,
+      dx: number,
+      dy: number,
+      caption = parts[id - 1],
+    ) {
+      const [x, y] = views[view]
+      const k = view === 3 ? wheelScale : scale
+      const target: Point = [x + k * point[0], y + k * point[1]]
+      const text = caption ? id + ' ' + caption : String(id)
+      return `<g class="part-tag" data-part="${id}">${callout(target, x + dx, y + dy, text, dx < 0 ? 'start' : 'end')}</g>`
+    }
+    const edge = tall ? 65 : 56
+    const upper = tall ? -80 : -91
+    const lower = tall ? 85 : 96
     svg.innerHTML =
       style +
       elevations
         .map((body, i) => {
-          const x = tall ? 76 + (i % 2) * 148 : 64 + 124 * i
-          const y = tall ? 90 + 212 * Math.floor(i / 2) : 108
-          return groupAt(x, y, scale, body) + note(x, y + scale * 52 + 21, captions[i])
+          const [x, y] = views[i]
+          return (
+            groupAt(x, y, i === 3 ? wheelScale : scale, body) +
+            note(x, y + (tall ? 107 : 120), captions[i])
+          )
         })
-        .join('')
+        .join('') +
+      identify(0, 22, [-15, -32], -edge, upper) +
+      identify(0, 23, [15, -32], edge, upper) +
+      identify(0, 24, [-12, 29], -edge, lower) +
+      identify(1, 7, [-16, -32], -edge, upper) +
+      identify(1, 9, [16, -32], edge, upper) +
+      identify(1, 5, [0, -10], tall ? 68 : 78, -30, tall ? '' : '传感器') +
+      identify(1, 18, [6, 21], edge, lower) +
+      identify(2, 2, [11, -42], edge, upper) +
+      identify(2, 12, [0, -11], tall ? -68 : -78, 7, tall ? '' : '透镜') +
+      identify(2, 3, [-11, 42], -edge, lower) +
+      identify(3, 15, [-18, -17], -edge, -64, '轮套') +
+      identify(3, 14, [14, -12], edge, -53) +
+      identify(3, 13, [0, 0], edge, 66)
   }
 }
 
@@ -437,7 +483,7 @@ export const plate: Plate = {
       mount: mountAssembly,
     },
     drawing: {
-      cues: [[0, '蓝牙光电鼠标', '对照顶部、内部和底部，找找传感器下方的透镜。']],
+      cues: [[0, '蓝牙光电鼠标', '对照内部和底面，看看 5 号传感器和 12 号透镜怎样对准。']],
       stops: [],
       mount: mountDrawing,
     },

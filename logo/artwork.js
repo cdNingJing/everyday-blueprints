@@ -1123,26 +1123,7 @@ function face(...parts) {
   return 'M' + pts.map(xy).join(' L') + ' Z'
 }
 function grad(id, x1, y1, x2, y2, stops) {
-  return (
-    '<linearGradient id="' +
-    id +
-    '" gradientUnits="userSpaceOnUse" x1="' +
-    x1 +
-    '" y1="' +
-    y1 +
-    '" x2="' +
-    x2 +
-    '" y2="' +
-    y2 +
-    '">' +
-    stops
-      .map(
-        ([p, color, op = 1]) =>
-          '<stop offset="' + p + '" stop-color="' + color + '" stop-opacity="' + op + '"/>',
-      )
-      .join('') +
-    '</linearGradient>'
-  )
+  return { id, x1, y1, x2, y2, stops }
 }
 const paints = [
   grad('stem', 930, 800, 1061, 850, [
@@ -1263,7 +1244,7 @@ const paints = [
     [0.38, '#d4ad91'],
     [1, '#835e8a'],
   ]),
-].join('')
+]
 const paletteColors = {
   silver: {
     stem: ['#172c45', '#52758b', '#c0d7e4', '#53748d', '#233653'],
@@ -1323,28 +1304,48 @@ const paletteColors = {
     fineGold: ['#fbf6cf', '#c9c68e', '#739d89'],
   },
 }
-function makeColorDefs(palette, light) {
-  const colors = paletteColors[palette]
-  const gradients = colors
-    ? paints.replace(
-        /<linearGradient id="([^"]+)"[^>]*>[\s\S]*?<\/linearGradient>/g,
-        (block, id) => {
-          let i = 0
-          return block.replace(/stop-color="#[0-9a-fA-F]{6}"/g, (m) =>
-            colors[id]?.[i] ? 'stop-color="' + colors[id][i++] + '"' : m,
-          )
-        },
-      )
-    : paints
-  const mid = { pearl: 'c19a83', silver: '92aaca', rose: 'c48b91', jade: '9db39a' }[palette]
+function rgb(hex) {
+  return hex
+    .slice(1)
+    .match(/../g)
+    .map((channel) => parseInt(channel, 16))
+}
+function hexColor(channels) {
+  return '#' + channels.map((v) => v.toString(16).padStart(2, '0')).join('')
+}
+function mix(a, b, t) {
+  return a.map((channel, i) => Math.round(channel + (b[i] - channel) * t))
+}
 
-  const enriched = gradients.replace(/stop-color="#([0-9a-fA-F]{6})"/g, (m, h) => {
-    const [r, g, b] = h.match(/../g).map((x) => parseInt(x, 16))
-    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
-    const amount = ease(q(lum, 149, 249)) * (light ? 0.34 : 0.23)
-    return 'stop-color="' + tintHex(h, mid, amount) + '"'
-  })
-  return '<defs>' + enriched + '</defs>'
+// Prepare the wash, midpoint and final colours once per palette, before playback.
+function prepareGradients(palette, light) {
+  const colors = paletteColors[palette]
+  const mid = rgb(
+    { pearl: '#c19a83', silver: '#92aaca', rose: '#c48b91', jade: '#9db39a' }[palette],
+  )
+  const wash = rgb(light ? '#e0dad1' : '#b9b4ad')
+  const stops = []
+  let defs = '<defs>'
+  for (const { id, x1, y1, x2, y2, stops: source } of paints) {
+    const targets = source.map(([, color], i) => {
+      const channels = rgb(colors?.[id]?.[i] ?? color)
+      const [r, g, b] = channels
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+      return mix(channels, mid, ease(q(lum, 149, 249)) * (light ? 0.34 : 0.23))
+    })
+    const avg = [0, 1, 2].map((i) =>
+      Math.round(targets.reduce((sum, c) => sum + c[i], 0) / targets.length),
+    )
+    const base = mix(wash, avg, 0.58)
+    defs += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">`
+    source.forEach(([offset, , opacity = 1], i) => {
+      const target = targets[i]
+      stops.push({ base, avg, target })
+      defs += `<stop offset="${offset}" stop-color="${hexColor(target)}" stop-opacity="${opacity}"/>`
+    })
+    defs += '</linearGradient>'
+  }
+  return { defs: defs + '</defs>', stops }
 }
 
 const surfaces = []
@@ -1518,92 +1519,65 @@ const glints = glintNames
   })
   .join('')
 const paintDuration = 4.35
-function evolvingDefs(local, colorDefs, light) {
-  const pigment = ease(q(local, 0, 3.85)),
-    contrast = ease(q(local, 0.12, 4.06))
-  if (pigment >= 1 && contrast >= 1) return colorDefs
-  const wash = light ? 'e0dad1' : 'b9b4ad'
-  return colorDefs.replace(
-    /<linearGradient id="([^"]+)"[^>]*>[\s\S]*?<\/linearGradient>/g,
-    (block, id) => {
-      const stops = [...block.matchAll(/stop-color="#([0-9a-fA-F]{6})"/g)].map((m) => m[1])
-      if (!stops.length) return block
-      const values = stops.map((h) => h.match(/../g).map((x) => parseInt(x, 16)))
-      const avg = [0, 1, 2]
-        .map((i) =>
-          Math.round(values.reduce((a, c) => a + c[i], 0) / values.length)
-            .toString(16)
-            .padStart(2, '0'),
-        )
-        .join('')
-      const base = tintHex(wash, avg, 0.58).slice(1)
-      return block.replace(/stop-color="#([0-9a-fA-F]{6})"/g, (m, h) => {
-        const shaded = tintHex(avg, h, 0.3 + 0.7 * contrast).slice(1)
-        return 'stop-color="' + tintHex(base, shaded, pigment) + '"'
-      })
-    },
-  )
-}
-function paintMarkup(local, colorDefs, light) {
-  if (local <= 0) return ''
-  // Coverage and optical depth rise together instead of a flat fill then shine.
-  const coverage = ease(q(local, 0, 1.95)),
-    sheen = 0.28 + 0.72 * ease(q(local, 0.3, 4.0))
-  let out = evolvingDefs(local, colorDefs, light) + '<g opacity="' + coverage + '">'
-  for (const s of surfaces) {
-    out += '<g><path d="' + s.d + '" fill="url(#' + s.paint + ')"/>'
-    if (s.extra) out += '<g opacity="' + sheen + '">' + s.extra + '</g>'
-    out += '</g>'
-  }
-  out += '</g>'
-  const gleam = ease(q(local, 0.75, 4.11))
-  if (gleam > 0) out += '<g opacity="' + gleam + '">' + glints + '</g>'
-  return out
-}
 
 export const duration = drawingDuration + paintDuration * 1000
-function tintHex(a, b, p) {
-  const aa = a.match(/../g).map((x) => parseInt(x, 16)),
-    bb = b.match(/../g).map((x) => parseInt(x, 16))
-  return (
-    '#' +
-    aa
-      .map((x, i) =>
-        Math.round(x + (bb[i] - x) * p)
-          .toString(16)
-          .padStart(2, '0'),
-      )
-      .join('')
-  )
+
+// The shapes are shared by the still image and the player. During playback
+// only the gradient stops and opacity values change.
+function paintMarkup(defs) {
+  let out = defs + '<g opacity="1">'
+  for (const s of surfaces) {
+    out += '<g><path d="' + s.d + '" fill="url(#' + s.paint + ')"/>'
+    if (s.extra) out += '<g opacity="1">' + s.extra + '</g>'
+    out += '</g>'
+  }
+  return out + '</g><g opacity="1">' + glints + '</g>'
 }
 
+export function getCompletedInk() {
+  return steps.map((g) => groupInk(g, 1)).join('')
+}
+
+// Each contour gets its own SVG group. A completed circle stays in place until
+// the slider crosses its end time in reverse.
+export const drawingSteps = steps.map((g) => ({
+  start: g.start,
+  end: g.end,
+  draw(sec) {
+    const local = sec - g.start
+    const p = clamp((local - g.guide) / g.ink)
+    return { ink: groupInk(g, p), guides: guideMarkup(g, local) }
+  },
+}))
+
 export function createLogoArtwork(palette, light) {
-  const colorDefs = makeColorDefs(palette, light)
-  const glint = { pearl: '#fff4de', silver: '#eefaff', rose: '#ffe5d7', jade: '#f5ffe8' }[palette]
-  const initial = light ? '30363c' : 'd8dadd'
-  const wire = { pearl: '2e2b49', silver: '273747', rose: '47243b', jade: '25483d' }[palette]
-  return function drawLogoFrame(progress) {
-    const sec = (clamp(progress) * duration) / 1000
-    const colorTime = Math.max(0, sec - drawingDuration / 1000)
-    const colored = ease(q(colorTime, 0.08, 4.0))
-    const guideOpacity = 1 - ease(q(colorTime, 0, paintDuration * 0.96))
-    let guides = '',
-      ink = ''
-    for (const g of steps) {
-      if (sec < g.start) continue
-      const local = sec - g.start,
-        pr = clamp((local - g.guide) / g.ink)
-      if (pr > 0) ink += groupInk(g, pr)
-      if (guideOpacity > 0) guides += guideMarkup(g, local)
-    }
-    return {
-      paint: paintMarkup(colorTime, colorDefs, light),
-      glint,
-      guides,
-      guideOpacity,
-      ink,
-      inkOpacity: 1 - (light ? 0.37 : 0.48) * colored,
-      inkColor: tintHex(initial, wire, colored),
-    }
+  const { defs, stops } = prepareGradients(palette, light)
+  const initial = rgb(light ? '#30363c' : '#d8dadd')
+  const wire = rgb(
+    { pearl: '#2e2b49', silver: '#273747', rose: '#47243b', jade: '#25483d' }[palette],
+  )
+  return {
+    paint: paintMarkup(defs),
+    glint: { pearl: '#fff4de', silver: '#eefaff', rose: '#ffe5d7', jade: '#f5ffe8' }[palette],
+    frameAt(sec) {
+      const local = Math.max(0, sec - drawingDuration / 1000)
+      const colored = ease(q(local, 0.08, 4))
+      const pigment = ease(q(local, 0, 3.85))
+      const depth = 0.3 + 0.7 * ease(q(local, 0.12, 4.06))
+      return {
+        colors:
+          local > 0
+            ? stops.map(({ base, avg, target }) =>
+                hexColor(mix(base, mix(avg, target, depth), pigment)),
+              )
+            : null,
+        coverage: ease(q(local, 0, 1.95)),
+        sheen: 0.28 + 0.72 * ease(q(local, 0.3, 4)),
+        gleam: ease(q(local, 0.75, 4.11)),
+        guideOpacity: 1 - ease(q(local, 0, paintDuration * 0.96)),
+        inkOpacity: 1 - (light ? 0.37 : 0.48) * colored,
+        inkColor: hexColor(mix(initial, wire, colored)),
+      }
+    },
   }
 }

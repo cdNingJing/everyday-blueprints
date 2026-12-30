@@ -11,13 +11,13 @@ const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-web
 const folder = process.env.CAPTURE_DIR
 const errors = []
 const routes = {
+  logo: '/logo/',
   cube: '/cube/',
   mouse: '/mouse/',
   'rice-cooker': '/rice-cooker-drawing/',
   fan: '/fan/',
-  logo: '/logo/',
 }
-const modes = ['motion', 'sheet', 'operation']
+const modes = ['sheet', 'motion', 'operation']
 const stage = 'svg#plate-stage, #plate-stage > svg'
 const han = /\p{Script=Han}/u
 
@@ -116,13 +116,20 @@ async function checkDirectory(page) {
   await checkLayout(page, true)
 }
 
-async function checkLogo(page, use, shot) {
-  const mark = page.locator('svg.logo-art')
+async function checkLogo(page, use, shot, mobile) {
+  const mark = page.locator('.logo-art')
   await checkLayout(page)
   const timeline = page.locator('#timeline')
   const play = page.locator('#play')
   const paint = mark.locator('#surfaces')
   await mark.waitFor()
+  const checkTheme = async (theme) => {
+    assert.equal(await page.locator('html').getAttribute('data-theme'), theme)
+    for (const id of ['light', 'dark']) {
+      assert.equal(await page.locator('#' + id).getAttribute('aria-pressed'), String(id === theme))
+    }
+  }
+  await checkTheme('light')
   assert.equal(await page.locator('canvas').count(), 0)
   await timeline.fill('400')
   assert.ok(await mark.locator('#sketch path').count())
@@ -133,21 +140,41 @@ async function checkLogo(page, use, shot) {
   await use(play)
   assert.equal(await play.getAttribute('aria-label'), '播放')
 
-  await timeline.fill('1000')
-  assert.ok(await paint.locator('path').count())
   const colors = () =>
     paint
       .locator('stop')
       .evaluateAll((stops) => stops.map((stop) => stop.getAttribute('stop-color')))
+  await timeline.fill('800')
+  const guide = await mark.locator('#guides [stroke-dasharray]').first().elementHandle()
+  const firstPath = paint.locator('path').first()
+  const original = await firstPath.elementHandle()
+  const before = await colors()
+  const track = await timeline.boundingBox()
+  const point = (at) => ({ x: track.x + track.width * at, y: track.y + track.height / 2 })
+  await drag(page, mobile, point(0.8), point(0.9))
+  assert.ok(Math.abs(Number(await timeline.inputValue()) - 900) < 50, 'logo timeline drag')
+  // Normalize the endpoint to account for the slider thumb and whole-pixel pointer coordinates.
+  await timeline.fill('900')
+  assert.ok(await guide.evaluate((path) => path.isConnected))
+  await guide.dispose()
+  assert.ok(await firstPath.evaluate((current, initial) => current === initial, original))
+  await original.dispose()
+  const after = await colors()
+  assert.equal(after.length, before.length)
+  assert.ok(
+    after.some((color, i) => color && before[i] && color !== before[i]),
+    'static gradients',
+  )
+
+  await timeline.fill('1000')
+  assert.ok(await paint.locator('path').count())
   const pearl = await colors()
   await shot('logo-complete')
   await page.locator('#palette').selectOption('silver')
   assert.notDeepEqual(await colors(), pearl)
-  for (const theme of ['light', 'dark']) {
-    const button = page.locator('#' + theme)
-    await use(button)
-    assert.equal(await button.getAttribute('aria-pressed'), 'true')
-    assert.equal(await page.locator('html').getAttribute('data-theme'), theme)
+  for (const theme of ['dark', 'light']) {
+    await use(page.locator('#' + theme))
+    await checkTheme(theme)
     assert.equal(await timeline.inputValue(), '1000')
   }
   await use(page.locator('#replay'))
@@ -157,6 +184,17 @@ async function checkLogo(page, use, shot) {
   })
   await use(page.locator('a[href="/"]'))
   await page.locator('#objects').waitFor()
+}
+
+async function checkDefaultSheet(page) {
+  await page.locator('#board svg').waitFor()
+  assert.deepEqual(await page.locator('.modes button').allInnerTexts(), [
+    '完整图纸',
+    '装配动画',
+    '工作演示',
+  ])
+  assert.equal(await page.locator('.modes [aria-pressed="true"]').getAttribute('id'), 'to-sheet')
+  assert.equal(await page.locator('#motion').isVisible(), false)
 }
 
 async function checkMode(page, mode) {
@@ -380,6 +418,15 @@ async function checkSheet(page, use, shot) {
   await parts.selectOption('')
   assert.equal(await page.locator('#plate-stage .picked').count(), 0)
 
+  if (page.url().endsWith(routes.mouse)) {
+    for (const id of ['5', '12']) {
+      await use(page.locator(`.part-tag[data-part="${id}"] text`))
+      assert.equal(await parts.inputValue(), id)
+      await page.locator(`.mb-plan [data-part="${id}"].picked`).first().waitFor()
+    }
+    await parts.selectOption('')
+  }
+
   const width = () => page.locator(stage).evaluate((svg) => svg.viewBox.baseVal.width)
   const original = await width()
   await use(page.locator('#in'))
@@ -412,7 +459,7 @@ async function checkJourney(mobile) {
     ]) {
       await page.setViewportSize({ width, height })
       const bottom = await page
-        .locator('[data-id="logo"]')
+        .locator('.specimen[data-id="fan"]')
         .evaluate((el) => el.getBoundingClientRect().bottom)
       assert.ok(bottom <= height + 1, 'Last case outside the viewport at ' + width)
       await checkLayout(page, true)
@@ -431,7 +478,7 @@ async function checkJourney(mobile) {
     await checkFavicon(page)
     await page.evaluate(() => document.fonts.ready)
     if (id === 'logo') {
-      await checkLogo(page, use, shot)
+      await checkLogo(page, use, shot, mobile)
       console.log(id, mobile ? 'touch' : 'desktop', 'OK')
       continue
     }
@@ -440,15 +487,11 @@ async function checkJourney(mobile) {
       await use(modeButton(mode))
       await checkMode(page, mode)
     }
-    assert.deepEqual(await page.locator('button[id^="to-"]').allInnerTexts(), [
-      '装配动画',
-      '完整图纸',
-      '工作演示',
-    ])
-    await checkMode(page, 'motion')
+    await checkDefaultSheet(page)
+    await checkMode(page, 'sheet')
     const saved = {}
     for (const mode of modes) {
-      if (mode !== 'motion') await pickMode(mode)
+      if (mode !== 'sheet') await pickMode(mode)
       const capture = (name) => shot(id + '-' + mode + '-' + name)
       if (id === 'fan' && !mobile) await checkDesktopFan(page, mode)
       if (mode === 'sheet') await checkSheet(page, use, capture)
@@ -468,6 +511,7 @@ async function checkJourney(mobile) {
         saved[mode] = await checkAnimation(page, use, mobile, capture, mode === 'motion' ? 43 : 61)
       }
     }
+    await pickMode('sheet')
     for (const [mode, position] of Object.entries(saved)) {
       await pickMode(mode)
       assert.equal(Number(await page.locator('#travel').inputValue()), position)
@@ -490,7 +534,7 @@ async function checkJourney(mobile) {
   }
   await page.goto(new URL('/rice-cooker/', url).href)
   await page.waitForURL(new URL(routes['rice-cooker'], url).href)
-  await page.locator('#moving-drawing').waitFor()
+  await checkDefaultSheet(page)
   await checkFavicon(page)
   await checkLayout(page)
   await page.close()

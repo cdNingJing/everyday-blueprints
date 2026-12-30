@@ -153,9 +153,21 @@ async function checkDrawing(mobile) {
   const play = page.locator('#play-assembly')
   const progress = async () => Number(await travel.inputValue())
   const drawing = page.locator('#moving-drawing')
-  await page.locator('#motion[data-progress]').waitFor()
+  await sheet.waitFor()
   await page.evaluate(() => document.fonts.ready)
   assert.equal(await page.locator('canvas, #print, [download], .modal').count(), 0)
+  assert.deepEqual(await page.locator('.modes button').allInnerTexts(), [
+    '完整图纸',
+    '装配动画',
+    '工作演示',
+  ])
+  assert.equal(await page.locator('.modes [aria-pressed="true"]').getAttribute('id'), 'to-sheet')
+  assert.equal(await board.getAttribute('data-view'), 'all')
+  assert.equal(await motion.isVisible(), false)
+  await checkSize()
+  await use(page.locator('#to-motion'))
+  await page.locator('#motion[data-progress]').waitFor()
+  await drawing.waitFor()
   assert.equal(await board.isVisible(), false)
   assert.equal(await page.locator('#to-motion').getAttribute('aria-pressed'), 'true')
   await checkSize()

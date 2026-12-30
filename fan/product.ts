@@ -1,19 +1,8 @@
+import { callout } from '../src/drawing-ink'
+export { callout, label } from '../src/drawing-ink'
 import { controls, foot, hinge, motorCase, neck } from './chassis'
 import { grille, nut, rotor, shaft } from './rotor'
-import {
-  ease,
-  fmt,
-  ink,
-  line,
-  orange,
-  paper,
-  path,
-  perspective,
-  shift,
-  turnHead,
-  xy,
-  type Project,
-} from './projection'
+import { ease, fmt, line, path, perspective, shift, turnHead, type Project } from './projection'
 
 export const parts = [
   '前网罩',
@@ -93,28 +82,6 @@ export function makeProduct(view: Project, p = 100, run = stopped) {
     base,
   }
 }
-export function label(x: number, y: number, title: string, anchor = 'middle', extra = '') {
-  return `<text x="${fmt(x)}" y="${fmt(y)}" text-anchor="${anchor}" ${extra}>${title}</text>`
-}
-export function callout(
-  point: [number, number],
-  x: number,
-  y: number,
-  caption: string,
-  anchor: 'start' | 'end' | 'middle' = 'middle',
-  active = false,
-) {
-  const color = active ? orange : '#476679'
-  const side = anchor === 'start' ? 1 : anchor === 'end' ? -1 : 0
-  const bend = y < point[1] ? y + 4 : y - 8
-  const end = x + side * 9
-  return (
-    path(`M${xy(point)}L${end} ${bend}H${x}`, 'none', color, active ? 0.75 : 0.42) +
-    `<circle cx="${fmt(point[0])}" cy="${fmt(point[1])}" r="1.42" fill="${active ? orange : ink}" stroke="${paper}" stroke-width=".45"/>` +
-    label(x, y, caption, anchor, active ? 'style="fill:#af4216;font-weight:650"' : '')
-  )
-}
-
 export function drawAssembly(p: number, tall: boolean) {
   const closing = ease(p, 71, 99)
   const azimuth = 58 - 24 * closing

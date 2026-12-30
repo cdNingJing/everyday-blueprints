@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark" data-bs-theme="dark">
+<html lang="zh-CN" data-theme="light" data-bs-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -20,23 +20,17 @@
             <option value="jade">翡翠月白</option>
           </select>
           <div class="theme btn-group" role="group" aria-label="预览主题">
-            <button class="btn" id="light" aria-pressed="false">浅色</button>
-            <button class="btn" id="dark" aria-pressed="true">深色</button>
+            <button class="btn" id="light" aria-pressed="true">浅色</button>
+            <button class="btn" id="dark" aria-pressed="false">深色</button>
           </div>
         </div>
       </header>
       <div class="stage">
-        <svg
-          class="logo-art"
-          viewBox="-35 -35 1680 1045"
-          xmlns="http://www.w3.org/2000/svg"
-          role="img"
-          aria-label="鹤望兰 · 圆弧重构与珠光色彩"
-        >
-          <g id="surfaces"></g>
-          <g id="guides"></g>
-          <g id="sketch"></g>
-        </svg>
+        <div class="logo-art" role="img" aria-label="鹤望兰 · 圆弧重构与珠光色彩">
+          <svg id="surfaces" viewBox="-35 -35 1680 1045"></svg>
+          <svg id="guides" viewBox="-35 -35 1680 1045"></svg>
+          <svg id="sketch" viewBox="-35 -35 1680 1045"></svg>
+        </div>
       </div>
       <footer class="controls">
         <button id="play" class="btn" aria-label="播放">播放</button>

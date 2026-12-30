@@ -2,13 +2,13 @@
   <a href="../" class="btn" id="home" aria-label="返回首页">返回<span>首页</span></a>
   <h1></h1>
   <div class="modes btn-group" role="group" aria-label="查看方式">
-    <button class="btn" id="to-motion" aria-pressed="true">装配动画</button>
-    <button class="btn" id="to-sheet" aria-pressed="false">完整图纸</button>
+    <button class="btn" id="to-sheet" aria-pressed="true">完整图纸</button>
+    <button class="btn" id="to-motion" aria-pressed="false">装配动画</button>
     <button class="btn" id="to-operation" aria-pressed="false">工作演示</button>
   </div>
 </header>
 
-<main id="motion">
+<main id="motion" hidden>
   <div id="drawing-area">
     <svg id="plate-stage" xmlns="http://www.w3.org/2000/svg" fill="none" role="img"></svg>
   </div>
@@ -38,7 +38,7 @@
     </div>
   </div>
 </main>
-<main id="sheet-reader" hidden>
+<main id="sheet-reader">
   <div
     id="board"
     tabindex="0"

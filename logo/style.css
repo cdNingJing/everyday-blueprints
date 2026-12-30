@@ -96,11 +96,19 @@ header h1 {
   place-items: center;
 }
 .logo-art {
-  display: block;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   width: min(100%, 980px);
   height: 100%;
   min-height: 0;
+}
+/* Composite the visible SVG viewports, not the full bounds of the compass circles. */
+.logo-art svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
+  will-change: opacity;
 }
 .controls {
   display: grid;

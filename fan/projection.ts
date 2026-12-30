@@ -1,15 +1,13 @@
+import { fmt, ink, paper, path, xy, type Point } from '../src/drawing-ink'
+export { fmt, ink, line, orange, paper, part, path, xy, type Point } from '../src/drawing-ink'
+
 // Two-point perspective. X runs across the guard, Y points down and Z runs along the shaft.
 // Vertical lines remain vertical. The two horizontal directions meet at the eye level.
-export type Point = [number, number]
 export type Project = (x: number, y: number, z: number) => Point
 export const rad = Math.PI / 180
-export const ink = '#193548',
-  sea = '#266782',
-  paper = '#fcfdfd',
+export const sea = '#266782',
   silver = '#e3ecf0',
-  steel = '#a9bec8',
-  orange = '#c65b26'
-export const fmt = (n: number) => Math.round(n * 100) / 100
+  steel = '#a9bec8'
 export const repeat = (count: number, draw: (i: number) => string) =>
   Array.from({ length: count }, (_, i) => draw(i)).join('')
 export function perspective(azimuth: number, origin: number, distance = 2350, eye = 390): Project {
@@ -34,18 +32,6 @@ export const shift =
   (view: Project, depth: number): Project =>
   (x, y, z) =>
     view(x, y, z - depth)
-export function xy([x, y]: Point) {
-  return fmt(x) + ' ' + fmt(y)
-}
-export function line(points: Point[], closed = false) {
-  return 'M' + points.map(xy).join('L') + (closed ? 'Z' : '')
-}
-export function path(d: string, fill = 'none', stroke = ink, width = 1.12, extra = '') {
-  return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" ${extra}/>`
-}
-export function part(n: number, content: string) {
-  return `<g data-part="${n}">${content}</g>`
-}
 export function circleAt([x, y]: Point, r: number, fill: string, stroke = ink, width = 0.8) {
   return `<circle cx="${fmt(x)}" cy="${fmt(y)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`
 }
