@@ -183,6 +183,70 @@ async function checkCubeTurn(page, travel) {
   assert.deepEqual(await sample(100), start)
 }
 
+async function checkDesktopFan(page, mode) {
+  if (mode === 'sheet') {
+    const parts = page.locator('#parts')
+    assert.equal(await parts.locator('option').count(), 18) // Placeholder and 17 parts.
+    for (let id = 1; id <= 17; id++) {
+      await parts.selectOption(String(id))
+      assert.ok(await page.locator(`#plate-stage [data-part="${id}"].picked`).count())
+    }
+    await parts.selectOption('')
+    return
+  }
+
+  const travel = page.locator('#travel')
+  const original = await travel.inputValue()
+  const sample = async (at) => {
+    await travel.fill(String(at))
+    const state = await page.locator('#fan-product').evaluate((fan) => {
+      const paths = [...fan.querySelectorAll('[data-part="3"] path.blade-surface')]
+      const blades = paths.map((path) => {
+        const point = path.getPointAtLength(path.getTotalLength() / 2)
+        const { x, y } = point.matrixTransform(path.getScreenCTM())
+        return [Math.round(x), Math.round(y)]
+      })
+      const { angle, speed, yaw, clearance } = fan.dataset
+      return {
+        blades,
+        base: fan.querySelector('[data-part="9"]')?.getBoundingClientRect().toJSON(),
+        angle: Number(angle),
+        speed: Number(speed),
+        yaw: Number(yaw),
+        clearance: Number(clearance),
+      }
+    })
+    assert.equal(state.blades.length, 3)
+    assert.equal(new Set(state.blades.map(String)).size, 3, 'overlapping fan blades')
+    return state
+  }
+  try {
+    const start = await sample(0)
+    if (mode === 'motion') {
+      assert.ok(start.clearance > 0)
+      assert.equal((await sample(100)).clearance, 0)
+      return
+    }
+    const running = await sample(36)
+    const tilted = await sample(60)
+    const turning = await sample(70)
+    const stop = await sample(100)
+    assert.ok(
+      start.angle < running.angle && running.angle < turning.angle && turning.angle < stop.angle,
+    )
+    assert.equal(start.yaw, 0)
+    assert.ok(Math.abs(tilted.yaw) > 0)
+    assert.equal(start.speed, 0)
+    assert.equal(stop.speed, 0)
+    assert.ok(running.speed > 0 && tilted.speed > 0 && turning.speed > 0)
+    assert.notDeepEqual(tilted.blades, running.blades)
+    assert.ok(start.base.width > 0 && start.base.height > 0)
+    for (const state of [running, tilted, turning, stop]) assert.deepEqual(state.base, start.base)
+  } finally {
+    await travel.fill(original)
+  }
+}
+
 async function checkAnimation(page, use, mobile, shot, dragToPercent) {
   const play = page.locator('#play-assembly')
   const travel = page.locator('#travel')
@@ -305,6 +369,7 @@ async function checkJourney(mobile) {
     for (const mode of modes) {
       if (mode !== 'motion') await pickMode(mode)
       const capture = (name) => shot(id + '-' + mode + '-' + name)
+      if (id === 'fan' && !mobile) await checkDesktopFan(page, mode)
       if (mode === 'sheet') await checkSheet(page, use, capture)
       else {
         await capture('start')
