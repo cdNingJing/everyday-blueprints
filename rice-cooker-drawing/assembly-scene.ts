@@ -2,12 +2,13 @@ import {
   at,
   between,
   caption,
-  copyHatches,
+  copyDrawingDefinitions,
   copyPiece,
   ease,
   group,
   handlePair,
   leader,
+  move,
   place,
   spring,
 } from './assembly-ink'
@@ -84,8 +85,19 @@ function projection(sheet: SVGSVGElement, stage: SVGGElement, view: string, name
     if (shape.dataset.item === '4') shape.classList.add('comparison')
     drawing.append(shape)
   }
+  if (view === 'top') {
+    group(drawing, 'cut-plane', '<path d="M-87 0H87"/>')
+  }
+  if (view === 'section') {
+    group(
+      drawing,
+      'screw',
+      '<circle cx="-65" cy="38" r="1.45"/><path d="M-65 38L-82 56V65"/><text x="-82" y="77" text-anchor="middle">螺钉</text>',
+    )
+  }
   const label = caption(container, name)
-  return (x: number, y: number, k: number, dy: number) => {
+  return (x: number, y: number, k: number, dy: number, opacity = 1) => {
+    container.style.opacity = String(opacity)
     place(drawing, at(x, y, k), 1, view === 'top' ? 1 : 55)
     place(label, at(x, y + dy))
   }
@@ -118,7 +130,7 @@ function createLens(sheet: SVGSVGElement, stage: SVGSVGElement) {
     place(pan, at(0, -panLift))
     place(head, at(0, -headLift - headGap))
     place(coil, at(0, -springGap))
-    const springY = springShape(headLift)
+    const springY = springShape(headLift, ease(headGap, 5, 19))
     potGuide(-3 * k, (-2.75 - panLift) * k, 1 - ease(panLift, 12, 14))
     probeGuide(3.6 * k, (-1.3 - headLift - headGap) * k, 1 - ease(headGap, 8, 11))
     heaterGuide(-12 * k, 0.5 * k)
@@ -159,10 +171,14 @@ export function createAssemblyScene(sheet: SVGSVGElement, stage: SVGSVGElement) 
  <circle class="edge" r="14.58"/><path class="axis" d="M-71 0H71 M0 -71V71"/>
  <path class="annotation" d="M5 -5L55 -56H94"/><text x="74" y="-59" text-anchor="middle">中心孔</text>`,
   )
+  const sectionLine = group(ring, 'cut-plane', '<path d="M-66 0H-14.58M14.58 0H66"/>')
+  const axis = group(stage, 'register', '<path class="axis" d="M0 3V95"/>')
+  stage.prepend(axis)
   const lens = createLens(sheet, stage)
   const sample = group(stage, 'sample', '<circle r="17" cy="82"/>')
   const link = group(stage, 'link', '<path/>')
   const annotation = group(stage, 'loose-names')
+  const looseLeader = group(annotation, 'loose-leader', '<path/>')
   const names = Array.from({ length: 10 }, (_, i) => {
     const id = i + 1
     const name = sheet.querySelectorAll('#schedule [data-item="' + id + '"] text')[1].textContent
@@ -176,9 +192,9 @@ export function createAssemblyScene(sheet: SVGSVGElement, stage: SVGSVGElement) 
   const front = projection(sheet, final, 'front', '主视图 · 正面看')
   const top = projection(sheet, final, 'top', '俯视图 · 从上往下看')
   const section = projection(sheet, final, 'section', 'A—A 剖视图 · 切开看')
-  copyHatches(sheet, stage)
+  copyDrawingDefinitions(sheet, stage)
 
-  return (p: number) => {
+  return (p: number, active: number[]) => {
     const w = stage.clientWidth,
       h = stage.clientHeight
     if (!w || !h) return
@@ -193,13 +209,13 @@ export function createAssemblyScene(sheet: SVGSVGElement, stage: SVGSVGElement) 
     const cy = tall ? 95 : 100,
       ry = tall ? 300 : 100
     const phase = (a: number, b: number) => ease(p, a, b)
-    const intro = phase(2, 6)
+    const intro = phase(3, 6)
     const fade = 1 - phase(2, 4.6)
-    const external = 1 - phase(21, 23.5)
-    const bottom = phase(23, 25.8)
+    const external = 1 - phase(21.4, 23)
+    const bottom = phase(22.4, 24)
     const body = phase(50, 57)
-    const closing = phase(90, 94)
-    const finished = phase(94, 97)
+    const closing = phase(89.5, 90)
+    const spread = phase(90, 95)
     const cut = phase(51, 54) * (1 - closing)
     const planAlpha = phase(4, 7) * (1 - phase(20.8, 22.5)) + phase(77, 80) * (1 - closing)
     const magnify = phase(33, 36) * (1 - phase(76, 79))
@@ -229,6 +245,8 @@ export function createAssemblyScene(sheet: SVGSVGElement, stage: SVGSVGElement) 
     topGrip.style.opacity = String(phase(84, 88))
     place(ring, at(right, ry), phase(21.5, 23) * (1 - phase(32, 34)))
 
+    ring.classList.toggle('heated-part', p >= 27)
+    sectionLine.style.opacity = String(phase(27, 29))
     // The base carries the plate. The spring and thermostat share its centre line.
     const descend = phase(42, 48) * (1 - phase(50, 57))
     const carrier = between(at(left, cy + 64 - 46 * descend - 101 * 1.58, 1.58), focus, body)
@@ -238,15 +256,16 @@ export function createAssemblyScene(sheet: SVGSVGElement, stage: SVGSVGElement) 
     const coilGap = 37 * (1 - phase(34, 40))
     const probeGap = 68 * (1 - phase(42, 48))
     const arrive = (id: number, offset: number) =>
-      between(loose(tall, id), target(id, offset), phase(22, 26))
+      between(loose(tall, id), target(id, offset), phase(20.5, 24.5))
     place(base, arrive(9, 0), baseAlpha, PIVOT[9])
     place(plate, arrive(6, 16 * (1 - phase(27, 31))), baseAlpha, PIVOT[6])
     place(coil, arrive(8, coilGap), baseAlpha, PIVOT[8])
     place(probe, arrive(7, headLift + probeGap), baseAlpha, PIVOT[7])
-    setSpring(headLift)
-    const bodyPose = at(left, focus.y - 39 * (1 - body), focus.scale)
-    place(cutShell, bodyPose, cut)
-    place(cutHandles, bodyPose, cut)
+    setSpring(headLift, ease(probeGap, 5, 19))
+    place(axis, carrier, phase(24, 26) * (1 - phase(46, 48)))
+    // Reveal the assembled casing in section without driving the heater through its support.
+    place(cutShell, carrier, cut)
+    place(cutHandles, carrier, cut)
     place(
       pan,
       between(loose(tall, 3), target(3, lift), body),
@@ -268,10 +287,16 @@ export function createAssemblyScene(sheet: SVGSVGElement, stage: SVGSVGElement) 
       .setAttribute(
         'd',
         tall
-          ? `M${sx} ${sy + 17 * carrier.scale}V${ry - 72}`
+          ? `M${sx} ${sy + 17 * carrier.scale}V${cy + 80} M${sx} ${cy + 102}V${ry - 72}`
           : `M${sx + 17 * carrier.scale} ${sy}H${left + 114}L${right - 72} ${ry}`,
       )
-    annotation.style.opacity = String(fade)
+    annotation.style.opacity = String(1 - phase(2, 3))
+    looseLeader.firstElementChild!.setAttribute(
+      'd',
+      tall
+        ? 'M117 30L139 41 M47 21L52 33'
+        : 'M179 35L193 44 M103 27V36 M275 141L281 134 M269 195V185 M289 36H271 M289 82H271 M136 166H129',
+    )
     names.forEach((name, i) => {
       const [x, y] = (tall ? STACK_LABELS : LABELS)[i + 1]
       place(name, at(x, y))
@@ -298,43 +323,29 @@ export function createAssemblyScene(sheet: SVGSVGElement, stage: SVGSVGElement) 
             ? '锅底放大'
             : '俯视图 · 从上往下看',
     )
-    const active =
-      p < 3
-        ? []
-        : p < 7
-          ? [5]
-          : p < 14
-            ? [4]
-            : p < 23
-              ? [10]
-              : p < 27
-                ? [9]
-                : p < 34
-                  ? [6]
-                  : p < 42
-                    ? [8]
-                    : p < 51
-                      ? [7]
-                      : p < 58
-                        ? [5, 9]
-                        : p < 68
-                          ? [3]
-                          : p < 76
-                            ? [3, 7, 8]
-                            : p < 78
-                              ? [3, 6]
-                              : p < 83
-                                ? [1]
-                                : [1, 2]
     for (const el of stage.querySelectorAll<SVGGElement>('[data-piece]')) {
       el.classList.toggle('engaged', active.includes(Number(el.dataset.piece)))
     }
-    final.style.opacity = String(phase(90, 94))
-    final.style.visibility = p <= 90 ? 'hidden' : 'visible'
+    // Match the two existing outlines exactly before making room for the front view.
+    final.style.opacity = String(closing)
+    if (!closing) return
     const k = tall ? 0.81 : 0.85
-    front(tall ? 150 : 87, tall ? 57 : 98, k, tall ? 65 : 82)
-    top(tall ? 150 : 255, tall ? 192 : 98, k, tall ? 70 : 82)
-    section(tall ? 150 : 416, tall ? 335 : 98, k, tall ? 62 : 82)
-    final.classList.toggle('compare', finished > 0)
+    const size = move(1.1, k, spread)
+    section(
+      move(left, tall ? 150 : 84, spread),
+      move(cy + 3.5, tall ? 57 : 98, spread),
+      size,
+      move(92.5, tall ? 62 : 82, spread),
+    )
+    top(
+      move(right, tall ? 150 : 417, spread),
+      move(ry + 1.1, tall ? 326 : 98, spread),
+      size,
+      move(94.9, tall ? 77 : 82, spread),
+    )
+    front(tall ? 150 : 251, tall ? 188 : 98, k, tall ? 67 : 82, phase(94, 97))
+    final.style.setProperty('--slice', String(phase(90, 91) * (1 - phase(94, 96))))
+    final.style.setProperty('--screw', String(phase(97, 98)))
+    final.classList.toggle('compare', p >= 94)
   }
 }

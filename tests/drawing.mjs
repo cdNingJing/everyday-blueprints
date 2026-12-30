@@ -61,6 +61,36 @@ async function checkStartingPieces(page) {
   assert.deepEqual(visible, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
 }
 
+// Compare actual SVG positions in both the section and the magnifier. At first
+// contact there is still clearance between the bottom of the pan and the heater.
+async function checkPotContact(page, progress) {
+  const gaps = await page.evaluate(() => {
+    const measure = (selector) => {
+      const part = (id) => document.querySelector(selector + ' > [data-piece="' + id + '"]')
+      const y = (id, value) => new DOMPoint(0, value).matrixTransform(part(id).getScreenCTM()).y
+      const turns = part(8).querySelectorAll('circle')
+      const upper = turns[0].cy.baseVal.value - turns[0].r.baseVal.value
+      const lower =
+        turns[turns.length - 1].cy.baseVal.value + turns[turns.length - 1].r.baseVal.value
+      const unit = y(6, 81) - y(6, 80)
+      return [
+        (y(7, 80) - y(3, 80)) / unit,
+        (y(6, 80) - y(3, 80)) / unit,
+        (y(8, upper) - y(7, 82.5)) / unit,
+        (y(9, 92) - y(8, lower)) / unit,
+      ]
+    }
+    return [measure('#moving-drawing'), measure('#moving-drawing .enlarged')]
+  })
+  const expected = progress === 68 ? 3 : progress === 73 ? 1.5 : 0
+  for (const [probe, plate, upper, lower] of gaps) {
+    assert.ok(
+      [probe, plate - expected, upper, lower].every((value) => Math.abs(value) < 0.01),
+      JSON.stringify({ progress, probe, plate, upper, lower }),
+    )
+  }
+}
+
 async function checkDrawing(mobile) {
   const page = await browser.newPage({
     viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 940 },
@@ -107,6 +137,11 @@ async function checkDrawing(mobile) {
         if (button.matches('a.btn,button') && !/\p{Script=Han}/u.test(button.innerText))
           problems.push('label ' + button.id)
       }
+      const marks = [...document.querySelectorAll('#assembly-stops .btn')].map((b) =>
+        b.getBoundingClientRect(),
+      )
+      if (marks.some((box, i) => i > 0 && box.left < marks[i - 1].right - 0.1))
+        problems.push('touch targets overlap')
       return problems
     })
     assert.deepEqual(failures, [], JSON.stringify(page.viewportSize()))
@@ -166,16 +201,21 @@ async function checkDrawing(mobile) {
     await checkAssemblyProgress(page, Number(await stop.getAttribute('data-at')))
     assert.equal(await stop.getAttribute('aria-current'), 'step')
   }
-  for (const at of [11, 20, 31, 40, 48, 58, 68, 76, 88, 100]) {
+  for (const at of [11, 20, 31, 40, 48, 58, 68, 73, 76, 88, 92, 100]) {
     await travel.fill(String(at))
     await checkAssemblyProgress(page, at)
     await checkSize()
+    if ([68, 73, 76].includes(at)) await checkPotContact(page, at)
     await shot('assembly-' + at)
   }
 
   for (const view of ['front', 'top', 'section']) {
     const projection = drawing.locator('[data-projection="' + view + '"]')
     await projection.waitFor({ state: 'visible' })
+    const figure = await projection.locator('.drawing').boundingBox()
+    const caption = await projection.locator('.view-name').boundingBox()
+    assert.ok(figure.y + figure.height <= caption.y, view + ' title overlaps the drawing')
+    assert.equal(await projection.locator('.comparison[data-item="4"]').count(), 1)
     assert.ok(
       await projection.evaluate((g) =>
         g.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
@@ -183,6 +223,18 @@ async function checkDrawing(mobile) {
       view,
     )
   }
+  await travel.fill('76')
+  const contact = {
+    x: stage.x + stage.width * (mobile ? 0.5 : 0.24),
+    y: stage.y + stage.height * (mobile ? 0.3 : 0.45),
+  }
+  await drag(page, mobile, contact, { ...contact, y: contact.y - 80 })
+  assert.ok((await progress()) < 68)
+  assert.match(await page.locator('#motion-tip').innerText(), /离开/)
+  await drag(page, mobile, contact, { ...contact, y: contact.y + 100 })
+  await checkAssemblyProgress(page, 76)
+  await checkPotContact(page, 76)
+  await travel.fill('100')
   // Let the player finish on its own before testing replay and switching views mid-play.
   await travel.press('PageDown')
   await use(play)
@@ -205,6 +257,16 @@ async function checkDrawing(mobile) {
   assert.equal(await parts.locator('option').count(), 11)
   await checkSize()
   await shot('initial')
+  await parts.selectOption('1')
+  await pick('front')
+  assert.match(await page.locator('#tip').innerText(), /小桥/)
+  await pick('top')
+  assert.match(await page.locator('#tip').innerText(), /横条/)
+  await pick('all')
+  for (const view of ['front', 'section', 'top'])
+    assert.ok(await page.locator('#' + view + ' [data-item="1"].picked').count())
+  await shot('grip')
+  await parts.selectOption('')
   await use(page.locator('#section [data-item="7"] .call text'))
   assert.equal(await parts.inputValue(), '7')
   assert.ok(await page.locator('#detail .picked').first().isVisible())

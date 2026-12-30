@@ -55,7 +55,7 @@
 #moving-drawing .piece.engaged :is(.edge, .paper),
 #moving-drawing .compare .comparison :is(.edge, .paper) {
   stroke: var(--clay);
-  fill: #ffd3b5;
+  fill: var(--highlight, #ffd3b5);
 }
 #moving-drawing .engaged[data-piece='7'] :is(.edge, .paper) {
   fill: #96d9d4;
@@ -64,6 +64,21 @@
 #moving-drawing .engaged[data-piece='8'] :is(.fine, .paper) {
   stroke: #005960;
   fill: #a2d8d1;
+}
+#moving-drawing .rear-turns path {
+  stroke: #8196a4;
+  stroke-width: 0.46;
+}
+#moving-drawing .magnifier .rear-turns path {
+  stroke-width: 0.3;
+}
+#moving-drawing .loose-leader path {
+  stroke: #798997;
+  stroke-width: 0.42;
+}
+#moving-drawing .register path {
+  stroke: #768c9c;
+  stroke-width: 0.3;
 }
 #moving-drawing .leader path,
 #moving-drawing .rim circle,
@@ -79,6 +94,37 @@
 #moving-drawing .ring .edge {
   fill: #e5edf0;
   fill-rule: evenodd;
+}
+#moving-drawing .ring.heated-part .edge:first-child {
+  fill: #ffe3cf;
+  stroke: var(--clay);
+}
+#moving-drawing .cut-plane path {
+  stroke: var(--clay);
+  stroke-width: 1.2;
+  stroke-dasharray: 9 2 1 2;
+}
+#moving-drawing .assembled .cut-plane {
+  opacity: var(--slice);
+}
+#moving-drawing .projection[data-projection='top'] .drawing > text {
+  font-weight: 650;
+  font-size: calc(var(--legend) * 1.04);
+  transform: translateY(6px);
+}
+#moving-drawing .screw {
+  opacity: var(--screw);
+}
+#moving-drawing .screw path {
+  stroke: #34485a;
+  stroke-width: 0.55;
+}
+#moving-drawing .screw circle {
+  fill: #34485a;
+}
+#moving-drawing .screw text {
+  font-size: calc(var(--legend) * 1.14);
+  font-weight: 550;
 }
 #moving-drawing .ring .edge:nth-child(3) {
   fill: var(--bs-body-bg);
@@ -119,6 +165,10 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 30px;
+}
+#motion .btn,
+#travel::-webkit-slider-thumb {
+  transition: none;
 }
 #play-assembly {
   align-self: start;
@@ -172,6 +222,7 @@
   height: 36px;
 }
 #assembly-stops .btn {
+  left: var(--stop);
   position: absolute;
   transform: translateX(-50%);
   top: -6px;
@@ -239,6 +290,29 @@
   }
   .rail {
     padding: 0 5px;
+  }
+}
+@media (max-width: 500px) {
+  .rail {
+    display: contents;
+  }
+  .transport {
+    row-gap: 0;
+  }
+  #assembly-stops {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    height: 42px;
+  }
+  #assembly-stops .btn {
+    position: static;
+    transform: none;
+    font-size: 13px;
+    padding: 0;
+  }
+  #assembly-stops .btn::before {
+    display: none;
   }
 }
 @media (max-width: 365px) {

@@ -35,16 +35,26 @@ export function caption(parent: SVGElement, content: string, kind = 'view-name')
   return g
 }
 
-export function copyHatches(sheet: SVGSVGElement, stage: SVGSVGElement) {
+export function copyDrawingDefinitions(sheet: SVGSVGElement, stage: SVGSVGElement) {
   const defs = stage.querySelector('defs')!
-  for (const pattern of sheet.querySelectorAll('pattern:not([id^="active-"])')) {
-    const copy = pattern.cloneNode(true) as SVGPatternElement
-    copy.id = 'live-' + pattern.id
-    copy.querySelector('path')!.setAttribute('stroke', '#50677a')
+  // The sheet is hidden during playback. Chrome needs local paint servers for both
+  // hatch colours and the tips of dimension lines.
+  for (const source of sheet.querySelectorAll('defs pattern,defs marker')) {
+    const copy = source.cloneNode(true) as SVGElement
+    copy.id = 'live-' + source.id
+    if (source.tagName === 'pattern' && !source.id.startsWith('active-'))
+      copy.querySelector('path')!.setAttribute('stroke', '#50677a')
     defs.append(copy)
   }
-  for (const shape of stage.querySelectorAll('.edge[fill]')) {
-    shape.setAttribute('fill', shape.getAttribute('fill')!.replace('#', '#live-'))
+  for (const shape of stage.querySelectorAll<SVGElement>(
+    '.edge[fill],[marker-start],[marker-end]',
+  )) {
+    for (const key of ['fill', 'marker-start', 'marker-end']) {
+      const value = shape.getAttribute(key)
+      if (value?.startsWith('url(#')) shape.setAttribute(key, value.replace('#', '#live-'))
+    }
+    const tint = shape.style.getPropertyValue('--highlight')
+    if (tint) shape.style.setProperty('--highlight', tint.replace('#', '#live-'))
   }
 }
 
@@ -74,8 +84,14 @@ export function handlePair(piece: SVGGElement) {
 export function spring(piece: SVGGElement, detailed: boolean) {
   const wires = Array.from(piece.querySelectorAll('path'))
   const dots = piece.querySelectorAll('circle')
-  return (head: number) => {
+  // Show the far half of the coil only while the centre is empty.
+  const rear = group(piece, 'rear-turns', '<path/>')
+  piece.prepend(rear)
+  return (head: number, reveal: number) => {
     const { turns, labelY } = getSpringSection(head, detailed)
+    rear.style.opacity = String(reveal)
+    const back = turns.slice(1).map(({ left }, i) => `M6.6 ${turns[i].right}L-6.6 ${left}`)
+    rear.firstElementChild!.setAttribute('d', back.join(''))
     turns.forEach(({ wire, left, right }, i) => {
       wires[i].setAttribute('d', wire)
       dots[2 * i].setAttribute('cy', String(left))
