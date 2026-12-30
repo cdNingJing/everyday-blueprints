@@ -122,7 +122,14 @@
 ## 从实物核对蓝牙鼠标
 
 - 对照 [Logitech 初代 Pebble M350 规格](https://support.logi.com/hc/en-001/articles/17368821485335-Pebble-M350-Technical-Specifications)、[iFixit 步骤照片](https://www.ifixit.com/Guide/How+to+Repair+the+Buttons+on+a+Logitech+Pebble+Mouse/161026)、[滚轮取出后的主板](https://junkya-tkg-a.com/logicool-pebble-m350/)和[底面实拍](https://shixinote.com/logitech-pebble-m350/)。只把照片用于核对，页面由项目内 SVG 绘制。
-- [旧零件图](scroll-paper/mouse-parts-1366.png)把按键和掌托分成了三件。现在从[首页](../gallery.png)到[外观三视图](pebble/mouse-exterior-1366.png)都能跟着中缝看出上盖的形状。[零件图](pebble/mouse-parts-1366.png)把上盖和内盖按相同朝向并排，便于对照三处吸合位置、压柱、开孔及斜放的电池。主板露出滚轮下的通孔，红边排线通向小板。
+- [旧零件图](scroll-paper/mouse-parts-1366.png)把按键和掌托分成了三件。现在从[首页](pebble/gallery.png)到[外观三视图](pebble/mouse-exterior-1366.png)都能跟着中缝看出上盖的形状。[零件图](pebble/mouse-parts-1366.png)把上盖和内盖按相同朝向并排，便于对照三处吸合位置、压柱、开孔及斜放的电池。主板露出滚轮下的通孔，红边排线通向小板。
 - [窄屏试按](pebble/mouse-detail-390.png)可见黄色按钮下移。[接合详图](pebble/mouse-joints-1366.png)放大了轮轴两端和内盖螺钉的配合。电池剖面按长轴展开，左边是正极。[工作演示](pebble/mouse-operation82-1366.png)改用底视图，光窗与内部俯视图左右相反。局部截面、光路、行程和走线为原理示意，照片没有提供制造尺寸。
 - [第一次试装](pebble/crossing.png)内盖遮住了待装的电池，上盖也没有出现在开场。改为[五组散件](pebble/mouse-motion0-1366.png)，内盖与电池[错开移动](pebble/mouse-motion67-1366.png)。原来的淡出在[转场中途](pebble/fade.png)丢失上盖，改成将同一轮廓[转到斜视角](pebble/mouse-motion82-1366.png)，再对照[两个按钮的位置](pebble/mouse-motion87-390.png)合盖。原先在 97% 能看见[滚轮重影](pebble/wheel-before.png)，按滚轮圆周和盖板平面的交点绘制后，[只露出相应圆弧](pebble/mouse-motion97-1366.png)。
 - 本地 Google Chrome 检查 1366、1024、568、390 和 320 像素宽度。装配与工作演示从首页进入并分别连续播放到 100%。另跑 `pnpm build` 和 `pnpm test`，覆盖 24 个编号、按压回弹、内盖先于电池就位、上盖整体落下、反向拖动以及返回图纸的位置。窄屏为 Chrome 模拟，未测实体手机。
+
+## 电热水壶
+
+- 用每天反复发生的烧水场景筛选物品。[英国 Tameside 资料](https://www.tameside.gov.uk/energyefficiency/top-tips-june-dont-fill-the-kettle-too-full)作为使用频次参考，未把当地数据外推成中国家庭排名。
+- 从[目录](kettle/gallery.png)进入[三视图](kettle/exterior.png)，向下看[零件](kettle/parts.png)。装配时第一版壶身提前移到了底盖上方，和散件发生交叠。延后横移后，[拨杆与底盖可以分辨](kettle/assembly.png)。
+- [初版跳断](kettle/early-contact.png)推杆够不到触片，触片还穿出了外壳。按触片支点调整推杆长度和角度，核对[蒸汽送达](kettle/steam.png)与[触点分开](kettle/cutoff.png)。蒸汽开关在壶底内部，供电座独立。放大的开关省略了中间摇架，详见根目录资料说明。
+- Chrome 从首页连续播放装配与工作演示至结束。检查 320、390、568、1024、1366 像素宽度。构建和全套回归通过，包括反拖时的加热、蒸汽和触点状态。

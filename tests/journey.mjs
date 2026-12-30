@@ -16,9 +16,10 @@ const routes = {
   mouse: '/mouse/',
   'rice-cooker': '/rice-cooker-drawing/',
   fan: '/fan/',
+  kettle: '/kettle/',
 }
 const modes = ['sheet', 'motion', 'operation']
-const exteriorPart = { cube: '2', mouse: '22' }
+const exteriorPart = { cube: '2', mouse: '22', kettle: '2' }
 const stage = 'svg#plate-stage, #plate-stage > svg'
 const han = /\p{Script=Han}/u
 
@@ -437,6 +438,33 @@ async function checkAnimation(page, use, mobile, shot, dragToPercent) {
   return middle
 }
 
+async function checkKettleCutoff(page) {
+  const travel = page.locator('#travel')
+  const sample = async (p) => {
+    await travel.fill(String(p))
+    return page.locator('#plate-stage').evaluate((el) => ({
+      contact: el.dataset.switch,
+      heater: Number(el.querySelector('#heater').getAttribute('opacity')),
+      steam: Number(el.querySelector('#vapor-detail').getAttribute('opacity')),
+      disc: el.querySelector('#disc').getAttribute('d'),
+    }))
+  }
+  const initial = await sample(0)
+  const heating = await sample(28)
+  const steaming = await sample(71)
+  const tripped = await sample(83)
+  assert.deepEqual(
+    [initial.contact, heating.contact, steaming.contact, tripped.contact],
+    ['open', 'closed', 'closed', 'open'],
+  )
+  assert.deepEqual([initial.heater, heating.heater, steaming.heater, tripped.heater], [0, 1, 1, 0])
+  assert.equal(heating.steam, 0)
+  assert.equal(steaming.steam, 1)
+  assert.notEqual(tripped.disc, steaming.disc)
+  assert.deepEqual(await sample(28), heating)
+  await travel.fill('0')
+}
+
 async function checkMouseAssembly(page, travel) {
   const start = await travel.inputValue()
   async function sample(at) {
@@ -595,7 +623,7 @@ async function checkContinuousSheet(page, use, shot, id, mobile) {
   const view = (name) => page.locator(`[data-sheet="exterior"] [data-view="${name}"]`)
   for (const name of views) assert.ok(await view(name).isVisible(), 'missing projection ' + name)
   if (id === 'cube') assert.equal(await page.locator('#cube-axon .cube-piece').count(), 26)
-  else assert.ok(await page.locator('#mouse-axon').isVisible())
+  else assert.ok(await page.locator('#' + id + '-axon').isVisible())
   await shot('exterior')
   await checkBoardScroll(page, mobile)
 
@@ -724,7 +752,8 @@ async function checkJourney(mobile) {
     ]) {
       await page.setViewportSize({ width, height })
       const bottom = await page
-        .locator('.specimen[data-id="fan"]')
+        .locator('.specimen')
+        .last()
         .evaluate((el) => el.getBoundingClientRect().bottom)
       assert.ok(bottom <= height + 1, 'Last case outside the viewport at ' + width)
       await checkLayout(page, true)
@@ -733,6 +762,11 @@ async function checkJourney(mobile) {
   }
   const about = page.locator('#about')
   await use(page.getByText('图鉴说明', { exact: true }))
+  // Bootstrap ignores dismissal while its opening transition is still running.
+  await about.locator('.modal-dialog').waitFor({ state: 'visible' })
+  await about.evaluate(async (dialog) => {
+    await Promise.all(dialog.getAnimations({ subtree: true }).map((item) => item.finished))
+  })
   await use(about.getByRole('button', { name: '关闭' }))
   await about.waitFor({ state: 'hidden' })
 
@@ -779,6 +813,7 @@ async function checkJourney(mobile) {
         }
         if (id === 'mouse' && mode === 'motion')
           await checkMouseAssembly(page, page.locator('#travel'))
+        if (id === 'kettle' && mode === 'operation') await checkKettleCutoff(page)
         // Distinct positions catch modes that accidentally share a playhead.
         saved[mode] = await checkAnimation(page, use, mobile, capture, mode === 'motion' ? 43 : 61)
       }

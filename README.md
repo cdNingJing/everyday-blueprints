@@ -1,10 +1,10 @@
 # 万物图纸
 
-一本可以操作的二维工程图鉴。首页收录三阶魔方、蓝牙鼠标、电饭煲和电风扇，还可以观看鹤望兰标志的绘制过程。[线上版本](https://everyday-blueprints.netlify.app/)可能与本地不同。
+一本可以操作的二维工程图鉴。首页收录三阶魔方、蓝牙鼠标、电饭煲、电风扇和电热水壶，还可以观看鹤望兰标志的绘制过程。[线上版本](https://everyday-blueprints.netlify.app/)可能与本地不同。
 
 ![万物图纸首页](docs/gallery.png)
 
-打开四件物品时，先看到「完整图纸」。魔方和鼠标可以用滚轮或单指向下浏览，从外观三视图读到零件图。点图中零件或按编号查找，用双指或中文按钮缩放。切到「装配动画」看零件怎样装到一起，切到「工作演示」观察它们如何配合。两段动画都支持播放、暂停和拖动，切换时分别保留进度。
+打开任一物品时，先看到「完整图纸」。魔方、鼠标和电热水壶可以用滚轮或单指向下浏览，从外观三视图读到零件图。点图中零件或按编号查找，用双指或中文按钮缩放。切到「装配动画」看零件怎样装到一起，切到「工作演示」观察它们如何配合。两段动画都支持播放、暂停和拖动，切换时分别保留进度。
 
 | 本地入口 | 可以试试 |
 | --- | --- |
@@ -13,6 +13,7 @@
 | [蓝牙鼠标](http://127.0.0.1:5186/mouse/) | 在零件图里点 22 号左键区或 7 号微动，观察压柱和按钮怎样一起下移。点空白处让它们回弹。 |
 | [电饭煲](http://127.0.0.1:5186/rice-cooker-drawing/) | 在「装配动画」里上下拖动内锅，看锅底接触感温头。对比「沸腾」和「跳起」时的水量、磁铁和按键。 |
 | [电风扇](http://127.0.0.1:5186/fan/) | 对比两只锁母，找出靠横销转动的叶轮。再看偏心销如何通过连杆带动机头。 |
+| [电热水壶](http://127.0.0.1:5186/kettle/) | 从导汽管入口看到壶底。拖动工作演示，对照双金属片的弯曲方向和触点间隙。 |
 
 ## 本地启动
 
@@ -69,6 +70,7 @@ pnpm test
 - 鼠标以初代 Logitech Pebble M350 为参考。[罗技规格](https://support.logi.com/hc/en-001/articles/17368821485335-Pebble-M350-Technical-Specifications)用于核对单节 AA 供电、滚轮、蓝牙及接收器。[iFixit 拆解步骤 1 至 4、6](https://www.ifixit.com/Guide/How+to+Repair+the+Buttons+on+a+Logitech+Pebble+Mouse/161026)展示磁吸上盖、内盖固定螺钉、电池槽、收纳位和微动开关。
 - [主板和滚轮分离照片](https://junkya-tkg-a.com/logicool-pebble-m350/)用于核对板形、轮下开口、排线、轮轴两端和螺位。[鼠标底面照片](https://shixinote.com/logitech-pebble-m350/)用于核对光窗、滑动开关、圆键和弧形脚贴。
 - 图纸是根据照片绘制的教学示意。24 个编号包含组件与按键区。尺寸、走线、焊盘、吸合座剖面及按压行程经过简化，不用于加工。光路参考 [ADNS-5050 的典型装配图](https://www.espruino.com/datasheets/ADNS5050.pdf#page=6)，按键参考[压柱和开关的配合图 2 至 3A](https://patents.justia.com/patent/6933925)。未据此推定 M350 的传感器型号、芯片功能或微动内部结构。
+- 电热水壶选用机械式蒸汽温控结构。外观构件参考[飞利浦 HD9350 产品说明](https://www.documents.philips.com/assets/20211218/48aa2c4288414487b18aae0201424e3c.pdf)。[英国皇家工程院图解](https://www.ingenia.org.uk/media/jvvnhfop/ingenia-80-sept-19-single-page.pdf#page=46)、[导汽管方案](https://patents.google.com/patent/CN204600183U/en)和[双金属片开关结构](https://patents.google.com/patent/CN104238589A/zh)用于核对蒸汽路径和跳断动作。简化了摇架、锁止机构和独立防干烧保护，未按某个型号测绘。仅作虚拟观察。
 - 传统电饭煲的发热盘、中央温控器与开关依据 [Panasonic SR-GA321 维修资料第 5 节](https://www.partstown.com/modelManual/PAN-SRGA321FH_sm.pdf?v=1670975718320#page=7)。省略内部连杆、布线和热熔断器。
 - 台扇资料及边界见上节。更多常见部件示意见 [Bharat Skills 电工教材](https://bharatskills.gov.in/pdf/E_Books/Electrician_SEM2_TT.pdf#page=267)。
 ## 许可

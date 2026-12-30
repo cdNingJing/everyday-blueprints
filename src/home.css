@@ -100,9 +100,6 @@ main.wrap {
   color: inherit;
   outline-offset: 6px;
 }
-.specimen:nth-child(n + 4) {
-  grid-column: span 3;
-}
 /* Anchor each horizontal rule to the following grid row, even when its height changes. */
 #objects::before,
 #objects::after,
@@ -126,7 +123,7 @@ main.wrap {
   inset: 4% auto 4% 0;
   width: 1px;
 }
-.specimen:is(:first-child, :nth-child(4))::before {
+.specimen:nth-child(3n + 1)::before {
   display: none;
 }
 .specimen img {
@@ -193,7 +190,7 @@ main.wrap {
 }
 @media (max-width: 539px), (max-aspect-ratio: 1/1) {
   #objects {
-    --gap: clamp(36px, 6svh, 68px);
+    --gap: clamp(24px, 4.5svh, 54px);
     --column-gap: 16px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--column-gap);
@@ -206,21 +203,18 @@ main.wrap {
     content: '';
     grid-row: 3;
   }
-  .specimen:nth-child(even)::before {
+  .specimen:nth-child(odd)::before {
     display: none;
   }
-  .specimen:nth-child(odd)::before {
+  .specimen:nth-child(even)::before {
+    display: block;
     left: calc(-0.5 * var(--column-gap));
   }
-  .specimen[data-id='logo'] {
-    grid-column: 1/-1;
-  }
   .specimen img {
-    height: min(40vw, 20svh);
+    height: min(39vw, 19svh);
   }
   .specimen[data-id='logo'] img {
-    height: min(31vw, 16svh);
-    padding: 0;
+    padding: 0 6%;
   }
   .site-header .wrap {
     min-height: clamp(66px, 10svh, 93px);
