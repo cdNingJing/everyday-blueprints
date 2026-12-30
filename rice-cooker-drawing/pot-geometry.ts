@@ -2,24 +2,10 @@
 // lift is chosen for legibility, not measured travel or spring-force data.
 export const PAN_TRAVEL = 12
 export const HEAD_TRAVEL = 3
-export const CONTACT = 60
 const WIRE_RADIUS = 0.45
 const TURN_COUNT = 5
 const HEAD_FLANGE = 82.5
 const LOWER_SEAT = 92
-
-export function getPotPosition(progress: number) {
-  // Give the small compression stroke more room on the reading scale.
-  const lift =
-    progress < CONTACT
-      ? PAN_TRAVEL - ((PAN_TRAVEL - HEAD_TRAVEL) * progress) / CONTACT
-      : (HEAD_TRAVEL * (100 - progress)) / (100 - CONTACT)
-  return { lift, head: Math.min(lift, HEAD_TRAVEL) }
-}
-export function progressAtLift(lift: number) {
-  if (lift > HEAD_TRAVEL) return (CONTACT * (PAN_TRAVEL - lift)) / (PAN_TRAVEL - HEAD_TRAVEL)
-  return 100 - ((100 - CONTACT) * lift) / HEAD_TRAVEL
-}
 
 export function getSpringSection(head: number, detail: boolean) {
   const top = HEAD_FLANGE - head + WIRE_RADIUS

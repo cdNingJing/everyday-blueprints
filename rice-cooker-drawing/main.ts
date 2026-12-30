@@ -1,4 +1,4 @@
-import { attachInnerPot } from './inner-pot'
+import { attachAssembly } from './assembly-player'
 import { BACK_ICON } from '../src/navigation-icons'
 import sheet from './assembly.svg?raw'
 import { attachPaperViewport } from './paper-viewport'
@@ -20,18 +20,18 @@ const regions: Record<string, [number, number, number, number]> = {
   schedule: [297, 157, 118, 98],
 }
 const hints: Record<string, string> = {
-  all: '点图中的序号或明细栏里的名称，找出对应的零件。',
-  front: '从正面看，左右把手之间的总宽标为 328 毫米。',
-  top: '找到两侧的 A。沿这条线竖直切开，再看剖视图。',
-  section: '斜线表示被切到的实体。点序号看零件，圆圈里的锅底可以在局部图放大看。',
-  detail: '内锅底既贴着发热盘，也压在中间的感温头上。',
-  schedule: '点一行，再切换视图，可以跟着同一零件看它装在哪里。',
+  all: '点 1 号，在左边两幅图里找同一个锅盖提手。',
+  front: '正对开关看，锅盖提手像座小桥。从上面看呢？',
+  top: '从上往下看，提手像根横条。两个 A 标出剖开的位置。',
+  section: '想象沿 A—A 线竖直切开，就能看见 3 号内锅。斜线标出切到的部分。',
+  detail: '锅底中间贴着感温头，两边贴着发热盘。',
+  schedule: '点 4 号侧把手，再看主视图。数量是 2，左右各一个。',
 }
 const relationships: Record<string, string> = {
-  1: '提手两端固定在锅盖上，握持的位置与盖面留有空隙。',
+  1: '同一个提手，在主视图里像座小桥，在俯视图里像根横条。',
   2: '锅盖搭在内锅口沿。俯视图右上方的小孔用来排气。',
   3: '内锅底贴着发热盘，正中间抵住感温头。',
-  4: '两个把手分装在锅身两侧。剖视图能看到固定处。',
+  4: '左右各有一个把手。看剖视图，能找到固定它们的螺钉。',
   5: '锅身围住内锅，两者的侧壁之间留有间隙。',
   6: '发热盘与内锅底接触。中间的孔为感温头留出空间。',
   7: '温控器上端的感温头贴住内锅底，外弹簧从下方托住它。',
@@ -72,7 +72,7 @@ let paired = false
 function canPairViews() {
   return board.clientHeight > board.clientWidth * 1.21
 }
-// Stack the two matching drawings on tall screens, preserving the paper layout for print.
+// Stack the two matching drawings on tall screens, preserving the full sheet layout.
 function showView(view: string) {
   currentView = view
   board.dataset.view = view
@@ -104,9 +104,9 @@ function updateHint() {
   if (!id) {
     if (viewport.zoomed) tip.textContent = '拖动图纸查看细节，再点一次当前视图即可复位。'
     else if (paired && currentView === 'section')
-      tip.textContent = '点序号找零件。下图放大了上图圈出的锅底。'
+      tip.textContent = '上图是沿 A—A 线竖直切开的样子。下图放大了圈里的锅底。'
     else if (paired && currentView === 'front')
-      tip.textContent = '上图从正面看，下图从上面看。找一找两幅图里的把手。'
+      tip.textContent = '上图正对开关看，下图从上往下看。找找两幅图里的锅盖提手。'
     else tip.textContent = hints[currentView]
   } else if (showsPart(currentView, id)) {
     tip.textContent = relationships[id]
@@ -143,10 +143,12 @@ const motion = document.getElementById('motion')!
 const sheetReader = document.getElementById('sheet-reader')!
 const toMotion = document.getElementById('to-motion')!
 const toSheet = document.getElementById('to-sheet')!
-attachInnerPot(svg)
+const assembly = attachAssembly(svg)
 function setSheetVisible(visible: boolean) {
+  if (visible) assembly.pause()
   motion.hidden = visible
   sheetReader.hidden = !visible
+  if (!visible) assembly.refresh()
   toSheet.setAttribute('aria-pressed', String(visible))
   toMotion.setAttribute('aria-pressed', String(!visible))
 }

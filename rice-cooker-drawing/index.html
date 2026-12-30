@@ -12,7 +12,7 @@
       <a href="../" class="btn" id="home" aria-label="返回首页">返回<span>首页</span></a>
       <h1>机械式电饭煲<span> · 二维装配图</span></h1>
       <div class="modes btn-group" role="group" aria-label="查看方式">
-        <button class="btn" id="to-motion" aria-pressed="true">动态剖面</button>
+        <button class="btn" id="to-motion" aria-pressed="true">装配动画</button>
         <button class="btn" id="to-sheet" aria-pressed="false">完整图纸</button>
       </div>
     </header>
@@ -21,50 +21,39 @@
       <div id="drawing-area">
         <svg
           id="moving-drawing"
-          role="img"
-          aria-label="锅盖已移开的电饭煲剖面与锅底放大图。内锅可以上下拖动。"
-          fill="none"
           xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          role="img"
+          aria-label="机械式电饭煲装配动画，从散件到整机。横向拖动图面或下方进度条可以查看每一步。"
         >
           <defs>
-            <clipPath id="lens"><circle r="55" /></clipPath>
+            <clipPath id="lens"><circle r="72" /></clipPath>
           </defs>
-          <g id="whole-pot">
-            <g class="body-drawing"></g>
-            <circle class="sample" cy="82" r="17" />
-            <g class="handle-label">
-              <text text-anchor="middle" y="46">向下拖动内锅</text>
-              <path class="lift" d="M-2.5 36l2.5 -2.5 2.5 2.5" />
-              <path class="lower" d="M-2.5 51l2.5 2.5 2.5 -2.5" />
-            </g>
-            <rect class="pan-hit" x="-60" y="23" width="120" height="57" fill="transparent" />
-          </g>
-          <path class="guide" />
-          <g id="pot-detail">
-            <g clip-path="url(#lens)">
-              <g class="body-drawing enlarged"></g>
-            </g>
-            <circle class="outline" r="55" />
-            <circle r="55" fill="transparent" class="lens-hit" />
-            <g class="labels"></g>
-          </g>
         </svg>
       </div>
       <div class="motion-controls">
-        <p id="motion-tip" role="status"></p>
-        <label for="travel" class="visually-hidden">拖动内锅，观察锅底与感温头</label>
-        <input
-          id="travel"
-          class="form-range"
-          type="range"
-          min="0"
-          max="100"
-          value="0"
-          step="0.1"
-          aria-describedby="motion-tip"
-        />
-        <div class="positions" aria-hidden="true">
-          <span>提起内锅</span><span>碰到感温头</span><span>贴合发热盘</span>
+        <div class="motion-copy">
+          <h2 id="motion-part"></h2>
+          <p id="motion-tip"></p>
+        </div>
+        <div class="transport">
+          <button class="btn" id="play-assembly" type="button">
+            <i class="bi bi-play-fill" aria-hidden="true"></i><span>播放</span>
+          </button>
+          <div class="rail">
+            <label for="travel" class="visually-hidden">拖动查看装配过程</label>
+            <input
+              id="travel"
+              class="form-range"
+              type="range"
+              min="0"
+              max="100"
+              step="0.1"
+              value="0"
+              aria-describedby="motion-tip"
+            />
+            <div id="assembly-stops" role="group" aria-label="跳到装配位置"></div>
+          </div>
         </div>
       </div>
     </main>
@@ -77,12 +66,12 @@
       ></div>
       <aside aria-label="读图工具">
         <nav aria-label="选择图纸视图">
-          <button class="btn" data-view="all">全图<small>整张图纸</small></button>
-          <button class="btn" data-view="front">主视图<small>从正面看</small></button>
-          <button class="btn" data-view="top">俯视图<small>从上面看</small></button>
-          <button class="btn" data-view="section">剖视图<small>沿 A—A 剖开</small></button>
+          <button class="btn" data-view="all">全图<small>对照各视图</small></button>
+          <button class="btn" data-view="front">主视图<small>正对开关看</small></button>
+          <button class="btn" data-view="top">俯视图<small>从上往下看</small></button>
+          <button class="btn" data-view="section">剖视图<small>看锅的内部</small></button>
           <button class="btn" data-view="detail">局部图<small>放大锅底</small></button>
-          <button class="btn" data-view="schedule">明细栏<small>核对零件</small></button>
+          <button class="btn" data-view="schedule">明细栏<small>按号找零件</small></button>
         </nav>
         <section>
           <label for="parts">找零件</label>
