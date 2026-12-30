@@ -113,8 +113,16 @@
 - [原鼠标](sheet-first/mouse-sheet-full.png)的键板和微动分在两幅俯视图里，看不清它们在哪儿接触。补画[左键剖面](cube-axon/mouse-sheet-button.png)。在手机布局点 22 号或 7 号，观察[压下](cube-axon/mouse-sheet-button-mobile.png)和[回弹](cube-axon/up22.png)。引线绕开电池和底部铭牌。
 - Chrome 关闭 WebGL。通过首页进入，复查装配、倒拖和选件。390 × 844 模拟触屏全程播放两段魔方动画，对照[转过一半](cube-axon/operation24.png)和[转到正面](cube-axon/operation49.png)的蓝白棱块。另查 320 像素窄屏、568 × 320 横屏和桌面。没有实机拆测、实体手机或学生试用记录。
 
-## 图纸连续阅读
+## 图纸连续阅读 · e964e5b
 
 - [分开显示的试版](scroll-paper/switch.png)把外形与内部拆开了，但每次对照都要换页。把外观、零件和接合详图放入同一滚动区域。进入时能看到[鼠标外观和下一张图的开头](scroll-paper/mouse-exterior-1366.png)。[魔方三视图](scroll-paper/cube-exterior-1366.png)与[窄屏零件图](scroll-paper/cube-parts-390.png)也可上下连续读。
-- 用 Chrome 试了滚轮、触摸滑动、点选、缩放和模式切换。首版在滚动惯性尚未结束时测位置会出现误差，改为等滚动停止再比较。返回图纸时仍能找到刚才观察的零件。
+- 从[当时的首页](scroll-paper/gallery.png)进入，用 Chrome 试了滚轮、触摸滑动、点选、缩放和模式切换。首版在滚动惯性尚未结束时测位置会出现误差，改为等滚动停止再比较。返回图纸时仍能找到刚才观察的零件。
 - [鼠标零件图](scroll-paper/mouse-parts-1366.png)和[合盖](scroll-paper/mouse-motion87-1366.png)仍沿用通用示意。电池横置，按键和掌托分离，且[转场](scroll-paper/mouse-motion78-1366.png)有两个重叠的轮廓。下一步需要找同一款实物的外观和拆解照片校对。
+
+## 从实物核对蓝牙鼠标
+
+- 对照 [Logitech 初代 Pebble M350 规格](https://support.logi.com/hc/en-001/articles/17368821485335-Pebble-M350-Technical-Specifications)、[iFixit 步骤照片](https://www.ifixit.com/Guide/How+to+Repair+the+Buttons+on+a+Logitech+Pebble+Mouse/161026)、[滚轮取出后的主板](https://junkya-tkg-a.com/logicool-pebble-m350/)和[底面实拍](https://shixinote.com/logitech-pebble-m350/)。只把照片用于核对，页面由项目内 SVG 绘制。
+- [旧零件图](scroll-paper/mouse-parts-1366.png)把按键和掌托分成了三件。现在从[首页](../gallery.png)到[外观三视图](pebble/mouse-exterior-1366.png)都能跟着中缝看出上盖的形状。[零件图](pebble/mouse-parts-1366.png)把上盖和内盖按相同朝向并排，便于对照三处吸合位置、压柱、开孔及斜放的电池。主板露出滚轮下的通孔，红边排线通向小板。
+- [窄屏试按](pebble/mouse-detail-390.png)可见黄色按钮下移。[接合详图](pebble/mouse-joints-1366.png)放大了轮轴两端和内盖螺钉的配合。电池剖面按长轴展开，左边是正极。[工作演示](pebble/mouse-operation82-1366.png)改用底视图，光窗与内部俯视图左右相反。局部截面、光路、行程和走线为原理示意，照片没有提供制造尺寸。
+- [第一次试装](pebble/crossing.png)内盖遮住了待装的电池，上盖也没有出现在开场。改为[五组散件](pebble/mouse-motion0-1366.png)，内盖与电池[错开移动](pebble/mouse-motion67-1366.png)。原来的淡出在[转场中途](pebble/fade.png)丢失上盖，改成将同一轮廓[转到斜视角](pebble/mouse-motion82-1366.png)，再对照[两个按钮的位置](pebble/mouse-motion87-390.png)合盖。原先在 97% 能看见[滚轮重影](pebble/wheel-before.png)，按滚轮圆周和盖板平面的交点绘制后，[只露出相应圆弧](pebble/mouse-motion97-1366.png)。
+- 本地 Google Chrome 检查 1366、1024、568、390 和 320 像素宽度。装配与工作演示从首页进入并分别连续播放到 100%。另跑 `pnpm build` 和 `pnpm test`，覆盖 24 个编号、按压回弹、内盖先于电池就位、上盖整体落下、反向拖动以及返回图纸的位置。窄屏为 Chrome 模拟，未测实体手机。

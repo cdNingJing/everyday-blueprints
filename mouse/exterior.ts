@@ -1,105 +1,77 @@
 import { callout, label, part, path, type Point } from '../src/drawing-ink'
-import { mousePoint, mouseShell } from './outline'
+import { lidPlan, mousePoint, mouseShell } from './outline'
 
 const rubber = '#344d56'
 const porcelain = '#fafcfb'
-const wall = '#dde8eb'
+const wall = '#e3ebec'
 function stroke(d: string, fill = 'none', width = 0.64) {
   return path(d, fill, '#1b3644', width)
 }
 function profile() {
-  const tire = Array.from({ length: 14 }, (_, i) => {
-    const a = (i - 7) * 0.145
-    return `M${-29.5 + 9.3 * Math.sin(a)} ${-14.65 - 9.3 * Math.cos(a)}l${-Math.sin(a)} ${Math.cos(a)}`
-  }).join('')
   return (
-    part(2, stroke('M-45 -2H-36V0H-45Z', rubber)) +
-    part(3, stroke('M35 -2H44V0H35Z', rubber)) +
+    part(2, stroke('M-44 -2H-34V0H-44Z', rubber)) +
+    part(3, stroke('M34 -2H44V0H34Z', rubber)) +
     part(
       1,
-      stroke(
-        'M-52 -8Q-52 -2 -46 -1H46Q52 -2 52 -8V-11.6C48 -22 25 -25 11 -25S-38 -20 -52 -11.8Z',
-        wall,
-      ) + stroke('M-52 -7H52M-51 -4H51', 'none', 0.32),
+      stroke('M-52 -11Q-52 -1 -42 -1H40Q52 -1 52 -21L51 -22L-51 -12Z', wall) +
+        stroke('M-49 -4Q-46 -2.5 -42 -2.5H40Q50 -2.5 51 -15', 'none', 0.32) +
+        stroke('M-52 -11.2L52 -21.1L51 -23L-51 -13Z', rubber),
     ) +
     part(
       15,
-      stroke('M-38.9 -15.7A9.5 9.5 0 0 1 -21.1 -19.25L-30 -18Z', rubber) +
-        path(tire, 'none', '#d4eaeb', 0.46),
-    ) +
-    part(
-      22,
-      stroke(
-        'M-52 -11.8C-49 -16 -30 -19 -12 -21.45V-18.7C-41 -13 -47 -11.8 -52 -11.8Z',
-        porcelain,
-      ) + stroke('M-48 -13C-42 -16 -22 -19 -13 -20.4', 'none', 0.3),
+      stroke('M-35.5 -16.2A10.5 10.5 0 0 1 -17.1 -17.3Z', '#cbd6d8') +
+        stroke('M-34 -16.6A9.4 9.4 0 0 1 -18 -17.7', 'none', 0.3),
     ) +
     part(
       24,
-      stroke('M-12 -21.45C15 -28 49 -24 52 -11.6C44 -14 29 -25 -12 -18.7Z', porcelain) +
-        stroke('M-10 -20.9C13 -26.1 43 -23.9 50 -13', 'none', 0.29),
+      stroke(
+        'M-52 -12.6Q-52 -14 -50 -14.48L49 -23.9Q51 -24 52 -22.85L51 -22L-51 -12.2Z',
+        porcelain,
+      ) + stroke('M-48 -13.8L48 -23', 'none', 0.25),
     )
   )
 }
 
 function buttonEnd() {
-  const ribs = Array.from({ length: 7 }, (_, i) => `M-3 ${-16 - i * 1.25}h6`).join('')
   const key = (id: number, side: number) =>
     part(
       id,
       `<g transform="scale(${side} 1)">` +
-        stroke('M0 -11.8Q20 -11.8 29 -18.7Q27 -21.5 5 -21.5V-15H0Z', porcelain) +
-        stroke('M1 -13C14 -13 23 -16 28 -18.9', 'none', 0.32) +
+        stroke('M0 -14.1Q18 -14.1 29 -16.85L29 -19H6V-15.6H0Z', porcelain) +
+        stroke('M1 -15Q19 -15 28 -17.4', 'none', 0.32) +
         '</g>',
     )
   return (
-    part(2, stroke('M-20 -2H20V0H-20Z', rubber)) +
+    part(2, stroke('M-19 -2H19V0H-19Z', rubber)) +
     part(
       1,
-      stroke('M-29 -18.7V-7Q-29 -1 -23 -1H23Q29 -1 29 -7V-18.7Z', wall) +
-        stroke('M-29 -7H29M-28 -4H28', 'none', 0.32),
+      stroke('M-29 -17V-8Q-29 -1 -22 -1H22Q29 -1 29 -8V-17Z', wall) +
+        stroke('M-28.6 -6Q-27 -2.5 -22 -2.5H22Q27 -2.5 28.6 -6', 'none', 0.34) +
+        stroke('M-29 -16Q0 -10.2 29 -16V-18Q0 -12.2 -29 -18Z', rubber),
     ) +
-    part(24, stroke('M-29 -18.7Q-27 -25 0 -25T29 -18.7Z', wall)) +
+    part(24, stroke('M-29 -19Q-23 -24 0 -24T29 -19Z', porcelain)) +
     part(
       15,
-      stroke('M-3.35 -14V-22Q-3.35 -24 0 -24T3.35 -22V-14Z', rubber) +
-        path(ribs, 'none', '#c6dcde', 0.4),
+      stroke(
+        'M-5.45 -15.4V-20.9Q-5.45 -22.25 -4 -22.25H4Q5.45 -22.25 5.45 -20.9V-15.4Z',
+        '#d2dedf',
+      ) + stroke('M-4.3 -16V-21.4M4.3 -16V-21.4', 'none', 0.28),
     ) +
     key(23, -1) +
     key(22, 1)
   )
 }
-
 function plan() {
-  const key = (id: number, side: number) =>
-    part(
-      id,
-      `<g transform="scale(1 ${side})">` +
-        stroke('M-52 0C-52 24 -41 29 -12 29V0H-18V2Q-18 5 -22 5H-37Q-41 5 -41 2V0Z', porcelain) +
-        stroke('M-50.4 2C-50.4 21 -39 27.6 -14 27.6', 'none', 0.29) +
-        '</g>',
-    )
   return (
-    stroke('M-52 0C-52 24 -41 29 -12 29V-29C-41 -29 -52 -24 -52 0Z', rubber) +
-    key(22, 1) +
-    key(23, -1) +
+    '<g transform="rotate(-90)">' +
+    stroke('M-6.3 -36H6.3V-16H-6.3Z', rubber) +
+    lidPlan() +
     part(
       15,
-      '<rect x="-39" y="-3.35" width="19" height="6.7" rx="1.4" fill="#344d56" stroke="#1b3644" stroke-width=".6"/><path d="M-38 0H-21" stroke="#b9d3d6" stroke-width="5" stroke-linecap="butt" stroke-dasharray=".36 1.1"/>',
+      '<rect x="-5.4" y="-35" width="10.8" height="18" rx="2.45" fill="#dce4e4" stroke="#1b3644" stroke-width=".46"/>' +
+        stroke('M-4.3 -33.6V-18.4M4.3 -33.6V-18.4', 'none', 0.29),
     ) +
-    part(
-      24,
-      stroke(
-        'M-12 -29C3 -29 25 -33 40 -23.6C49 -18.7 52 -9 52 0S49 18.7 40 23.6C25 33 3 29 -12 29Z',
-        porcelain,
-      ) +
-        stroke(
-          'M-10 -27.6C3 -27.6 25 -31.5 39.6 -22.6C48 -17.5 50.6 -9 50.6 0S48 17.5 39.6 22.6C25 31.5 3 27.6 -10 27.6',
-          'none',
-          0.29,
-        ) +
-        '<rect x="-2" y="-1" width="4.6" height="2" rx="1" fill="#83beb1" stroke="#1b3644" stroke-width=".42"/>',
-    )
+    '</g>'
   )
 }
 
@@ -144,11 +116,11 @@ function axonometric(tall: boolean) {
   const end = tall ? 286 : 221
   return (
     `<g id="mouse-axon" transform="translate(${x} ${y}) scale(${k})">${mouseShell()}</g>` +
-    mark(23, mousePoint(17, -29, 16), 13, tall ? 60 : 74, '右键板') +
-    mark(15, mousePoint(0, -29.5, 24), tall ? 92 : 54, tall ? 22 : 26, '滚轮') +
-    mark(22, mousePoint(-15, -34, 16), 13, tall ? 152 : 204, '左键板') +
-    mark(24, mousePoint(2, 23, 24), end, tall ? 23 : 28, '掌托盖', true) +
-    mark(1, mousePoint(-29, 9, 6), end, tall ? 152 : 204, '底盘', true) +
+    mark(23, mousePoint(17, -29, 16), 13, tall ? 60 : 74, '右键区') +
+    mark(15, mousePoint(0, -26, 22), tall ? 92 : 54, tall ? 22 : 26, '滚轮') +
+    mark(22, mousePoint(-15, -34, 16), 13, tall ? 152 : 204, '左键区') +
+    mark(24, mousePoint(2, 23, 21), end, tall ? 23 : 28, '磁吸上盖', true) +
+    mark(1, mousePoint(-29, 9, 8), end, tall ? 152 : 204, '底壳', true) +
     label(x, tall ? 180 : 230, '整机轴测图')
   )
 }

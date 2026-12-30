@@ -4,13 +4,13 @@
 
 ![万物图纸首页](docs/gallery.png)
 
-打开四件物品时，先看到「完整图纸」。点选图中的零件或按编号查找，用滚轮、双指或中文按钮缩放。切到「装配动画」看零件怎样装到一起，切到「工作演示」观察它们如何配合。两段动画都支持播放、暂停和拖动，切换时分别保留进度。
+打开四件物品时，先看到「完整图纸」。魔方和鼠标可以用滚轮或单指向下浏览，从外观三视图读到零件图。点图中零件或按编号查找，用双指或中文按钮缩放。切到「装配动画」看零件怎样装到一起，切到「工作演示」观察它们如何配合。两段动画都支持播放、暂停和拖动，切换时分别保留进度。
 
 | 本地入口 | 可以试试 |
 | --- | --- |
 | [鹤望兰标志](http://127.0.0.1:5186/logo/) | 默认浅色。拖动进度条，看圆弧怎样勾出花瓣。停在上色阶段，切换配色和背景。 |
 | [三阶魔方](http://127.0.0.1:5186/cube/) | 点 5 号中心盖，对照卡扣和凹槽。拖到装配的「中心盖」看卡扣回弹。工作演示里，跟着圆点看蓝白棱块从右侧转到正面。 |
-| [蓝牙鼠标](http://127.0.0.1:5186/mouse/) | 点 22 号左键板或 7 号微动，观察压柱和按钮怎样一起下移。点空白处让它们回弹。 |
+| [蓝牙鼠标](http://127.0.0.1:5186/mouse/) | 在零件图里点 22 号左键区或 7 号微动，观察压柱和按钮怎样一起下移。点空白处让它们回弹。 |
 | [电饭煲](http://127.0.0.1:5186/rice-cooker-drawing/) | 在「装配动画」里上下拖动内锅，看锅底接触感温头。对比「沸腾」和「跳起」时的水量、磁铁和按键。 |
 | [电风扇](http://127.0.0.1:5186/fan/) | 对比两只锁母，找出靠横销转动的叶轮。再看偏心销如何通过连杆带动机头。 |
 
@@ -37,10 +37,11 @@ pnpm test
 
 - Vite 多页面构建，TypeScript、SVG、Bootstrap 5 和 Bootstrap Icons。入口见 `index.html` 和 `vite.config.mjs`。构建目录为 `dist/`。旧地址 `/rice-cooker/` 直接跳转到 `/rice-cooker-drawing/`。
 - `src/reader.html` 和 `src/plate.ts` 复用电饭煲图纸的界面与缩放逻辑。每件物品的 `plate.ts` 给出零件名称、图纸说明、每段字幕和停点。SVG 设置横向或竖向排版，按进度直接计算图元位置，正拖和倒拖在相同进度下得到同一画面。
-- `cube/axon.ts` 用 SVG 平行投影绘制 26 个块的可见面，按深度排序。`cube/sheet.ts` 将整机、卡脚细节、中间层剖面与中心组件分解图排在同一张纸上。`cube/mechanism.ts` 为装配和局部放大共用一套剖面轮廓。更新轴测图后可运行 `node tools/cube-cover.mjs` 生成首页封面。鼠标和风扇的封面分别在各自目录下的 `cover.svg`。
+- `cube/axon.ts` 用 SVG 平行投影绘制 26 个块的可见面，按深度排序。`cube/sheet.ts` 分开绘制外观与零件两页。`src/sheet-scroll.ts` 让魔方和鼠标在同一滚动区域展示多页 SVG，按零件编号联动高亮，切换模式后恢复阅读位置。`cube/mechanism.ts` 为装配和局部放大共用一套剖面轮廓。更新轴测图后可运行 `node tools/cube-cover.mjs` 生成首页封面。电风扇的封面在 `fan/cover.svg`。
 - `logo/artwork.js` 沿用所提供的 `everyday-blueprints-logo-motion-15s.html` 的轮廓、配色和绘制顺序。运行 `node tools/logo.mjs` 从香槟珠光的浅色背景完成帧生成 `public/mark.svg`，用于首页页眉和封面。标签页使用单独简化的 `public/favicon.svg`。运行站点无需原始 HTML 文件。
 - `cube/turn.ts` 用同一角度驱动俯视图和轴测图。只有上层九个块随角度改变朝向，中心块原地转动。黑白圆点标在同一个蓝白棱块上。全程使用 SVG，无需 WebGL。
-- `mouse/plate.ts` 的左键剖面单独绘出键板、压柱、支架、微动开关按钮与外壳、引脚、电路板和底盘支承柱。按下时键板绕后端小角度偏转，开关外壳及电路板保持固定。
+- `mouse/cover.svg` 保存鼠标零件的俯视图元。上盖透视、内盖、底壳、主板均以按键端朝上。编号 22 和 23 是同一片磁吸上盖的两个按压区。零件图、接合图及按压剖面见 `mouse/parts-sheet.ts`、`mouse/plate.ts`。切到工作演示，底视图里的光窗左右反转。
+- `mouse/outline.ts` 和 `mouse/closure.ts` 共用平行投影，利用滚轮圆周与倾斜上盖的交点确定露出部分。改动轮廓后执行 `node tools/mouse-cover.mjs` 更新首页的 `mouse/exterior.svg`。
 - 图纸选取典型结构。装配时为方便看清配合关系，放大间隙并分组移动，有些路径会穿过实际限位面。动画时间、装配次序、尺寸和运动范围用于教学示意。请在屏幕上观察，勿照图拆装电器。
 - 修改图纸后请检查桌面和窄屏。详见[迭代记录](docs/iterations/README.md)。
 
@@ -65,7 +66,9 @@ pnpm test
 各模型采用典型结构，尺寸、颜色、局部细节为原创示意。为了让遮挡的部件可见，图中会移开、转向或隐去部分组件。展开方向、行程与顺序服务于阅读，请勿按图拆卸实物。
 
 - 魔方的轴架、中心组件和卡脚参考[三阶魔方结构图](https://patents.google.com/patent/CN201558522U/zh)与[同心球构形案例](https://fab.cba.mit.edu/classes/863.22/Harvard/people/Cedric-Pascal/projects/week_4_rubiks_cube.html)。中心盖凸缘与凹槽参考[卡装结构图 3](https://patents.google.com/patent/CN201815098U/zh)。螺钉、垫片和弹簧采用[传统中心轴的说明](https://patents.google.com/patent/CN205948344U/zh)中描述的单调节结构。弹性变形量、卡脚轮廓和装配路径经过简化。穿过轴架的中间层剖面只切到四组侧向中心组件和四个棱块。整机共有六个中心块、十二个棱块和八个角块。
-- 鼠标的单节 AA 电池和蓝牙方案参考 [Pebble M350 规格](https://support.logi.com/hc/en-001/articles/17368821485335-Pebble-M350-Technical-Specifications)，滚轮与中键参考[滚轮装置](https://patents.google.com/patent/US8248369B2/en)，光学组件参考 [ADNS-5050 装配说明](https://www.espruino.com/datasheets/ADNS5050.pdf#page=6)。左键剖面参考[传统按键与开关的配合图 2 至 3A](https://patents.justia.com/patent/6933925)，行程放大，未按 M350 实测。省略微动内部触点、接收器与部分紧固件。
+- 鼠标以初代 Logitech Pebble M350 为参考。[罗技规格](https://support.logi.com/hc/en-001/articles/17368821485335-Pebble-M350-Technical-Specifications)用于核对单节 AA 供电、滚轮、蓝牙及接收器。[iFixit 拆解步骤 1 至 4、6](https://www.ifixit.com/Guide/How+to+Repair+the+Buttons+on+a+Logitech+Pebble+Mouse/161026)展示磁吸上盖、内盖固定螺钉、电池槽、收纳位和微动开关。
+- [主板和滚轮分离照片](https://junkya-tkg-a.com/logicool-pebble-m350/)用于核对板形、轮下开口、排线、轮轴两端和螺位。[鼠标底面照片](https://shixinote.com/logitech-pebble-m350/)用于核对光窗、滑动开关、圆键和弧形脚贴。
+- 图纸是根据照片绘制的教学示意。24 个编号包含组件与按键区。尺寸、走线、焊盘、吸合座剖面及按压行程经过简化，不用于加工。光路参考 [ADNS-5050 的典型装配图](https://www.espruino.com/datasheets/ADNS5050.pdf#page=6)，按键参考[压柱和开关的配合图 2 至 3A](https://patents.justia.com/patent/6933925)。未据此推定 M350 的传感器型号、芯片功能或微动内部结构。
 - 传统电饭煲的发热盘、中央温控器与开关依据 [Panasonic SR-GA321 维修资料第 5 节](https://www.partstown.com/modelManual/PAN-SRGA321FH_sm.pdf?v=1670975718320#page=7)。省略内部连杆、布线和热熔断器。
 - 台扇资料及边界见上节。更多常见部件示意见 [Bharat Skills 电工教材](https://bharatskills.gov.in/pdf/E_Books/Electrician_SEM2_TT.pdf#page=267)。
 ## 许可

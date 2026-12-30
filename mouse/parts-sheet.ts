@@ -6,7 +6,6 @@ export interface MouseDrawings {
   groupAt: (x: number, y: number, k: number, body: string) => string
   note: (x: number, y: number, text: string) => string
   keySection: (tall: boolean) => string
-  wheelDiagram: () => string
 }
 
 // Keep the leaders in paper space so that all labels have the same size.
@@ -28,110 +27,102 @@ function cluster(tall: boolean, x: number, y: number, k: number, draw: MouseDraw
   return { tag, place: (body: string) => groupAt(x, y, k, body) }
 }
 
-function shellParts(tall: boolean, draw: MouseDrawings) {
-  const { groupAt, plan, note } = draw
-  const x = tall ? 75 : 53,
-    y = tall ? 223 : 111
-  const k = tall ? 0.9 : 1.3
-  const edge = tall ? 65 : 45,
-    top = tall ? -57 : -94,
-    lower = tall ? 65 : 97
+// A cut through the cover facing the same direction as the frame below it.
+// The button regions stay joined at the rear of the magnetic cover.
+function coverParts(tall: boolean, draw: MouseDrawings) {
+  const x = tall ? 75 : 52
+  const y = tall ? 73 : 108
+  const shift = tall ? 65 : 45
+  const { place, tag } = cluster(tall, x, y, tall ? 1.01 : 1.44, draw)
+  return (
+    place(draw.plan(22, 23, 24)) +
+    tag(22, [-15, -35], -shift, tall ? -59 : -91, '左键区') +
+    tag(23, [15, -35], shift, tall ? -59 : -91, '右键区') +
+    tag(24, [-23, 7], -shift, tall ? 61 : 95, '上盖') +
+    draw.note(x, tall ? 149 : 225, '磁吸上盖 · 透视')
+  )
+}
+
+function innerCover(tall: boolean, draw: MouseDrawings) {
+  const x = tall ? 225 : 148
+  const y = tall ? 71 : 108
+  const edge = tall ? 68 : 46
+  const top = tall ? -57 : -91
+  const lower = tall ? 63 : 100
+  const { place, tag } = cluster(tall, x, y, tall ? 0.955 : 1.44, draw)
+  // The through-holes in the inner cover leave the switch buttons and wheel exposed.
+  return (
+    place(draw.plan(7, 9, 10, 13, 14, 15, 16, 17, 21, 19, 18, 20)) +
+    tag(21, [-18, -21], -edge, top, '内盖') +
+    tag(21, [23, 7], edge, top, '吸合座') +
+    tag(18, [-5, 21], -edge, lower, '电池') +
+    tag(19, [0, 41], -4, tall ? 63 : 85, '螺钉', 'middle') +
+    tag(20, [11, 27], edge, lower, '接收器') +
+    draw.note(x, tall ? 149 : 225, '内盖与收纳槽')
+  )
+}
+
+function baseParts(tall: boolean, draw: MouseDrawings) {
+  const x = tall ? 56 : 241,
+    y = tall ? 222 : 108
+  const edge = tall ? 47 : 41,
+    top = tall ? -57 : -91,
+    lower = tall ? 65 : 95
+  const { place, tag } = cluster(tall, x, y, tall ? 0.85 : 1.18, draw)
+  return (
+    place(`
+      ${draw.plan(1, 12, 16, 17)}
+      <g class="mb-plan">
+        ${draw.art(11, '<rect x="-1.8" y="-14.42" width="4.8" height="6.84" rx="2.4" fill="#eff2f3" fill-opacity=".7" stroke="#384e54" stroke-width=".62" stroke-dasharray="1 .8"/>')}
+      </g>
+      <path class="mb-guide" d="M-13-55V-42M13-55V-42M-13 42V55M13 42V55"/>
+      ${draw.groupAt(0, -17, 1, draw.plan(2))}
+      ${draw.groupAt(0, 17, 1, draw.plan(3))}
+    `) +
+    tag(2, [9, -59], edge + 5, top, '前脚贴') +
+    tag(3, [9, 59], edge + 5, lower, '后脚贴') +
+    tag(12, [-10, 1], -edge, top, '透镜') +
+    tag(11, [0.6, -11], tall ? 30 : 38, tall ? -35 : -68, '底部开关', 'start') +
+    tag(16, [8.5, 1], tall ? 30 : 38, tall ? 15 : 31, '负簧', 'start') +
+    tag(17, [-18, 40], -edge, lower, '正极片') +
+    draw.art(1, draw.note(x, tall ? 303 : 225, '1 底壳与脚贴'))
+  )
+}
+
+function exposedBoard(tall: boolean, draw: MouseDrawings) {
+  const x = tall ? 197 : 363,
+    y = tall ? 238 : 82
+  const edge = tall ? 68 : 61,
+    top = tall ? -73 : -65
+  const { place, tag } = cluster(tall, x, y, tall ? 1.04 : 1.23, draw)
+  return (
+    place(draw.plan(4, 5, 6, 7, 8, 9, 10)) +
+    tag(7, [-15, -35], -edge, top, tall ? '左微动' : '左键微动') +
+    tag(9, [15, -35], tall ? 48 : 51, top, tall ? '右微动' : '右键微动') +
+    tag(10, [-11, -26], tall ? -80 : -74, tall ? -24 : -15, '编码器') +
+    tag(8, [11, -26], tall ? 47 : 59, tall ? 9 : -15, '中键') +
+    tag(6, [-17.5, -7], -68, tall ? 26 : 21, '排线') +
+    tag(5, [-10, 1], tall ? 37 : 43, tall ? 48 : 28, '传感器') +
+    draw.art(4, draw.note(x, tall ? 303 : 122, '4 主板'))
+  )
+}
+
+function liftedWheel(tall: boolean, draw: MouseDrawings) {
+  const x = tall ? 271 : 455,
+    y = tall ? 215 : 61
+  const k = tall ? 1.82 : 2.45
+  const edge = tall ? 23 : 36
   const { place, tag } = cluster(tall, x, y, k, draw)
   return (
     place(`
-    <path class="mb-guide" d="M-20-32V10M20-32V10"/>
-    ${groupAt(-4, -8, 1, plan(22))}
-    ${groupAt(4, -8, 1, plan(23))}
-    ${groupAt(0, 3, 1, plan(21))}
-    ${groupAt(0, 14, 1, plan(24))}
-    <g class="mb-plan" pointer-events="none">
-      <rect x="-22.5" y="-43" width="5" height="4" rx=".5" stroke-dasharray="1 1" class="mb-line"/>
-      <rect x="17.5" y="-43" width="5" height="4" rx=".5" stroke-dasharray="1 1" class="mb-line"/>
-    </g>`) +
-    tag(22, [-20, -41], -edge, top, '左键板') +
-    tag(23, [20, -41], edge, top, '右键板') +
-    tag(24, [-13, 38], -edge, lower, '掌托盖') +
-    note(x, tall ? 303 : 229, '按键与掌托')
-  )
-}
-
-function bedParts(tall: boolean, draw: MouseDrawings) {
-  const { plan, groupAt, note } = draw
-  const x = tall ? 75 : 151,
-    y = tall ? 69 : 111
-  const k = tall ? 0.89 : 1.27
-  const edge = tall ? 65 : 46,
-    top = tall ? -56 : -94,
-    lower = tall ? 65 : 97
-  const { tag, place } = cluster(tall, x, y, k, draw)
-  return (
-    place(`
-    ${plan(1)}
-    <g class="mb-seat" pointer-events="none">
-      <path d="M-21-38H-12V-40H12V-38H21L22-36V1H15V4H-12V1H-22V-36Z" class="mb-guide"/>
-      <path class="mb-guide" d="M-15-54V-39M15-54V-39M-15 53V39M15 53V39"/>
-    </g>
-    ${groupAt(0, -16, 1, plan(2))}
-    ${groupAt(0, 16, 1, plan(3))}
-    ${plan(12, 16, 17, 18)}
-  `) +
-    tag(2, [11, -58], edge, top, '前脚贴') +
-    tag(3, [11, 58], edge, lower, '后脚贴') +
-    tag(12, [0, -11], -edge, top, '透镜') +
-    tag(16, [-24.5, 20], tall ? -edge : -52, 33, '') +
-    tag(17, [25.5, 20], tall ? edge : 52, 33, '') +
-    tag(18, [-7, 21], -edge, lower, '电池') +
-    note(x, tall ? 149 : 229, '底盘与供电')
-  )
-}
-
-function boardParts(tall: boolean, draw: MouseDrawings) {
-  const { plan, groupAt, note } = draw
-  const x = tall ? 225 : 260,
-    y = tall ? 88 : 144
-  const k = tall ? 1.36 : 2.08
-  const edge = tall ? 65 : 58,
-    top = tall ? -75 : -127
-  const { place, tag } = cluster(tall, x, y, k, draw)
-  return (
-    place(`
-    ${plan(4, 5, 6, 7, 8, 9, 10, 11)}
-    <path d="M-19-5V6M19-5V6M-7-29.5H9.5" class="mb-guide"/>
-    <g class="mb-wheel-seat" pointer-events="none">
-      <path d="M-7-30.4H9.5V-28.6H-7Z" fill="#efb78e" stroke="#c23d0c" stroke-width=".4"/>
-      <rect x="-3.35" y="-39" width="6.7" height="19" rx="1.3" fill="#ffdfc8" stroke="#c23d0c" stroke-width=".6"/>
-      <path d="M0-38V-21" stroke="#c23d0c" stroke-width="4.8" stroke-linecap="butt" stroke-dasharray=".3 1.3"/>
-    </g>
-    ${groupAt(0, tall ? 18 : 24, 1, plan(19, 20))}
-  `) +
-    tag(7, [-16, -33], -edge, tall ? top : top + 21, '左微动') +
-    tag(9, [16, -33], edge, tall ? top : top + 21, '右微动') +
-    tag(10, [-7, -30], tall ? -11 : -20, top, tall ? '' : '编码器', 'middle') +
-    tag(8, [9.5, -30], tall ? 11 : 21, top, tall ? '' : '中键', 'middle') +
-    tag(6, [-12.5, -7], -edge, tall ? -5 : 24, '蓝牙') +
-    tag(11, [11, -9], edge, tall ? -5 : 24, '电源') +
-    tag(19, [-19, tall ? 13 : 19], -edge, tall ? 46 : 64, '左螺钉') +
-    tag(20, [19, tall ? 13 : 19], edge, tall ? 46 : 64, '右螺钉') +
-    tag(5, [0, -10], 0, tall ? 31 : 46, '传感器', 'middle') +
-    note(x, tall ? 149 : 229, '微动与电路板')
-  )
-}
-
-function wheelParts(tall: boolean, draw: MouseDrawings) {
-  const x = tall ? 225 : 405,
-    y = tall ? 223 : 175
-  const edge = tall ? 65 : 81
-  const { place, tag } = cluster(tall, x, y, tall ? 1.48 : 1.32, draw)
-  return (
-    place(
-      '<g class="mb-wheel"><path class="mb-guide" d="M-38 0H38M0-33V35"/>' +
-        draw.wheelDiagram() +
-        '</g>',
-    ) +
-    tag(15, [-18, -17], -edge, tall ? -52 : -37, '轮套') +
-    tag(14, [14, -12], edge, tall ? -43 : -27, '轮毂') +
-    tag(13, [0, 0], edge, tall ? 59 : 43, '轮轴') +
-    draw.note(x, tall ? 303 : 229, '滚轮侧面 · 放大')
+      <path class="mb-guide" d="M-15 0H15M0-14V14"/>
+      <clipPath id="mb-section-wheel"><path d="M-9-39H9V-13H0V-24H-9Z"/></clipPath>
+      ${draw.groupAt(0, 26, 1, draw.plan(14, 13) + '<g clip-path="url(#mb-section-wheel)">' + draw.plan(15) + '</g>')}
+    `) +
+    tag(15, [1, -6], edge, tall ? -50 : -44, '轮套') +
+    tag(13, [9, 0], edge, tall ? 37 : 46, '轮轴') +
+    tag(14, [-3, 5], -edge, tall ? 71 : 46, '轮毂') +
+    draw.note(x, tall ? 303 : 122, '滚轮放大')
   )
 }
 
@@ -167,7 +158,7 @@ function optics(tall: boolean, draw: JointDrawing) {
     ${art(
       4,
       `
-      <path d="M-50-11H-8V-7H-50ZM50-11H8V-7H50Z" fill="#b3e4da"/>
+      <path d="M-50-11H-8V-7H-50ZM50-11H8V-7H50Z" fill="#78aa89"/>
       <path d="M-49-10H-8M49-10H8" class="mb-track"/>
     `,
     )}
@@ -191,100 +182,106 @@ function optics(tall: boolean, draw: JointDrawing) {
       label(5, [-10, -19], -axis, top, '传感器') +
       label(4, [31, -9], axis, top, '电路板') +
       label(12, [-7, 3], -axis, lower, '透镜') +
-      label(1, [15, 16], axis, lower, '底盘开口'),
+      label(1, [15, 16], axis, lower, '底壳开口'),
     '光路剖面 · 放大',
   )
 }
 
+// Longitudinal cut through the AA cell, turned to place the positive end
+// (the lower left end in plan) at the left. The negative end bears on the spring.
 function contacts(tall: boolean, draw: JointDrawing) {
   const { local, detail, label, art, axis, top, lower } = station(tall, draw, 1, 'contacts')
   return detail(
     local(`
+    <path d="M-63 0H64" class="mb-guide"/>
     ${art(
       1,
       `
       <path d="M-58-16H-54V16H-29V13H-24V16H26V13H31V16H54V-16H58V20H-58Z" fill="url(#mb-joint-plastic)"/>
-    `,
-    )}
-    ${art(
-      16,
-      `
-      <path d="M-54-12H-52V12H-54Z" class="mb-metal"/>
-      <path d="M-52 0Q-52-16-50-6L-48 6Q-46.5 13-46.5 5V-6Q-46.5-12-45-6L-43 6Q-41.5 13-41.5 5V-6Q-41.5-12-40-6L-38.5 5Q-37 13-37 0"
-        fill="none" stroke-width="1.1"/>
+      <path class="mb-line" d="M-56-13V18H-31M31 18H56V-13"/>
     `,
     )}
     ${art(
       17,
       `
-      <path d="M54-12H51L47-3V3L52 12H54L49 3V-3Z" class="mb-brass"/>
+      <path d="M-54-12H-52Q-48-11-47-3V3Q-48 11-52 12H-54Q-49 8-49 3V-3Q-49-8-54-12Z" fill="#d4d9d8"/>
+      <path d="M-54-12V-16" class="mb-line"/>
+    `,
+    )}
+    ${art(
+      16,
+      `
+      <path d="M54-12H52V12H54Z" class="mb-metal"/>
+      <path d="M37 0L38-6L40 7L42-8L44 8L46-9L48 9L50-10L52 10" stroke="#839092" stroke-width="1.05"/>
+      <path d="M38-6Q39-8 40 6Q41 10 42-7M42-7Q43-10 44 7Q45 11 46-8M46-8Q47-11 48 8Q49 12 50-9M50-9Q51-12 52 10" stroke-width=".8"/>
     `,
     )}
     ${art(
       18,
       `
-      <rect x="-37" y="-9" width="4" height="18" rx=".8" class="mb-metal"/>
-      <rect x="41" y="-5" width="6" height="10" rx=".9" class="mb-metal"/>
-      <rect x="-35" y="-13" width="78" height="26" rx="2" class="mb-case"/>
-      <path d="M-31-13H20V13H-31Z" fill="#94d4c5"/>
-      <path d="M20-13H39V13H20Z" class="mb-brass"/>
-      <path d="M-26 0H-19M26 0H33M29.5-3.5V3.5" stroke-width="1.1"/>
-      <path d="M-26-10H17M-26 10H17" class="mb-line"/>
+      <rect x="33" y="-9" width="4" height="18" rx=".8" class="mb-metal"/>
+      <rect x="-47" y="-5" width="6" height="10" rx=".9" class="mb-metal"/>
+      <rect x="-43" y="-13" width="78" height="26" rx="2" class="mb-case"/>
+      <path d="M-39-13H31V13H-39Z" fill="#273534"/>
+      <path d="M-20-13H8V13H-20Z" fill="#ce9c59"/>
+      <path d="M-20-9H8V-4H-20Z" fill="#f0c378" stroke="none"/>
+      <path d="M19 0H26M-33 0H-26M-29.5-3.5V3.5" stroke="#f5ecd4" stroke-width="1.2"/>
+      <path d="M-40.5-11V11M33-11V11M-37-10.8H29M-37 10.8H29" class="mb-line"/>
     `,
     )}
   `) +
-      label(16, [-46.1, -9], -axis, top, '负极弹簧') +
-      label(17, [48, -2], axis, top, '正极触片') +
-      label(18, [-22, 11], -axis, lower, '电池') +
+      label(17, [-48, -2], -axis, top, '正极触片') +
+      label(16, [46, -8], axis, top, '负极弹簧') +
+      label(18, [-22, 11], -axis, lower, 'AA 电池') +
       label(1, [34, 18], axis, lower, '电池仓'),
-    '电池两端 · 放大',
+    '电池两端 · 沿电池剖开',
   )
 }
 
-// Each screw passes freely through the board and engages the boss in the chassis.
+// The screw and the rear magnetic seat are distinct attachment sites. This
+// section explains their separate jobs, without implying a shared fastener.
 function fasteners(tall: boolean, draw: JointDrawing) {
   const { local, detail, label, art, axis, top, lower } = station(tall, draw, 2, 'fasteners')
-  const screw = (id: number, cx: number) =>
-    draw.groupAt(
-      cx,
-      0,
-      1,
-      `
-    <path d="M0-27V28" class="mb-guide"/>
-    ${art(
-      1,
-      `
-      <path d="M-13 21V-1H-5V18H5V-1H13V21" fill="url(#mb-joint-plastic)"/>
-      <path d="M-13 21H-19L-13 13M13 21H19L13 13" class="mb-line"/>
-    `,
-    )}
-    ${art(
-      id,
-      `
-      <path class="mb-metal" d="M-11-8V-12Q-11-17-2-17V-12H2V-17Q11-17 11-12V-8Z"/>
-      <path class="mb-metal" d="M-5-8H5V13L0 16L-5 13Z"/>
-      <path stroke-width=".45" d="M-4-8V12M4-8V12M-5-4L5-6M-5-1L5-3M-5 2L5 0M-5 5L5 3M-5 8L5 6M-5 11L5 9M-4 13L5 12"/>
-    `,
-    )}
-  `,
-    )
   return detail(
     local(`
-    ${art(1, '<path d="M-53 21H53V26H-53Z" fill="url(#mb-joint-plastic)"/>')}
-    ${art(
-      4,
-      `
-      <path fill="#b3e4da" d="M-52-8H-36V-1H-52ZM-22-8H22V-1H-22ZM36-8H52V-1H36Z"/>
-      <path d="M-51-6H-37M-51-3H-37M-21-6H21M-21-3H21M37-6H51M37-3H51" class="mb-track"/>
-    `,
-    )}
-    ${screw(19, -29)}${screw(20, 29)}
-  `) +
-      label(19, [-35, -13], -axis, top, '左固定螺钉') +
-      label(20, [35, -13], axis, top, '右固定螺钉') +
-      label(4, [-48, -5], -axis, lower, '电路板') +
-      label(1, [39, 12], axis, lower, '螺柱'),
-    '电路板固定 · 剖面放大',
+      <path d="M-22-28V28M22-28V26" class="mb-guide"/>
+      ${art(
+        1,
+        `
+        <path d="M-54 18H-34V-2H-27V15H-17V-2H-10V18H54V23H-54Z" fill="url(#mb-joint-plastic)"/>
+        <path d="M-34 18H-40L-34 10M-10 18H-4L-10 10M-47 20H-40M43 20H50" class="mb-line"/>
+      `,
+      )}
+      ${art(
+        21,
+        `
+        <path d="M-54-16H-34V-8H-28V-2H-39V-11H-54ZM-16-8H-10V-16H9V-8H35V-16H54V-11H40V-3H4V-11H-5V-2H-16Z" fill="url(#mb-inner-plastic)"/>
+        <path d="M11-14H33V-8H11Z" fill="#a4afb1"/>
+        <path d="M13-12H31M13-10H31" class="mb-line"/>
+      `,
+      )}
+      ${art(
+        19,
+        `
+        <path class="mb-metal" d="M-32-8V-11Q-32-14-24-14V-10H-20V-14Q-12-14-12-11V-8Z"/>
+        <path class="mb-metal" d="M-27-8H-17V10L-22 13L-27 10Z"/>
+        <path stroke-width=".45" d="M-26-8V9M-18-8V9M-27-4L-17-6M-27-1L-17-3M-27 2L-17 0M-27 5L-17 3M-27 8L-17 6M-26 10L-18 8"/>
+      `,
+      )}
+      ${art(
+        24,
+        `
+        <path d="M-54-20Q-3-28 54-21V-17L36-18V-16H33V-19H11V-16H8V-19Q-23-20-54-16Z" fill="url(#mb-joint-plastic)"/>
+        <rect x="12" y="-19" width="20" height="5" rx=".55" fill="#727e83"/>
+        <path d="M14-17.7H30" stroke="#dce2e4" stroke-width=".65"/>
+      `,
+      )}
+    `) +
+      label(19, [-28, -11], -axis, top, '内盖螺钉') +
+      label(24, [23, -17], axis, top, '磁吸上盖') +
+      label(1, [-31, 8], -axis, lower, '底壳螺柱') +
+      label(21, [29, -10], axis, lower, '内盖吸合座'),
+    '内盖固定与上盖吸合 · 示意',
   )
 }
 
@@ -292,58 +289,62 @@ function axle(tall: boolean, draw: JointDrawing) {
   const { local, detail, label, art, axis, top, lower } = station(tall, draw, 3, 'axle')
   return detail(
     local(`
-    <path class="mb-guide" d="M-60-4H61M0-30V28"/>
-    ${art(
-      4,
-      `
-      <path d="M-53 19H53V23H-53Z" fill="#b3e4da"/>
-      <path d="M-52 21H52" class="mb-track"/>
-    `,
-    )}
-    ${art(
-      10,
-      `
-      <path d="M-42-19H-23V19H-42Z" class="mb-metal"/>
-      <path d="M-39-19V19M-27-19V19M-42-12H-23M-42 5H-23" class="mb-line"/>
-      <path d="M-38-9H-23V1H-38Z" class="mb-case"/>
-      <path d="M-37 19V26M-31 19V26M-25 19V26"/>
-    `,
-    )}
-    ${art(
-      8,
-      `
-      <path d="M30-1H40V5H30Z" class="mb-signal"/>
-      <rect x="24" y="5" width="22" height="14" rx="1" class="mb-metal"/>
-      <path d="M24 9H46M26 17H44M29 19V26M41 19V26" class="mb-line"/>
-    `,
-    )}
-    ${art(
-      14,
-      `
-      <path d="M-10-21H10V13H-10Z" class="mb-metal"/>
-      <path d="M-8-19H8V-10H-8ZM-8 11H8V2H-8Z" class="mb-case"/>
-    `,
-    )}
-    ${art(
-      15,
-      `
-      <path class="mb-ink" d="M-11-21V-24Q0-26 11-24V-21ZM-11 13V16Q0 18 11 16V13Z"/>
-      <path d="M-8-23H8M-8 15H8" stroke="#b9d3d6" stroke-dasharray=".8 1.8" stroke-width="2"/>
-    `,
-    )}
-    ${art(
-      13,
-      `
-      <path d="M-34-7H40V-1H-34Z" class="mb-brass"/>
-      <path d="M-33-5H-21" class="mb-line"/>
-    `,
-    )}
-  `) +
+      <path class="mb-guide" d="M-60-3H61M0-30V28"/>
+      ${art(
+        4,
+        `
+        <path d="M-53 13H-17V17H-53ZM17 13H53V17H17Z" fill="#78aa89"/>
+        <path d="M-52 15H-18M18 15H52" stroke="#335547" stroke-width=".45"/>
+        <path class="mb-line" d="M-18 13V17M18 13V17"/>
+      `,
+      )}
+      ${art(
+        10,
+        `
+        <path d="M-40-16H-23V13H-40Z" fill="#c7ccca"/>
+        <path d="M-38-16V13M-25-16V13M-40-12H-23M-40 6H-23" class="mb-line"/>
+        <path d="M-37-9H-21V3H-37Z" fill="#f0dfd2"/>
+        <path d="M-35-6H-21V0H-35Z" class="mb-metal"/>
+        <path d="M-37 13V19M-31 13V20M-25 13V19"/>
+        <path class="mb-line" d="M-39 17L-37 19L-35 17M-33 17L-31 19L-29 17M-27 17L-25 19L-23 17"/>
+      `,
+      )}
+      ${art(
+        8,
+        `
+        <path d="M26 5V1Q26 0 28 0H34Q36 0 36 1V5Z" fill="#263132"/>
+        <rect x="21" y="5" width="20" height="8" rx=".8" fill="#eadcbc"/>
+        <path class="mb-line" d="M21 7H41M23 11H39M23 9H26M36 9H39"/>
+        <path d="M19 13H24V11M43 13H38V11" stroke="#8e9792" stroke-width="1.3"/>
+      `,
+      )}
+      ${art(
+        14,
+        `
+        <path d="M-14-12H14V6H-14Z" fill="#303d40"/>
+        <path d="M-12-9H12M-12 3H12" stroke="#a3b1b1" stroke-width=".5"/>
+      `,
+      )}
+      ${art(
+        15,
+        `
+        <path d="M-12-11V-22Q-12-26-8-26H8Q12-26 12-22V-11ZM-12 5H12V16Q12 20 8 20H-8Q-12 20-12 16Z" fill="#e5e6e3"/>
+        <path d="M-10-13V-20Q-10-24-7-24H7M-10 7V14Q-10 18-7 18H7" fill="none" stroke="#869090" stroke-width=".35"/>
+      `,
+      )}
+      ${art(
+        13,
+        `
+        <path d="M-34-5H-17V-6H35V0H-17V-1H-34Z" fill="#1c292d"/>
+        <path d="M-33-3.7H-19M-16-4.4H33" stroke="#92a2a3" stroke-width=".48"/>
+      `,
+      )}
+    `) +
       label(10, [-30, -13], -axis, top, '编码器') +
-      label(13, [24, -4], axis, top, '轮轴') +
-      label(14, [-9, 5], -axis, lower, '轮毂') +
-      label(8, [34, 9], axis, lower, '中键微动'),
-    '滚轮与开关 · 正面剖视',
+      label(13, [24, -3], axis, top, '轮轴') +
+      label(14, [-10, 3], -axis, lower, '轮毂') +
+      label(8, [31, 2], axis, lower, '中键微动'),
+    '滚轮与中键 · 从掌心看',
   )
 }
 
@@ -354,6 +355,7 @@ export function mouseJointsSheet(tall: boolean, draw: JointDrawing) {
       <rect width="3.5" height="3.5" fill="#f5f9fa" stroke="none"/>
       <path d="M0 3.5L3.5 0" stroke="#95a7b1" stroke-width=".35"/>
     </pattern>
+    <pattern id="mb-inner-plastic" href="#mb-joint-plastic" patternTransform="rotate(90)"/>
   </defs>` +
     optics(tall, draw) +
     contacts(tall, draw) +
@@ -367,22 +369,14 @@ export function mousePartsSheet(tall: boolean, draw: MouseDrawings) {
     `<style>
     #board .mb-local-label text {pointer-events:bounding-box}
     #board .mb-local-label path {pointer-events:stroke}
-    #board .mb-wheel .picked[data-part="15"] circle:first-child {stroke-width:8}
-    #board .mb-wheel .picked[data-part="15"] circle:last-child {stroke:#f9cfb9;stroke-width:4}
-    #board .mb-wheel-seat {opacity:.4}
-    #board:has(.picked:is([data-part="13"],[data-part="14"],[data-part="15"])) .mb-wheel-seat {
-      opacity:1
-    }
-    #board:has(.picked:is([data-part="4"],[data-part="19"],[data-part="20"])) .mb-seat path:first-child {
-      stroke:#c23d0c;stroke-width:.86;fill:#ffdfc8;fill-opacity:.48
-    }
     </style>` +
     '<g class="mb-fit-labels">' +
-    shellParts(tall, draw) +
-    bedParts(tall, draw) +
-    boardParts(tall, draw) +
-    wheelParts(tall, draw) +
-    draw.keySection(tall) +
+    coverParts(tall, draw) +
+    innerCover(tall, draw) +
+    baseParts(tall, draw) +
+    exposedBoard(tall, draw) +
+    liftedWheel(tall, draw) +
+    draw.groupAt(0, tall ? 0 : 118, 1, draw.keySection(tall)) +
     '</g>'
   )
 }

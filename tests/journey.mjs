@@ -437,6 +437,52 @@ async function checkAnimation(page, use, mobile, shot, dragToPercent) {
   return middle
 }
 
+async function checkMouseAssembly(page, travel) {
+  const start = await travel.inputValue()
+  async function sample(at) {
+    await travel.fill(String(at))
+    return page.locator('#mb-cut').evaluate((cut) => {
+      const origin = (id) => document.querySelector('#mb-fit-' + id).getAttribute('transform')
+      return {
+        board: origin(4),
+        body: origin(1),
+        cover: origin(21),
+        fastener: origin(19),
+        cell: origin(18),
+        receiver: origin(20),
+        lid:
+          cut.getAttribute('opacity') === '0'
+            ? null
+            : cut.querySelector('.upper-cover').getAttribute('transform'),
+      }
+    })
+  }
+  try {
+    const board = await sample(61)
+    assert.equal(board.body, board.board)
+    assert.notEqual(board.cover, board.body)
+    const cover = await sample(71)
+    assert.equal(cover.cover, cover.body)
+    assert.notEqual(cover.fastener, cover.body)
+    const fixed = await sample(75)
+    assert.equal(fixed.fastener, fixed.body)
+    assert.notEqual(fixed.cell, fixed.body)
+    assert.notEqual(fixed.receiver, fixed.body)
+    const open = await sample(87)
+    assert.equal(open.cell, open.body)
+    assert.equal(open.receiver, open.body)
+    for (const id of [22, 23, 24]) {
+      await page.locator(`#mb-cut .upper-cover [data-part="${id}"]`).first().waitFor()
+    }
+    const closed = await sample(100)
+    assert.notEqual(closed.lid, open.lid)
+    assert.deepEqual(await sample(87), open)
+    assert.deepEqual(await sample(61), board)
+  } finally {
+    await travel.fill(start)
+  }
+}
+
 async function checkMouseSwitch(page, use, parts, shot) {
   const cut = page.locator('.mb-cut')
   const sample = () =>
@@ -499,7 +545,13 @@ async function checkBoardScroll(page, mobile) {
   const board = page.locator('#board')
   const movement = await board.evaluateHandle((el) => {
     const state = { start: el.scrollTop, ended: false }
-    el.addEventListener('scrollend', () => { state.ended = true }, { once: true })
+    el.addEventListener(
+      'scrollend',
+      () => {
+        state.ended = true
+      },
+      { once: true },
+    )
     return state
   })
   const width = () => page.locator(stage).evaluate((svg) => svg.getBoundingClientRect().width)
@@ -518,8 +570,10 @@ async function checkBoardScroll(page, mobile) {
     await page.mouse.wheel(0, Math.round(rect.height * 0.8))
   }
   // A touchscreen may continue scrolling even after several unchanged animation frames.
-  await page.waitForFunction(state => state.ended &&
-    document.querySelector('#board').scrollTop > state.start, movement)
+  await page.waitForFunction(
+    (state) => state.ended && document.querySelector('#board').scrollTop > state.start,
+    movement,
+  )
   await movement.dispose()
   assert.equal(await width(), original, 'scrolling changed the drawing scale')
   await board.press('Home')
@@ -723,6 +777,8 @@ async function checkJourney(mobile) {
             await travel.fill(original)
           }
         }
+        if (id === 'mouse' && mode === 'motion')
+          await checkMouseAssembly(page, page.locator('#travel'))
         // Distinct positions catch modes that accidentally share a playhead.
         saved[mode] = await checkAnimation(page, use, mobile, capture, mode === 'motion' ? 43 : 61)
       }
