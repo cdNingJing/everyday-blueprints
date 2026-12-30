@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
-const exhibits = ['cube', 'mouse', 'rice-cooker', 'fan', 'kettle']
+const exhibits = ['cube', 'mouse', 'rice-cooker', 'fan', 'kettle', 'fridge']
 export default defineConfig({
   appType: 'mpa',
   plugins: [

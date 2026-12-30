@@ -17,9 +17,10 @@ const routes = {
   'rice-cooker': '/rice-cooker-drawing/',
   fan: '/fan/',
   kettle: '/kettle/',
+  fridge: '/fridge/',
 }
 const modes = ['sheet', 'motion', 'operation']
-const exteriorPart = { cube: '2', mouse: '22', kettle: '2' }
+const exteriorPart = { cube: '2', mouse: '22', kettle: '2', fridge: '2' }
 const stage = 'svg#plate-stage, #plate-stage > svg'
 const han = /\p{Script=Han}/u
 
@@ -438,6 +439,35 @@ async function checkAnimation(page, use, mobile, shot, dragToPercent) {
   return middle
 }
 
+async function checkFridgeCycle(page) {
+  const travel = page.locator('#travel')
+  const readPoint = async (p) => {
+    await travel.fill(String(p))
+    return page.locator('#parcel').getAttribute('transform')
+  }
+  // Each segment of the refrigerant loop must meet the next, including suction.
+  const gaps = await page.locator('#loop [id^="line-"]').evaluateAll((paths) =>
+    paths.map((path, i) => {
+      const a = path.getPointAtLength(path.getTotalLength())
+      const b = paths[(i + 1) % paths.length].getPointAtLength(0)
+      return Math.hypot(a.x - b.x, a.y - b.y)
+    }),
+  )
+  assert.equal(gaps.length, 6)
+  assert.ok(
+    gaps.every((n) => n < 0.01),
+    'broken refrigerant circuit',
+  )
+  const start = await readPoint(0)
+  const liquid = await readPoint(48)
+  assert.match(await page.locator('#phase').textContent(), /高压液体/)
+  await readPoint(70)
+  assert.match(await page.locator('#phase').textContent(), /吸热汽化/)
+  assert.equal(await readPoint(100), start)
+  assert.equal(await readPoint(48), liquid)
+  await travel.fill('0')
+}
+
 async function checkKettleCutoff(page) {
   const travel = page.locator('#travel')
   const sample = async (p) => {
@@ -814,6 +844,7 @@ async function checkJourney(mobile) {
         if (id === 'mouse' && mode === 'motion')
           await checkMouseAssembly(page, page.locator('#travel'))
         if (id === 'kettle' && mode === 'operation') await checkKettleCutoff(page)
+        if (id === 'fridge' && mode === 'operation') await checkFridgeCycle(page)
         // Distinct positions catch modes that accidentally share a playhead.
         saved[mode] = await checkAnimation(page, use, mobile, capture, mode === 'motion' ? 43 : 61)
       }

@@ -85,7 +85,7 @@ main.wrap {
   --gap: clamp(44px, 8svh, 104px);
   position: relative;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   width: min(100%, 1360px);
   justify-self: center;
   row-gap: var(--gap);
@@ -93,12 +93,15 @@ main.wrap {
 .specimen {
   position: relative;
   display: grid;
-  grid-column: span 2;
+  grid-column: span 3;
   text-decoration: none;
   justify-items: center;
   gap: clamp(14px, 2.6svh, 34px);
   color: inherit;
   outline-offset: 6px;
+}
+.specimen:nth-child(n + 5) {
+  grid-column: span 4;
 }
 /* Anchor each horizontal rule to the following grid row, even when its height changes. */
 #objects::before,
@@ -123,7 +126,7 @@ main.wrap {
   inset: 4% auto 4% 0;
   width: 1px;
 }
-.specimen:nth-child(3n + 1)::before {
+.specimen:is(:first-child, :nth-child(5))::before {
   display: none;
 }
 .specimen img {
@@ -190,7 +193,7 @@ main.wrap {
 }
 @media (max-width: 539px), (max-aspect-ratio: 1/1) {
   #objects {
-    --gap: clamp(24px, 4.5svh, 54px);
+    --gap: clamp(14px, 3.6svh, 44px);
     --column-gap: 16px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--column-gap);
@@ -203,18 +206,36 @@ main.wrap {
     content: '';
     grid-row: 3;
   }
-  .specimen:nth-child(odd)::before {
-    display: none;
+  .specimen[data-id='logo'] {
+    grid-column: 1/-1;
   }
   .specimen:nth-child(even)::before {
+    display: none;
+  }
+  .specimen:nth-child(odd):not(:first-child)::before {
     display: block;
     left: calc(-0.5 * var(--column-gap));
   }
+  .specimen:nth-child(n + 6)::after {
+    content: '';
+    position: absolute;
+    height: 1px;
+    inset: calc(-0.5 * var(--gap)) calc(-0.5 * var(--column-gap)) auto 0;
+    background: var(--rule);
+  }
+  .specimen:last-child::after {
+    right: 0;
+    left: calc(-0.5 * var(--column-gap));
+  }
   .specimen img {
-    height: min(39vw, 19svh);
+    height: min(33vw, 15.2svh);
   }
   .specimen[data-id='logo'] img {
-    padding: 0 6%;
+    height: min(29vw, 12svh);
+    padding: 0;
+  }
+  .specimen:nth-child(n) {
+    gap: min(1.1svh, 12px);
   }
   .site-header .wrap {
     min-height: clamp(66px, 10svh, 93px);
@@ -242,7 +263,7 @@ main.wrap {
     padding-bottom: 2svh;
   }
   #objects {
-    --gap: 6svh;
+    --gap: 5svh;
   }
   .specimen {
     gap: 1.6svh;

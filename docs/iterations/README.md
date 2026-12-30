@@ -127,9 +127,15 @@
 - [第一次试装](pebble/crossing.png)内盖遮住了待装的电池，上盖也没有出现在开场。改为[五组散件](pebble/mouse-motion0-1366.png)，内盖与电池[错开移动](pebble/mouse-motion67-1366.png)。原来的淡出在[转场中途](pebble/fade.png)丢失上盖，改成将同一轮廓[转到斜视角](pebble/mouse-motion82-1366.png)，再对照[两个按钮的位置](pebble/mouse-motion87-390.png)合盖。原先在 97% 能看见[滚轮重影](pebble/wheel-before.png)，按滚轮圆周和盖板平面的交点绘制后，[只露出相应圆弧](pebble/mouse-motion97-1366.png)。
 - 本地 Google Chrome 检查 1366、1024、568、390 和 320 像素宽度。装配与工作演示从首页进入并分别连续播放到 100%。另跑 `pnpm build` 和 `pnpm test`，覆盖 24 个编号、按压回弹、内盖先于电池就位、上盖整体落下、反向拖动以及返回图纸的位置。窄屏为 Chrome 模拟，未测实体手机。
 
-## 电热水壶
+## 电热水壶 · 757b069
 
 - 用每天反复发生的烧水场景筛选物品。[英国 Tameside 资料](https://www.tameside.gov.uk/energyefficiency/top-tips-june-dont-fill-the-kettle-too-full)作为使用频次参考，未把当地数据外推成中国家庭排名。
 - 从[目录](kettle/gallery.png)进入[三视图](kettle/exterior.png)，向下看[零件](kettle/parts.png)。装配时第一版壶身提前移到了底盖上方，和散件发生交叠。延后横移后，[拨杆与底盖可以分辨](kettle/assembly.png)。
 - [初版跳断](kettle/early-contact.png)推杆够不到触片，触片还穿出了外壳。按触片支点调整推杆长度和角度，核对[蒸汽送达](kettle/steam.png)与[触点分开](kettle/cutoff.png)。蒸汽开关在壶底内部，供电座独立。放大的开关省略了中间摇架，详见根目录资料说明。
 - Chrome 从首页连续播放装配与工作演示至结束。检查 320、390、568、1024、1366 像素宽度。构建和全套回归通过，包括反拖时的加热、蒸汽和触点状态。
+
+## 单门直冷冰箱
+
+- [Energy Saving Trust](https://energysavingtrust.org.uk/advice/home-appliances/?language=en) 将冷藏设备列为全天通电的家电。这里区分持续通电与压缩机按温控启停。从[首页](fridge/gallery.png)进[图纸](fridge/exterior.png)，三视图关门，轴测图开门。[两幅零件图](fridge/parts.png)可以同时找到 5 号蒸发器。装配的[散件图](fridge/assembly.png)按正反两面组织。
+- [初版工作演示](fridge/early.png)冷凝管入口有折返，圆点位置也无法单独说明相变。调整入口并加上圆点处的状态示意，比较[冷凝后](fridge/liquid.png)和[蒸发中](fridge/evaporator.png)。箱体侧剖的箭头表示热量方向，管路图的圆点表示制冷剂。
+- Chrome 从目录进入，检查 320、390、568、1024、1366 像素，实际播放两段动画到结束。构建和全套回归通过，另验六段管路首尾相接、拖动可逆。图示不表示所有机型的实际管线走向。

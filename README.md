@@ -1,10 +1,10 @@
 # 万物图纸
 
-一本可以操作的二维工程图鉴。首页收录三阶魔方、蓝牙鼠标、电饭煲、电风扇和电热水壶，还可以观看鹤望兰标志的绘制过程。[线上版本](https://everyday-blueprints.netlify.app/)可能与本地不同。
+一本可以操作的二维工程图鉴。首页收录三阶魔方、蓝牙鼠标、电饭煲、电风扇、电热水壶和电冰箱，还可以观看鹤望兰标志的绘制过程。[线上版本](https://everyday-blueprints.netlify.app/)可能与本地不同。
 
 ![万物图纸首页](docs/gallery.png)
 
-打开任一物品时，先看到「完整图纸」。魔方、鼠标和电热水壶可以用滚轮或单指向下浏览，从外观三视图读到零件图。点图中零件或按编号查找，用双指或中文按钮缩放。切到「装配动画」看零件怎样装到一起，切到「工作演示」观察它们如何配合。两段动画都支持播放、暂停和拖动，切换时分别保留进度。
+打开任一物品时，先看到「完整图纸」。魔方、鼠标、电热水壶和电冰箱可以用滚轮或单指向下浏览，从外观三视图读到零件图。点图中零件或按编号查找，用双指或中文按钮缩放。切到「装配动画」看零件怎样装到一起，切到「工作演示」观察它们如何配合。两段动画都支持播放、暂停和拖动，切换时分别保留进度。
 
 | 本地入口 | 可以试试 |
 | --- | --- |
@@ -14,6 +14,7 @@
 | [电饭煲](http://127.0.0.1:5186/rice-cooker-drawing/) | 在「装配动画」里上下拖动内锅，看锅底接触感温头。对比「沸腾」和「跳起」时的水量、磁铁和按键。 |
 | [电风扇](http://127.0.0.1:5186/fan/) | 对比两只锁母，找出靠横销转动的叶轮。再看偏心销如何通过连杆带动机头。 |
 | [电热水壶](http://127.0.0.1:5186/kettle/) | 从导汽管入口看到壶底。拖动工作演示，对照双金属片的弯曲方向和触点间隙。 |
+| [电冰箱](http://127.0.0.1:5186/fridge/) | 在两幅图里找同一块 5 号冷板，再看圆点经过冷凝器和蒸发器时，制冷剂的状态怎样改变。 |
 
 ## 本地启动
 
@@ -71,6 +72,7 @@ pnpm test
 - [主板和滚轮分离照片](https://junkya-tkg-a.com/logicool-pebble-m350/)用于核对板形、轮下开口、排线、轮轴两端和螺位。[鼠标底面照片](https://shixinote.com/logitech-pebble-m350/)用于核对光窗、滑动开关、圆键和弧形脚贴。
 - 图纸是根据照片绘制的教学示意。24 个编号包含组件与按键区。尺寸、走线、焊盘、吸合座剖面及按压行程经过简化，不用于加工。光路参考 [ADNS-5050 的典型装配图](https://www.espruino.com/datasheets/ADNS5050.pdf#page=6)，按键参考[压柱和开关的配合图 2 至 3A](https://patents.justia.com/patent/6933925)。未据此推定 M350 的传感器型号、芯片功能或微动内部结构。
 - 电热水壶选用机械式蒸汽温控结构。外观构件参考[飞利浦 HD9350 产品说明](https://www.documents.philips.com/assets/20211218/48aa2c4288414487b18aae0201424e3c.pdf)。[英国皇家工程院图解](https://www.ingenia.org.uk/media/jvvnhfop/ingenia-80-sept-19-single-page.pdf#page=46)、[导汽管方案](https://patents.google.com/patent/CN204600183U/en)和[双金属片开关结构](https://patents.google.com/patent/CN104238589A/zh)用于核对蒸汽路径和跳断动作。简化了摇架、锁止机构和独立防干烧保护，未按某个型号测绘。仅作虚拟观察。
+- 电冰箱采用单门直冷、后背外置冷凝器的典型布局。箱内构件参考[东芝单门冰箱说明书](https://www.toshiba-lifestyle.com/content/dam/toshiba-aem/hk/category-page/refrigerator/1-door-refrigerator/gr-h713/download-cn/GR-H713%E8%AA%AA%E6%98%8E%E6%9B%B8%20%E8%8B%B1%E6%96%87%E7%89%88.pdf#page=3)。制冷回路参考[五邑大学制冷教学资料，第 38 页](https://www.wyu.edu.cn/__local/0/4F/38/951F52E12DD7D13CAA0458AC642_74F7E6C9_2C12EF.pdf#page=38)。前后两幅图共享同一蒸发器。制冷剂状态图仅定性表示相变，圆点速度、管径、长度和气液比例均未按实测值绘制。图中不含风冷或双循环机型的风道。
 - 传统电饭煲的发热盘、中央温控器与开关依据 [Panasonic SR-GA321 维修资料第 5 节](https://www.partstown.com/modelManual/PAN-SRGA321FH_sm.pdf?v=1670975718320#page=7)。省略内部连杆、布线和热熔断器。
 - 台扇资料及边界见上节。更多常见部件示意见 [Bharat Skills 电工教材](https://bharatskills.gov.in/pdf/E_Books/Electrician_SEM2_TT.pdf#page=267)。
 ## 许可

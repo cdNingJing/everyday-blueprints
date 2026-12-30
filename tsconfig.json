@@ -11,5 +11,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src", "cube", "mouse", "fan", "kettle", "rice-cooker-drawing"]
+  "include": ["src", "cube", "mouse", "fan", "kettle", "fridge", "rice-cooker-drawing"]
 }
