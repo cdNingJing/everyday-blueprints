@@ -1,4 +1,5 @@
-import { attachDrawingPlayer, handleDrawingButton } from './assembly-player'
+import { handleDrawingButton } from '../src/drawing-button'
+import { attachDrawingPlayer } from './assembly-player'
 import { BACK_ICON } from '../src/navigation-icons'
 import sheet from './assembly.svg?raw'
 import { attachPaperViewport } from './paper-viewport'

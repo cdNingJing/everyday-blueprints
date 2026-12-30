@@ -1,265 +1,176 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import 'bootstrap-icons/font/bootstrap-icons.css';
-@import './host.css';
 
-:root {
-  --paper: #202731;
-  --ink: #f3f5f8;
-  --sub: #b9c3cf;
-  --accent: #ff8051;
+:root,
+[data-bs-theme='light'] {
+  --bs-body-bg: #f7f8f8;
+  --bs-body-color: #162e40;
   --bs-body-font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
-  --bs-body-bg: var(--paper);
-  --bs-body-color: var(--ink);
+  --bs-link-color-rgb: 22, 46, 64;
+  --bs-link-hover-color-rgb: 171, 57, 16;
+  --accent: #b84016;
+  --inset: clamp(22px, 4.5vw, 94px);
+}
+body {
+  display: grid;
+  min-height: 100svh;
+  grid-template-rows: auto 1fr;
 }
 .wrap {
-  width: min(1320px, 90%);
-  margin: auto;
+  width: min(100%, 1660px);
+  margin-inline: auto;
+  padding-inline: var(--inset);
+}
+.site-header .wrap,
+.brand,
+.specimen h2 {
+  display: flex;
+  align-items: center;
 }
 .site-header .wrap {
-  display: flex;
   justify-content: space-between;
-  align-items: center;
-  min-height: clamp(74px, 11vh, 116px);
+  min-height: clamp(78px, 11vh, 120px);
 }
 .brand {
-  display: flex;
-  gap: 13px;
-  align-items: center;
-  margin: 0;
-  font-weight: 700;
   font-size: 22px;
-  letter-spacing: 0.085em;
+  gap: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 650;
+  margin: 0;
 }
 .brand small {
+  font-size: 9px;
+  letter-spacing: 0.13em;
+  font-weight: 620;
   display: block;
-  font:
-    600 10px/1.2 Consolas,
-    monospace;
-  color: var(--sub);
-  letter-spacing: 0.1em;
-  margin-top: 5px;
+  margin-top: 4px;
 }
 .actions {
-  gap: 18px;
-  justify-self: end;
-}
-.actions .btn,
-.modal-header .btn,
-.drawing-link {
-  color: var(--sub);
-  text-decoration: none;
-  font-weight: 500;
-  font-size: 14px;
-  padding: 8px 2px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  white-space: nowrap;
-}
-.actions .btn:hover,
-.modal-header .btn:hover,
-.drawing-link:hover {
-  color: var(--ink);
-}
-.actions i,
-.drawing-link i {
-  font-size: 18px;
+  gap: 19px;
 }
 .actions .vr {
-  height: 18px;
   align-self: center;
+  height: 14px;
 }
-
+.btn-link {
+  color: inherit;
+  text-decoration: none;
+  padding-inline: 0;
+  font-size: 14px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.bi-github {
+  font-size: 17px;
+}
+.modal-content {
+  --bs-modal-padding: 1.6rem;
+  --bs-modal-header-padding: 14px 1.6rem;
+}
+.modal-body {
+  line-height: 1.9;
+}
 main.wrap {
   display: grid;
   align-items: center;
-  min-height: calc(100svh - clamp(74px, 11vh, 116px));
+  padding-bottom: 4vh;
 }
 #objects {
-  width: 100%;
   display: grid;
-  align-items: start;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: auto;
-  max-width: min(1160px, 138vh);
-  gap: clamp(26px, 5vh, 75px) 5vw;
-  padding: 1vh 0 max(2vh, 14px);
-}
-.cooker-entry {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-.drawing-link {
+  width: min(100%, 1220px);
   justify-self: center;
-  color: var(--accent);
-  gap: 6px;
+  row-gap: clamp(32px, 6.5vh, 95px);
 }
 .specimen {
   display: grid;
-  grid-template-rows: 1fr auto;
   text-decoration: none;
   justify-items: center;
-  gap: clamp(9px, 1.8vh, 22px);
-  color: var(--ink);
+  gap: clamp(14px, 2.6vh, 34px);
+  color: inherit;
+  outline-offset: 6px;
 }
 .specimen img {
   width: 100%;
-  height: clamp(174px, min(24vw, 30vh), 355px);
+  height: clamp(175px, 30vh, 390px);
   object-fit: contain;
-  transition: transform 0.3s cubic-bezier(0.2, 0.75, 0.3, 1);
+}
+.specimen[data-id='cube'] img {
+  padding-block: 1.6vh;
+}
+.specimen[data-id='rice-cooker'] img {
+  padding-block: 2vh;
 }
 .specimen h2 {
-  font-size: clamp(18px, 1.5vw, 23px);
   margin: 0;
-  font-weight: 550;
-  position: relative;
-  letter-spacing: 0.055em;
-  line-height: 1.5;
+  font-size: clamp(17px, 1.3vw, 24px);
+  font-weight: 570;
+  letter-spacing: 0.04em;
+  gap: 7px;
 }
 .entry-cue {
   display: flex;
-  position: absolute;
-  height: 100%;
-  align-items: center;
-  top: 0;
-  left: calc(100% + 11px);
-  color: var(--sub);
-  transition:
-    color 0.18s,
-    transform 0.22s ease-out;
+  color: var(--accent);
 }
-.open-icon {
+.entry-cue svg {
   width: 17px;
   height: 17px;
 }
-.specimen:is(:focus-visible, :active) .entry-cue {
+.specimen:hover,
+.specimen:focus-visible,
+.btn-link:hover {
   color: var(--accent);
 }
-a:focus-visible,
-.btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .specimen:hover .entry-cue {
-    color: var(--accent);
-    transform: translateX(3px);
+@media (max-width: 720px) {
+  :root {
+    --inset: 18px;
   }
-  .specimen:hover img {
-    transform: scale(1.035);
-  }
-}
-.modal-content {
-  background: var(--paper);
-}
-.modal-header,
-.modal-body {
-  padding: 24px;
-}
-.modal-body {
-  color: #cbd3df;
-  line-height: 1.8;
-}
-.modal-body a {
-  color: var(--accent);
-}
-
-@media (max-width: 720px), (orientation: portrait) {
   .brand {
-    font-size: 19px;
-    gap: 9px;
+    font-size: 18px;
+    gap: 7px;
   }
   .brand img {
-    width: 26px;
+    width: 25px;
   }
   .brand small {
-    font-size: 9px;
+    font-size: 7.5px;
+    letter-spacing: 0.1em;
   }
   .actions {
-    gap: 9px;
+    gap: 10px;
   }
   .actions .btn {
-    gap: 5px;
-  }
-  #objects {
-    padding-top: 0;
-    gap: 8svh 3vw;
-    padding-bottom: 5svh;
-  }
-  .specimen {
-    grid-template-rows: min(40vw, 27svh) auto;
-    align-items: center;
-    gap: 2vh;
+    font-size: 13px;
+    gap: 4px;
   }
   .specimen img {
-    height: min(39vw, 27svh);
-    object-fit: cover;
+    height: 30vw;
   }
-  [data-id='mouse'] img {
-    height: min(30vw, 25svh);
+  #objects {
+    column-gap: 16px;
+    row-gap: 10vh;
   }
-  [data-id='rice-cooker'] img {
-    height: min(34vw, 25svh);
-  }
-  .specimen h2 {
-    font-size: clamp(16px, 3.8vw, 20px);
-  }
-  .entry-cue {
-    left: calc(100% + 5px);
-  }
-  .open-icon {
-    width: 14px;
-  }
-}
-@media (max-width: 374px) {
-  .brand {
-    font-size: 17px;
-    gap: 6px;
-  }
-  .brand small,
-  .actions .vr {
-    display: none;
-  }
-  .actions {
-    gap: 15px;
-  }
-}
-@media (min-width: 540px) and (max-height: 520px) and (orientation: landscape) {
   main.wrap {
-    min-height: calc(100svh - 56px);
+    padding-bottom: 10vh;
   }
-  .site-header .wrap {
-    min-height: 56px;
+  .specimen[data-id='cube'] img {
+    padding-block: 3vw;
   }
-  #objects {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    max-width: 200svh;
-    padding-block: 1vh;
-    gap: 1.5vw;
-  }
-  .specimen img {
-    height: min(18vw, 40svh);
-    object-fit: cover;
-  }
-  .specimen {
-    grid-template-rows: min(18vw, 40svh) auto;
-    align-items: center;
-    gap: 8px;
-  }
-  [data-id='mouse'] img {
-    height: min(14vw, 31svh);
-  }
-  [data-id='rice-cooker'] img {
-    height: min(16vw, 35svh);
+  .specimen[data-id='rice-cooker'] img {
+    padding-block: 4vw;
   }
   .specimen h2 {
     font-size: 16px;
+    gap: 2px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .specimen img,
-  .entry-cue {
-    transition: none;
+@media (max-width: 360px) {
+  .actions i {
+    display: none;
+  }
+  .actions {
+    gap: 6px;
   }
 }

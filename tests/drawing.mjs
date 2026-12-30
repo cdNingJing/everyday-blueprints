@@ -147,7 +147,7 @@ async function checkDrawing(mobile) {
     assert.deepEqual(failures, [], JSON.stringify(page.viewportSize()))
   }
   await page.goto(process.env.APP_URL || server.resolvedUrls.local[0])
-  await use(page.locator('.drawing-link'))
+  await use(page.locator('.specimen[data-id="rice-cooker"]'))
   const travel = page.locator('#travel')
   const motion = page.locator('#motion')
   const play = page.locator('#play-assembly')

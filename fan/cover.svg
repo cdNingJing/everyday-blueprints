@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 270" width="440" height="270" fill="none"
+  stroke="#20353d" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="fan-blade">
+      <path d="M-3 -14 C-13 -39 -5 -68 12 -84 Q19 -91 30 -87
+        A92 92 0 0 1 76 -52 Q82 -41 71 -35 C55 -26 34 -31 15 -8Z"/>
+      <path d="M0 -14 Q-5 -56 20 -81 Q24 -85 31 -83" stroke="#477c7d" stroke-width=".7" fill="none"/>
+      <path d="M8 -17 Q25 -32 46 -35" stroke-width=".65" fill="none"/>
+    </g>
+    <g id="fan-wires" stroke-width=".72">
+      <path d="M0 -18V-96"/>
+      <path d="M2.35 -17.85L12.53 -95.18 M4.66 -17.39L24.85 -92.73 M6.89 -16.63L36.74 -88.69"/>
+      <path d="M9 -15.59L48 -83.14 M10.96 -14.28L58.44 -76.16"/>
+    </g>
+    <g id="fan-quadrant">
+      <use href="#fan-wires"/>
+      <use href="#fan-wires" transform="rotate(45)"/>
+      <path d="M-3 -95V-99H3V-95Z" fill="#f7fbfa"/>
+      <path d="M-1 -98H1" stroke-width=".6"/>
+    </g>
+    <path id="fan-mount" d="M0 -96V-26 M18.4 -18.4L67.9 -67.9" stroke-width="1"/>
+  </defs>
+  <g transform="translate(220 105)">
+    <g data-part="9" fill="#f7fbfa">
+      <path d="M-55 154V157H-43V154 M43 154V157H55V154" fill="#20353d"/>
+      <path d="M-62 151 Q-62 142 -52 138 Q-32 133 0 134 Q32 133 52 138
+        Q62 142 62 151 V154H-62Z"/>
+      <path d="M-61 150H61V154H-61Z" fill="#327473"/>
+      <path d="M-53 141Q-35 137 -20 138 M20 138Q35 137 53 141" stroke-width=".7"/>
+      <rect x="-18" y="138" width="36" height="12" rx="6" fill="#e3eeed"/>
+      <g id="fan-dial">
+        <circle r="10" cy="144"/>
+        <circle r="7.4" cy="144" fill="#327473"/>
+        <path d="M-2 138L0 144" stroke="#fff"/>
+        <circle r="1.5" cy="144" fill="#ef8c50" stroke="none"/>
+      </g>
+      <path d="M-14 144h1 M13 144h1" stroke-width="2"/>
+    </g>
+    <g data-part="8">
+      <path d="M-11 32V119Q-11 129 -21 134H21Q11 129 11 119V32" fill="#f7fbfa"/>
+      <path d="M-8 38V118Q-8 127 -13 132 M8 38V118Q8 127 13 132" stroke-width=".65"/>
+      <path d="M-11 109H11V113H-11Z" fill="#327473"/>
+      <path d="M-12 27V49Q0 56 12 49V27Z" fill="#e3eeed"/>
+    </g>
+    <g data-part="7">
+      <path d="M-4 -27V-39H4V-27Z M-7 -39H7V-43H-7Z" fill="#327473"/>
+      <circle r="31" fill="#f7fbfa"/>
+      <circle r="28" stroke-width=".6"/>
+    </g>
+    <g data-part="5" stroke="#6c8587">
+      <circle r="96" stroke-width="1.7"/>
+      <circle r="65" stroke-width=".7"/>
+      <use href="#fan-mount" transform="rotate(22.5)"/>
+      <use href="#fan-mount" transform="rotate(112.5)"/>
+      <use href="#fan-mount" transform="rotate(202.5)"/>
+      <use href="#fan-mount" transform="rotate(292.5)"/>
+    </g>
+    <g data-part="4">
+      <circle r="26" fill="#c4d8d9"/>
+      <circle r="23.5" stroke-width=".8"/>
+    </g>
+    <g data-part="6">
+      <circle r="6.4" fill="#e2a66a"/>
+      <circle r="3.4" fill="#fbfaf7"/>
+    </g>
+    <g data-part="3">
+      <use href="#fan-blade" fill="#9bccca"/>
+      <use href="#fan-blade" fill="#9bccca" transform="rotate(90)"/>
+      <use href="#fan-blade" fill="#9bccca" transform="rotate(180)"/>
+      <use href="#fan-blade" fill="#9bccca" transform="rotate(270)"/>
+      <circle r="21.5" fill="#9bccca"/>
+      <circle r="18"/>
+    </g>
+    <g data-part="2">
+      <circle r="13" fill="#327473"/>
+      <circle r="9" stroke="#f7fbfa" stroke-width=".65"/>
+      <path d="M-5 0H5" stroke="#f7fbfa" stroke-width="2.5"/>
+    </g>
+    <g data-part="1">
+      <circle r="97.5" stroke-width="3.2"/>
+      <circle r="97.5" stroke="#fff" stroke-width=".7"/>
+      <circle r="77" stroke-width="1.05"/>
+      <circle r="45" stroke-width=".7"/>
+      <use href="#fan-quadrant"/>
+      <use href="#fan-quadrant" transform="rotate(90)"/>
+      <use href="#fan-quadrant" transform="rotate(180)"/>
+      <use href="#fan-quadrant" transform="rotate(270)"/>
+      <circle r="18.5" fill="#f7fbfa"/>
+      <circle r="16" fill="#327473"/>
+      <g stroke="#f7fbfa" stroke-width="1.3">
+        <path d="M-6 -4C-1 -1 1 -7 6 -4 M-8 0C-1 4 1 -4 8 0 M-6 4C-1 7 1 1 6 4"/>
+      </g>
+    </g>
+  </g>
+</svg>

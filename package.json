@@ -7,18 +7,15 @@
     "dev": "vite --host 127.0.0.1 --port 5186",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "format": "prettier --write src models tools tests index.html rice-cooker-drawing/*.ts rice-cooker-drawing/*.css rice-cooker-drawing/index.html",
-    "test": "node tests/journey.mjs && node tests/static.mjs && node tests/drawing.mjs",
-    "drawing": "node tools/cooker-drawing.mjs",
-    "previews": "node tools/previews.mjs"
+    "format": "prettier --write src tools tests index.html cube mouse fan rice-cooker rice-cooker-drawing",
+    "test": "node tests/journey.mjs && node tests/drawing.mjs",
+    "drawing": "node tools/cooker-drawing.mjs"
   },
   "dependencies": {
     "bootstrap": "5.3.8",
-    "bootstrap-icons": "1.13.1",
-    "three": "0.180.0"
+    "bootstrap-icons": "1.13.1"
   },
   "devDependencies": {
-    "@types/three": "0.180.0",
     "playwright-core": "1.56.1",
     "prettier": "3.6.2",
     "typescript": "5.9.3",

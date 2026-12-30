@@ -1,0 +1,64 @@
+<header>
+  <a href="../" class="btn" id="home" aria-label="返回首页">返回<span>首页</span></a>
+  <h1></h1>
+  <div class="modes btn-group" role="group" aria-label="查看方式">
+    <button class="btn" id="to-motion" aria-pressed="true">装配动画</button>
+    <button class="btn" id="to-sheet" aria-pressed="false">完整图纸</button>
+    <button class="btn" id="to-operation" aria-pressed="false">工作演示</button>
+  </div>
+</header>
+
+<main id="motion">
+  <div id="drawing-area">
+    <svg id="plate-stage" xmlns="http://www.w3.org/2000/svg" fill="none" role="img"></svg>
+  </div>
+  <div class="motion-controls">
+    <div class="motion-copy">
+      <h2 id="motion-part"></h2>
+      <p id="motion-tip"></p>
+    </div>
+    <div class="transport">
+      <button class="btn" id="play-assembly" type="button">
+        <i class="bi bi-play-fill" aria-hidden="true"></i><span>播放</span>
+      </button>
+      <div class="rail">
+        <label for="travel" class="visually-hidden">拖动查看装配过程</label>
+        <input
+          id="travel"
+          class="form-range"
+          type="range"
+          min="0"
+          max="100"
+          step="any"
+          value="0"
+          aria-describedby="motion-tip"
+        />
+        <div id="assembly-stops" role="group" aria-label="跳到装配位置"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<main id="sheet-reader" hidden>
+  <div
+    id="board"
+    tabindex="0"
+    role="region"
+    aria-label="图纸，按加减键缩放，放大后用方向键移动。"
+  ></div>
+  <aside aria-label="读图工具">
+    <section>
+      <label for="parts">找零件</label>
+      <select id="parts" class="form-select" aria-label="按序号找零件">
+        <option value="">选择零件</option>
+      </select>
+      <p aria-live="polite" id="tip"></p>
+    </section>
+    <div class="zoom">
+      <div class="btn-group" role="group" aria-label="缩放图纸">
+        <button class="btn" id="out"><i class="bi bi-zoom-out" aria-hidden="true"></i>缩小</button>
+        <button class="btn" id="in"><i class="bi bi-zoom-in" aria-hidden="true"></i>放大</button>
+      </div>
+      <p id="gesture">滚轮缩放，放大后拖动图纸</p>
+    </div>
+  </aside>
+</main>

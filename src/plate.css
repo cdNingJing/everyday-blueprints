@@ -1,0 +1,63 @@
+@import '../rice-cooker-drawing/drawing.css';
+@import '../rice-cooker-drawing/motion.css';
+
+#plate-stage {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  --teal: #036e70;
+  --clay: #af4216;
+  --highlight: #ffdfc8;
+}
+#plate-stage :is(.edge, .paper, .fine, .axis) {
+  stroke: #152029;
+  stroke-width: 0.5;
+}
+#plate-stage .paper {
+  fill: white;
+}
+#plate-stage .solid {
+  fill: #152029;
+}
+#plate-stage :is(.fine, .axis) {
+  stroke-width: 0.25;
+}
+#plate-stage .axis {
+  stroke-dasharray: 11 2 0.5 2;
+}
+#plate-stage text {
+  fill: #1c2c3c;
+  stroke: none;
+  font-size: var(--legend);
+  font-weight: 550;
+}
+#board [data-part] {
+  cursor: pointer;
+}
+#board .picked :is(path, rect, ellipse, circle, line, polygon, use) {
+  stroke: #c23d0c;
+  stroke-width: 0.95;
+}
+#board .picked :is(.edge, .paper, [fill]:not([fill='none'])) {
+  fill: var(--highlight);
+}
+#board .picked text {
+  fill: #ab3405;
+}
+#sheet-reader {
+  max-width: 1700px;
+}
+#board {
+  overflow: hidden;
+}
+#board svg {
+  max-width: 100%;
+  max-height: 100%;
+}
+#plate-stage .axis {
+  pointer-events: none;
+}
+@media (max-width: 380px) {
+  #assembly-stops .btn {
+    font-size: 12px;
+  }
+}

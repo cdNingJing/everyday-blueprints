@@ -1,10 +1,13 @@
 <!doctype html>
-<html lang="zh-CN" data-bs-theme="dark">
+<html lang="zh-CN" data-bs-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>万物图纸 · 日常物品图鉴</title>
-    <meta name="description" content="转动三阶魔方，观察蓝牙鼠标、电饭煲与电风扇的装配关系。" />
+    <meta
+      name="description"
+      content="通过二维工程图观察三阶魔方、蓝牙鼠标、电饭煲与电风扇的装配和工作过程。"
+    />
     <link rel="stylesheet" href="/src/home.css" />
     <link rel="icon" href="/mark.svg" />
   </head>
@@ -35,56 +38,25 @@
     <main class="wrap">
       <section id="objects" aria-label="物品目录">
         <a class="specimen" href="/cube/" data-id="cube">
-          <img
-            width="960"
-            height="560"
-            src="/objects/cube.webp"
-            alt=""
-            draggable="false"
-            fetchpriority="high"
-          />
+          <img width="440" height="270" src="/cube/cover.svg" alt="" draggable="false" />
           <h2>三阶魔方<span class="entry-cue" aria-hidden="true"></span></h2>
         </a>
         <a class="specimen" href="/mouse/" data-id="mouse">
-          <img
-            width="960"
-            height="560"
-            src="/objects/mouse.webp"
-            alt=""
-            draggable="false"
-            fetchpriority="high"
-          />
+          <img width="440" height="270" src="/mouse/cover.svg" alt="" draggable="false" />
           <h2>蓝牙鼠标<span class="entry-cue" aria-hidden="true"></span></h2>
         </a>
-        <div class="cooker-entry">
-          <a class="specimen" href="/rice-cooker/" data-id="rice-cooker">
-            <img
-              width="960"
-              height="560"
-              src="/objects/rice-cooker.webp"
-              alt=""
-              draggable="false"
-              fetchpriority="high"
-            />
-            <h2>电饭煲<span class="entry-cue" aria-hidden="true"></span></h2>
-          </a>
-          <a
-            class="btn btn-link drawing-link"
-            href="/rice-cooker-drawing/"
-            aria-label="电饭煲二维工程图"
-          >
-            <i class="bi bi-file-earmark-text" aria-hidden="true"></i>二维工程图
-          </a>
-        </div>
-        <a class="specimen" href="/fan/" data-id="fan">
+        <a class="specimen" href="/rice-cooker-drawing/" data-id="rice-cooker">
           <img
-            width="960"
-            height="560"
-            src="/objects/fan.webp"
+            width="440"
+            height="270"
+            src="/rice-cooker-drawing/cover.svg"
             alt=""
             draggable="false"
-            fetchpriority="high"
           />
+          <h2>电饭煲<span class="entry-cue" aria-hidden="true"></span></h2>
+        </a>
+        <a class="specimen" href="/fan/" data-id="fan">
+          <img width="440" height="270" src="/fan/cover.svg" alt="" draggable="false" />
           <h2>电风扇<span class="entry-cue" aria-hidden="true"></span></h2>
         </a>
       </section>
@@ -99,10 +71,8 @@
             </button>
           </div>
           <div class="modal-body">
-            <p>
-              点物品打开立体模型。拖动可旋转，滚轮或双指可缩放。点「拆解」后拖动进度条，暂停时点零件名称看细节。
-            </p>
-            <p>点电饭煲下方的「二维工程图」，从正面和上方看外形，再看剖面里的零件。</p>
+            <p>选一件物品，拖动进度条，看零件一步步装到一起。</p>
+            <p>在「完整图纸」里点选零件，再切到「工作演示」，看它怎样动起来。</p>
             <p>
               每件物品都选取一种典型结构。为了看清零件，图中调整了位置、间距和展开顺序。请在屏幕上探索，不要照着图拆家电。
             </p>
