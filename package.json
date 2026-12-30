@@ -7,8 +7,9 @@
     "dev": "vite --host 127.0.0.1 --port 5186",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "format": "prettier --write src models tools tests index.html",
-    "test": "node tests/journey.mjs && node tests/static.mjs",
+    "format": "prettier --write src models tools tests index.html rice-cooker-drawing/*.ts rice-cooker-drawing/*.css rice-cooker-drawing/index.html",
+    "test": "node tests/journey.mjs && node tests/static.mjs && node tests/drawing.mjs",
+    "drawing": "node tools/cooker-drawing.mjs",
     "previews": "node tools/previews.mjs"
   },
   "dependencies": {
