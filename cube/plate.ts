@@ -1,7 +1,7 @@
 import type { Plate } from '../src/plate'
 import { capProfile, defs, ease, looseWasher, mechanism, setGroupPosition } from './mechanism'
 import { axonDefs, assembleCube, project } from './axon'
-import { mountSheet } from './sheet'
+import { mountExterior, mountSheet } from './sheet'
 import { operation } from './turn'
 import { callout, type Point } from '../src/drawing-ink'
 
@@ -125,6 +125,15 @@ function mountAssembly(svg: SVGSVGElement) {
 export const plate: Plate = {
   title: '三阶魔方',
   parts,
+  exterior: {
+    mount: mountExterior,
+    hint: '点一个色块，对照各视图中的同类方块。向下滑动，查看卡脚和轴架。',
+    notes: {
+      2: '每面正中各有一块。中心盖下面藏着调节螺钉。',
+      6: '一块棱块跨在两个面上，有两种颜色。',
+      7: '一块角块占着三个面的交角，有三种颜色。',
+    },
+  },
   notes: [
     '轴架的六个方向各有一根轴。正对你的那根轴，在剖面中心看起来是个圆。',
     '六个中心块各有一个颜色。转动一层时，它的中心块仍在原来的轴上。',
@@ -162,7 +171,7 @@ export const plate: Plate = {
       mount: mountAssembly,
     },
     drawing: {
-      cues: [[0, '三阶魔方', '点 5 号中心盖，放大看卡扣和凹槽。再对照下方分开的零件。']],
+      cues: [[0, '三阶魔方', '点 5 号中心盖，对照卡扣和凹槽，再看分开的零件。']],
       stops: [],
       mount: mountSheet,
     },

@@ -1,4 +1,7 @@
+import { closureLabels, mountClosure } from './closure'
 import cover from './cover.svg?raw'
+import { mountExterior } from './exterior'
+import { mousePartsSheet, mouseJointsSheet } from './parts-sheet'
 import { callout, type Point } from '../src/drawing-ink'
 import type { Plate } from '../src/plate'
 
@@ -40,19 +43,22 @@ const style = `<style>${source.querySelector('style')!.textContent}
 #plate-stage .mb-lead, #plate-stage .mb-guide{pointer-events:none}
 #board .mb-fit-labels .part-tag path {pointer-events:stroke}
 #board .mb-fit-labels .part-tag text {pointer-events:bounding-box}
-#board :is(.mb-key,.mb-trigger,.mb-moving-tag) {transition:transform .24s ease-in-out}
-#board .mb-key {transform-origin:18px -16px}
-#board .mb-cut:has(.mb-section .picked:is([data-part="7"],[data-part="22"])) .mb-key {
-  transform:rotate(-4deg)
+#board .mb-switch :is(.mb-paddle,.mb-plunger,.mb-tags) {transition:transform .24s ease-in-out}
+#board .mb-paddle {transform-origin:18px -16px}
+#board .mb-fit-labels:has(.picked:is([data-part="7"],[data-part="22"],[data-part="9"],[data-part="23"])) .mb-switch {
+  --paddle-angle:rotate(-4deg);
+  --plunger-travel:translateY(3px);
+  --tag-shift:translateY(var(--press));
 }
-#board .mb-cut:has(.mb-section .picked:is([data-part="7"],[data-part="22"])) .mb-trigger {
-  transform:translateY(3px)
+#board .mb-fit-labels:has(.picked[data-part="9"]) .mb-switch [data-part="7"] :is(path,rect,circle),
+#board .mb-fit-labels:has(.picked[data-part="23"]) .mb-switch [data-part="22"] :is(path,rect,circle) {
+  stroke:#c23d0c;stroke-width:.95;
 }
-#board .mb-cut:has(.mb-section .picked:is([data-part="7"],[data-part="22"])) .mb-moving-tag {
-  transform:translateY(var(--press))
-}
+#board .mb-paddle {transform:var(--paddle-angle,none)}
+#board .mb-plunger {transform:var(--plunger-travel,none)}
+#board .mb-tags {transform:var(--tag-shift,none)}
 @media(prefers-reduced-motion:reduce) {
-  #board :is(.mb-key,.mb-trigger,.mb-moving-tag) {transition:none}
+  #board .mb-switch :is(.mb-paddle,.mb-plunger,.mb-tags) {transition:none}
 }
 .mb-guide{stroke:#799097;stroke-width:.45;stroke-dasharray:2 2;fill:none}
 .mb-live{stroke:#d55a23;stroke-width:.9;fill:none;stroke-linecap:round}
@@ -141,7 +147,7 @@ function keySection(tall: boolean) {
     ${art(
       7,
       `
-      <g class="mb-trigger">
+      <g class="mb-trigger mb-plunger">
         <path d="M-29 3V-6Q-29-7-28-7H-22Q-21-7-21-6V3Z" class="mb-signal"/>
       </g>
       <path d="M-34 8V0Q-34-1-33-1H-2Q-1-1-1 0V8H-5V9H-30V8Z" class="mb-metal"/>
@@ -175,7 +181,7 @@ function keySection(tall: boolean) {
     ${art(
       22,
       `
-      <g class="mb-key">
+      <g class="mb-key mb-paddle">
         <path fill="url(#mb-plastic)"
           d="M-55-11Q-53-18-43-18H12L15-17H21V-15H-19L-22-12V-8Q-25-6-28-8V-12L-31-14H-44Q-50-14-52-9Z"/>
         <path d="M-27-13H-23V-9H-27Z" class="mb-case" stroke-width=".4"/>
@@ -189,116 +195,37 @@ function keySection(tall: boolean) {
     return `<g class="part-tag" data-part="${id}">${callout(p, x + dx, y + dy, text, dx < 0 ? 'start' : 'end', false, { clearance: tall ? 12 : 10 })}</g>`
   }
   return (
-    `<g class="mb-cut" style="--press:${k * 3}px">` +
+    `<g class="mb-switch mb-cut" style="--press:${k * 3}px">` +
     groupAt(x, y, k, drawing) +
-    '<g class="mb-moving-tag">' +
-    tag(22, [-25, -11], -axis, top, '22 键板压柱') +
-    tag(7, [-25, -5.5], -axis, -6, '7 按钮') +
+    '<g class="mb-moving-tag mb-tags">' +
+    tag(22, [-25, -11], -axis, top, '22 / 23 键板压柱') +
+    tag(7, [-25, -5.5], -axis, -6, '按钮') +
     '</g>' +
     tag(21, [21, -8], axis, top, '21 按键支架') +
-    tag(7, [-8, 4], axis, -5, '7 开关壳') +
+    tag(7, [-8, 4], axis, -5, '开关壳') +
     tag(4, [-37, 11], -axis, lower, '4 电路板') +
     tag(1, [18, 18], axis, lower, '1 支承柱') +
-    note(x, tall ? 423 : 117, '左键侧剖 · 行程放大') +
+    note(x, tall ? 423 : 117, '按键侧剖 · 行程放大') +
     '</g>'
   )
 }
 
 function mountDrawing(svg: SVGSVGElement) {
-  const bottom = `<g class="mb-plan">${art(
-    1,
-    `
-    <path class="mb-case" d="M0-52C24-52 29-41 29-17C29 3 33 24 24 40C19 49 9 52 0 52S-19 49-24 40C-33 24-29 3-29-17C-29-41-24-52 0-52Z"/>
-    <path class="mb-line" d="M-24-25V23Q-24 27-21 27H21Q24 27 24 23V-25Q24-29 21-29H-21Q-24-29-24-25Z"/>
-    <rect x="-16" y="4" width="32" height="17" rx="1.6" class="mb-metal"/>
-    <path class="mb-line" d="M-12 8H5M-12 10H1M-12 12H12M-12 14H8M-12 16H10M-12 18H-2"/>
-    <circle cy="-10" r="7.1" class="mb-metal"/>
-    <circle cx="-15" cy="-22" r="1.6"/><circle cx="15" cy="-22" r="1.6"/>
-    <circle cx="-17" cy="30" r="1.6"/><circle cx="17" cy="30" r="1.6"/>
-  `,
-  )}${art(2)}${art(3)}${art(12)}${art(11, `<g transform="translate(-25 0)">${partArt[10]}</g>`)}</g>`
-  const elevations = [
-    plan(1, 15, 22, 23, 24),
-    plan(...inside, 21),
-    bottom,
-    `<path class="mb-guide" d="M-38 0H38M0-33V35"/>${wheelDiagram()}`,
-  ]
-  const captions = ['从上面看', '取下外壳', '翻看底面', '滚轮侧面 · 放大']
   let previous: boolean | undefined
   return (_: number, tall: boolean) => {
     if (previous === tall) return
     previous = tall
-    const views: Point[] = tall
-      ? [
-          [75, 70],
-          [225, 70],
-          [75, 223],
-          [225, 223],
-        ]
-      : [
-          [54, 109],
-          [158, 109],
-          [262, 109],
-          [405, 175],
-        ]
-    const scale = tall ? 0.92 : 1.28
-    const wheelScale = tall ? 1.19 : 1.29
-    // Anchor each callout in the same coordinates as its part, independent of sheet layout.
-    function identify(
-      view: number,
-      id: number,
-      point: Point,
-      dx: number,
-      dy: number,
-      caption = parts[id - 1],
-    ) {
-      const [x, y] = views[view]
-      const k = view === 3 ? wheelScale : scale
-      const target: Point = [x + k * point[0], y + k * point[1]]
-      // Lead the optical pair around the battery and the label on the underside.
-      const clearance = tall ? 12 : 10
-      const side = x + Math.sign(dx) * (tall ? 38 : 43)
-      const via: Point[] =
-        id === 5 || id === 12
-          ? [
-              [side, target[1] + 5],
-              [side, y + dy - clearance],
-            ]
-          : []
-      const text = id + ' ' + caption
-      return `<g class="part-tag" data-part="${id}">${callout(target, x + dx, y + dy, text, dx < 0 ? 'start' : 'end', false, { clearance, via })}</g>`
-    }
-    const edge = tall ? 65 : 47
-    const upper = tall ? -57 : -91
-    const lower = tall ? 64 : 96
-    const wheelEdge = tall ? 66 : 81
     svg.innerHTML =
-      style +
-      '<g class="mb-fit-labels">' +
-      elevations
-        .map((body, i) => {
-          const [x, y] = views[i]
-          return (
-            groupAt(x, y, i === 3 ? wheelScale : scale, body) +
-            note(x, tall ? y + 79 : 229, captions[i])
-          )
-        })
-        .join('') +
-      identify(0, 22, [-15, -32], -edge, upper) +
-      identify(0, 23, [15, -32], edge, upper) +
-      identify(0, 24, [-12, 29], -edge, lower) +
-      identify(1, 7, [-16, -32], -edge, upper) +
-      identify(1, 9, [16, -32], edge, upper) +
-      identify(1, 5, [0, -10], -edge, lower, '传感器') +
-      identify(1, 18, [6, 21], edge, lower) +
-      identify(2, 2, [11, -42], edge, upper) +
-      identify(2, 12, [0, -11], edge, lower, '透镜') +
-      identify(2, 3, [-11, 42], -edge, lower) +
-      identify(3, 15, [-18, -17], -wheelEdge, -37, '轮套') +
-      identify(3, 14, [14, -12], wheelEdge, -27) +
-      identify(3, 13, [0, 0], wheelEdge, 43) +
-      keySection(tall) +
-      '</g>'
+      style + mousePartsSheet(tall, { art, plan, groupAt, note, keySection, wheelDiagram })
+  }
+}
+
+export function mountJoints(svg: SVGSVGElement) {
+  let previous: boolean | undefined
+  return (_: number, tall: boolean) => {
+    if (previous === tall) return
+    previous = tall
+    svg.innerHTML = mouseJointsSheet(tall, { art, groupAt, note })
   }
 }
 
@@ -338,9 +265,9 @@ function mountAssembly(svg: SVGSVGElement) {
   svg.innerHTML =
     style +
     `<g class="mb-plan">${ids.map((i) => `<g id="mb-fit-${i}">${partArt[i - 1]}</g>`).join('')}</g>
-    <g id="mb-cut">${plan(...inside)}</g>` +
+    <g id="mb-cut"></g><g id="mb-contacts"></g>` +
     stations.map((s, i) => `<g id="mb-title-${i}">${note(0, 0, s.title)}</g>`).join('') +
-    `<g id="mb-after">${note(0, 0, '外观')}</g><g id="mb-before">${note(0, 0, '内部')}</g>`
+    `<g id="mb-after">${note(0, 0, '轴测装配图')}</g><g id="mb-before">${note(0, 0, '按键下方 · 从上面看')}</g>`
   const get = (id: string) => svg.querySelector<SVGGElement>('#mb-' + id)!
   const pieces = ids.map((id) => ({
     id,
@@ -349,6 +276,8 @@ function mountAssembly(svg: SVGSVGElement) {
   }))
   const labels = stations.map((_, i) => get('title-' + i))
   const cut = get('cut'),
+    contacts = get('contacts'),
+    close = mountClosure(cut,plan),
     after = get('after'),
     before = get('before')
   return (p: number, tall: boolean) => {
@@ -357,11 +286,12 @@ function mountAssembly(svg: SVGSVGElement) {
     const cy = (i: number) => (tall ? 98 + 210 * Math.floor(i / 2) : 111)
     // Reposition the chassis as the board joins it, then close the empty space
     // once the battery is in. A portrait layout keeps the two rows apart longer.
-    const final = tall ? ease(p, 80, 98) : ease(p, 50, 72)
-    const magnify = mix(scale, tall ? 1.94 : 1.83, final)
-    const dx = mix(cx(0), tall ? 78 : 155, tall ? final : ease(p, 47, 62))
+    const final = tall ? ease(p, 74, 81) : ease(p, 50, 72)
+    const magnify = mix(scale, tall ? 1.57 : 1.83, final)
+    const dx = mix(cx(0), tall ? 150 : 125, tall ? final : ease(p, 47, 62))
     const shellX = tall ? cx(3) : mix(cx(3), 345, ease(p, 73, 84))
-    const dy = mix(cy(0), tall ? 204 : 110, final)
+    const dy = mix(cy(0), tall ? 96 : 109, final)
+    const alpha = ease(p,76,81)
     const bx = mix(cx(1), dx, ease(p, 45, 55))
     const by = mix(cy(1), dy, ease(p, 45, 55))
     for (const { id, el, station } of pieces) {
@@ -385,24 +315,25 @@ function mountAssembly(svg: SVGSVGElement) {
       if (id === 2 || id === 3 || id === 12) {
         el.setAttribute('opacity', String(1 - ease(p, 49, 54)))
       }
+      if(id>=22)el.setAttribute('opacity',String(1-alpha))
       const moving = id === 4 ? p > 46 && p < 55 : loose > 0 && loose < 1
       el.setAttribute('stroke', moving ? '#c34e19' : '#20343b')
     }
     labels.forEach((el, i) => {
-      const end = [50, 45, 80, 90][i]
+      const end = [50, 45, 80, 80][i]
       el.setAttribute('opacity', String(1 - ease(p, end - 6, end)))
       el.setAttribute(
         'transform',
         `translate(${i === 3 ? shellX : cx(i)} ${cy(i) + scale * 60 + 12})`,
       )
     })
-    const x = tall ? 222 : 345
-    const y = dy + magnify * 52 + 18
-    const alpha = String(ease(p, 96, 100))
-    for (const el of [cut, before, after]) el.setAttribute('opacity', alpha)
-    cut.setAttribute('transform', `translate(${x} ${dy}) scale(${magnify})`)
-    after.setAttribute('transform', `translate(${dx} ${y})`)
-    before.setAttribute('transform', `translate(${x} ${y})`)
+    for (const el of [cut, before, after, contacts]) el.setAttribute('opacity', String(alpha))
+    if(!alpha)return
+    const gap = (part:number)=>1-ease(p,install[part][2],install[part][3])
+    close(gap(21),gap(22),gap(24),tall)
+    contacts.innerHTML = closureLabels(dx,dy,magnify,tall)
+    before.setAttribute('transform', `translate(${dx} ${tall?198:228})`)
+    after.setAttribute('transform', `translate(${tall?150:371} ${tall?419:228})`)
   }
 }
 
@@ -554,6 +485,20 @@ function mountOperation(svg: SVGSVGElement) {
 export const plate: Plate = {
   title: '蓝牙鼠标',
   parts,
+  joints: mountJoints,
+  exterior: {
+    mount: mountExterior,
+    hint: '点左键板或滚轮，对照三视图。向下滑动，查看零件和接合细节。',
+    notes: {
+      1: '从侧面能看到它托着键板和掌托盖。',
+      2: '贴在底盘前端，支撑按键这一头。',
+      3: '与前脚贴一起支撑鼠标。',
+      15: '从上面看是一条窄带，从侧面能看到露出键板的圆弧。',
+      22: '在俯视图里它靠下。从按键端看，它在画面右边。',
+      23: '在俯视图里它靠上。从按键端看，它在画面左边。',
+      24: '从侧面看，后半段向上隆起，托住手掌。',
+    },
+  },
   notes: [
     '底盘上的支承柱托住电路板，给板下的开关引脚留出空间。',
     '前脚贴靠近按键，和后脚贴一起支撑鼠标滑动。',
@@ -595,7 +540,7 @@ export const plate: Plate = {
         [61, '16 · 17  电池触点', '弹簧和触片接到电路板，分别接触电池的两极。'],
         [70, '18  AA 电池', '负极抵住弹簧，正极凸起接触另一端的金属片。'],
         [81, '21  按键支架', '支架托住键板的后端，给前端留下按压空间。'],
-        [86, '22 · 23  左右键板', '两块键板分别对准左、右微动开关，中央留出滚轮。'],
+        [86, '22 · 23  左右键板', '沿虚线看，两块键板的压柱分别对准左、右微动开关。'],
         [92, '24  掌托盖', '掌托盖合上后，握住鼠标的手掌就有了支撑。'],
         [99, '装配完成', '对照外观和内部，找找两块键板下的微动开关。'],
       ],
@@ -610,7 +555,7 @@ export const plate: Plate = {
       mount: mountAssembly,
     },
     drawing: {
-      cues: [[0, '蓝牙光电鼠标', '点 22 号左键板，看看剖面里的压柱怎样按下 7 号微动开关。']],
+      cues: [[0, '蓝牙光电鼠标', '点编号或零件，对照它在各幅图中的位置。点空白处取消选择。']],
       stops: [],
       mount: mountDrawing,
     },

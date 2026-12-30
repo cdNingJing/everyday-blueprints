@@ -236,7 +236,7 @@ main.wrap {
   }
 }
 @media (max-width: 660px) and (max-aspect-ratio: 3/5) {
-  .specimen:is([data-id='mouse'], [data-id='fan']) img {
+  .specimen[data-id='fan'] img {
     object-fit: cover;
   }
 }

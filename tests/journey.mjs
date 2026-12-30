@@ -18,6 +18,7 @@ const routes = {
   fan: '/fan/',
 }
 const modes = ['sheet', 'motion', 'operation']
+const exteriorPart = { cube: '2', mouse: '22' }
 const stage = 'svg#plate-stage, #plate-stage > svg'
 const han = /\p{Script=Han}/u
 
@@ -64,7 +65,7 @@ async function checkLayout(page, gallery = false) {
     if (!gallery && document.documentElement.scrollHeight > innerHeight + 1)
       problems.push('vertical scroll')
     for (const el of document.querySelectorAll(
-      'button,a.btn,select,#plate-stage,#travel,#motion-part,#motion-tip',
+      'button,a.btn,select,#board,#drawing-area #plate-stage,#travel,#motion-part,#motion-tip',
     )) {
       const rect = el.getBoundingClientRect()
       if (!rect.width || !rect.height || !el.checkVisibility()) continue
@@ -187,7 +188,7 @@ async function checkLogo(page, use, shot, mobile) {
 }
 
 async function checkDefaultSheet(page) {
-  await page.locator('#board svg').waitFor()
+  await page.locator('#board > svg').waitFor()
   assert.deepEqual(await page.locator('.modes button').allInnerTexts(), [
     '完整图纸',
     '装配动画',
@@ -476,7 +477,118 @@ async function checkMouseSwitch(page, use, parts, shot) {
   }
 }
 
-async function checkSheet(page, use, shot) {
+async function checkSheetZoom(page, use, continuous) {
+  // Long sheets scale their paper. The fan instead zooms into its fixed viewport.
+  const scale = () =>
+    page.locator(stage).evaluate((svg, continuous) => {
+      const { width, height } = svg.getBoundingClientRect()
+      return continuous ? [width, height] : [1 / svg.viewBox.baseVal.width]
+    }, continuous)
+  const original = await scale()
+  await use(page.locator('#in'))
+  const zoomed = await scale()
+  assert.ok(zoomed[0] > original[0], 'zoom in')
+  if (continuous) {
+    assert.ok(Math.abs(zoomed[0] / original[0] - zoomed[1] / original[1]) < 0.001)
+  }
+  await use(page.locator('#out'))
+  assert.ok((await scale())[0] < zoomed[0], 'zoom out')
+}
+
+async function checkBoardScroll(page, mobile) {
+  const board = page.locator('#board')
+  const movement = await board.evaluateHandle((el) => {
+    const state = { start: el.scrollTop, ended: false }
+    el.addEventListener('scrollend', () => { state.ended = true }, { once: true })
+    return state
+  })
+  const width = () => page.locator(stage).evaluate((svg) => svg.getBoundingClientRect().width)
+  const original = await width()
+  const rect = await board.boundingBox()
+  if (mobile) {
+    const x = rect.x + rect.width / 2
+    await drag(
+      page,
+      true,
+      { x, y: rect.y + rect.height * 0.8 },
+      { x, y: rect.y + rect.height * 0.2 },
+    )
+  } else {
+    await board.hover()
+    await page.mouse.wheel(0, Math.round(rect.height * 0.8))
+  }
+  // A touchscreen may continue scrolling even after several unchanged animation frames.
+  await page.waitForFunction(state => state.ended &&
+    document.querySelector('#board').scrollTop > state.start, movement)
+  await movement.dispose()
+  assert.equal(await width(), original, 'scrolling changed the drawing scale')
+  await board.press('Home')
+  await page.waitForFunction(() => document.querySelector('#board').scrollTop === 0)
+}
+
+async function checkContinuousSheet(page, use, shot, id, mobile) {
+  const parts = page.locator('#parts')
+  assert.ok(await parts.isVisible())
+  assert.equal(await page.locator('#sheet-exterior, #sheet-parts').count(), 0)
+  const sheets = page.locator('#plate-stage [data-sheet]')
+  const expected = id === 'mouse' ? ['exterior', 'parts', 'joints'] : ['exterior', 'parts']
+  assert.deepEqual(
+    await sheets.evaluateAll((items) => items.map((item) => item.dataset.sheet)),
+    expected,
+  )
+  for (const sheet of await sheets.all()) assert.ok(await sheet.isVisible())
+  const views = ['front', 'left', 'top']
+  const view = (name) => page.locator(`[data-sheet="exterior"] [data-view="${name}"]`)
+  for (const name of views) assert.ok(await view(name).isVisible(), 'missing projection ' + name)
+  if (id === 'cube') assert.equal(await page.locator('#cube-axon .cube-piece').count(), 26)
+  else assert.ok(await page.locator('#mouse-axon').isVisible())
+  await shot('exterior')
+  await checkBoardScroll(page, mobile)
+
+  const target = `[data-part="${exteriorPart[id]}"]`
+  await use(view('top').locator(target).first())
+  assert.equal(await parts.inputValue(), exteriorPart[id])
+  assert.ok(await page.locator(`[data-sheet="parts"] ${target}.picked:not(.part-tag)`).count())
+  assert.equal(await sheets.locator(target + ':not(.picked)').count(), 0)
+  let linkedViews = 0
+  for (const name of views) {
+    const pieces = view(name).locator(target)
+    if (!(await pieces.count())) continue
+    assert.ok(
+      await view(name)
+        .locator(target + '.picked:visible')
+        .count(),
+      'unlinked ' + name,
+    )
+    linkedViews++
+  }
+  assert.ok(linkedViews >= 2, 'expected the same part in multiple projections')
+  await parts.selectOption('')
+  assert.equal(await page.locator('#plate-stage .picked').count(), 0)
+  await page.locator('#board').press('Home')
+  const inside = id === 'cube' ? '8' : '5'
+  await parts.selectOption(inside)
+  await page.waitForFunction((part) => {
+    const board = document.querySelector('#board')
+    const bounds = board.getBoundingClientRect()
+    const pieces = board.querySelectorAll(
+      `[data-sheet="parts"] [data-part="${part}"].picked:not(.part-tag)`,
+    )
+    return (
+      board.scrollTop > 0 &&
+      [...pieces].some((el) => {
+        const box = el.getBoundingClientRect()
+        const cy = box.y + box.height / 2
+        return box.width && box.height && cy > bounds.top && cy < bounds.bottom
+      })
+    )
+  }, inside)
+  await parts.selectOption('')
+  await checkLayout(page)
+}
+
+async function checkSheet(page, use, shot, study, mobile) {
+  if (exteriorPart[study]) await checkContinuousSheet(page, use, shot, study, mobile)
   await shot('full')
   const parts = page.locator('#parts')
   assert.equal(await parts.inputValue(), '')
@@ -492,46 +604,47 @@ async function checkSheet(page, use, shot) {
   await parts.selectOption('')
   assert.equal(await page.locator('#plate-stage .picked').count(), 0)
 
-  if (page.url().endsWith(routes.cube)) {
-    assert.equal(await page.locator('#cube-axon .cube-piece').count(), 26)
-    await use(page.locator('.part-tag[data-part="5"] text').last())
+  if (study === 'cube') {
+    await use(page.locator('[data-sheet="parts"] .part-tag[data-part="5"] text').last())
     assert.equal(await parts.inputValue(), '5')
     await shot('clip')
-    await use(page.locator('.part-tag[data-part="7"] text').first())
+    await use(page.locator('[data-sheet="parts"] .part-tag[data-part="7"] text').first())
     assert.equal(await parts.inputValue(), '7')
-    assert.ok(await page.locator('.cube-feet').isVisible())
     assert.equal(values.length, 9)
     assert.match(await parts.locator('option[value="8"]').innerText(), /垫片/)
+  }
+
+  if (exteriorPart[study]) {
+    if (study === 'mouse') assert.equal(values.length, 25)
     for (const id of values.slice(1)) {
       await parts.selectOption(id)
       assert.equal(await parts.inputValue(), id)
       assert.ok(
-        await page.locator(`#plate-stage [data-part="${id}"].picked:not(.part-tag)`).count(),
+        await page
+          .locator(`[data-sheet="parts"] [data-part="${id}"].picked:not(.part-tag):visible`)
+          .count(),
+        'missing part ' + id,
       )
-      const feet = id === '6' || id === '7'
-      assert.equal(await page.locator('.cube-feet').isVisible(), feet)
-      assert.equal(await page.locator('.cube-joint').isVisible(), !feet)
+      if (study === 'cube') {
+        assert.ok(await page.locator('.cube-feet').isVisible())
+        assert.ok(await page.locator('.cube-joint').isVisible())
+      }
     }
-    await parts.selectOption('')
   }
 
-  if (page.url().endsWith(routes.mouse)) {
+  if (study === 'mouse') {
+    await parts.selectOption('')
     await checkMouseSwitch(page, use, parts, shot)
     for (const id of ['5', '12']) {
-      await use(page.locator(`.part-tag[data-part="${id}"] text`))
+      await use(page.locator(`[data-sheet="parts"] .part-tag[data-part="${id}"] text`))
       assert.equal(await parts.inputValue(), id)
-      await page.locator(`.mb-plan [data-part="${id}"].picked`).first().waitFor()
+      await page
+        .locator(`[data-sheet="parts"] .mb-plan [data-part="${id}"].picked`)
+        .first()
+        .waitFor()
     }
-    await parts.selectOption('')
   }
-
-  const width = () => page.locator(stage).evaluate((svg) => svg.viewBox.baseVal.width)
-  const original = await width()
-  await use(page.locator('#in'))
-  const zoomed = await width()
-  assert.ok(zoomed < original, 'zoom in')
-  await use(page.locator('#out'))
-  assert.ok((await width()) > zoomed, 'zoom out')
+  await checkSheetZoom(page, use, !!exteriorPart[study])
 }
 
 async function checkJourney(mobile) {
@@ -588,12 +701,17 @@ async function checkJourney(mobile) {
     await checkDefaultSheet(page)
     await checkMode(page, 'sheet')
     const saved = {}
+    let selectedPart
+    let scrollTop
     for (const mode of modes) {
       if (mode !== 'sheet') await pickMode(mode)
       const capture = (name) => shot(id + '-' + mode + '-' + name)
       if (id === 'fan' && !mobile) await checkDesktopFan(page, mode)
-      if (mode === 'sheet') await checkSheet(page, use, capture)
-      else {
+      if (mode === 'sheet') {
+        await checkSheet(page, use, capture, id, mobile)
+        selectedPart = await page.locator('#parts').inputValue()
+        scrollTop = await page.locator('#board').evaluate((el) => el.scrollTop)
+      } else {
         await capture('start')
         if (id === 'cube' && !mobile) {
           const travel = page.locator('#travel')
@@ -610,6 +728,20 @@ async function checkJourney(mobile) {
       }
     }
     await pickMode('sheet')
+    if (exteriorPart[id]) {
+      assert.ok(selectedPart)
+      assert.ok(scrollTop > 0, 'missing parts sheet scroll position')
+      await page.waitForFunction(
+        (top) => Math.abs(document.querySelector('#board').scrollTop - top) <= 1,
+        scrollTop,
+      )
+      assert.equal(await page.locator('#parts').inputValue(), selectedPart)
+      assert.ok(
+        await page
+          .locator(`[data-sheet="parts"] [data-part="${selectedPart}"].picked:visible`)
+          .count(),
+      )
+    }
     for (const [mode, position] of Object.entries(saved)) {
       await pickMode(mode)
       assert.equal(Number(await page.locator('#travel').inputValue()), position)

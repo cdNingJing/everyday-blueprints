@@ -1,3 +1,4 @@
+import { attachSheetScroll } from './sheet-scroll'
 import { attachPaperViewport } from '../rice-cooker-drawing/paper-viewport'
 import { BACK_ICON } from './navigation-icons'
 import reader from './reader.html?raw'
@@ -12,6 +13,8 @@ export type Scene = {
 export type Plate = {
   title: string
   parts: string[]
+  exterior?: { mount: Scene['mount']; hint: string; notes: Record<number, string> }
+  joints?: Scene['mount']
   scenes: Record<Mode, Scene>
   notes: string[]
 }
@@ -28,10 +31,12 @@ export function attachPlate(plate: Plate) {
     area = get('drawing-area'),
     board = get('board')
   const svg = document.querySelector<SVGSVGElement>('#plate-stage')!
-  const viewport = attachPaperViewport(board, svg)
+  const sheets = plate.exterior ? attachSheetScroll(board, svg, plate) : undefined
+  const viewport = sheets ? undefined : attachPaperViewport(board, svg)
   const travel = get<HTMLInputElement>('travel')
   const play = get('play-assembly')
   const parts = get<HTMLSelectElement>('parts')
+  let atExterior = !!sheets
   const stops = get('assembly-stops')
   const progress = { assembly: 0, operation: 0, drawing: 100 }
   let mode: Mode = 'drawing'
@@ -42,17 +47,45 @@ export function attachPlate(plate: Plate) {
   let chapters: number[] = []
   let drag: { id: number; x: number; from: number } | undefined
   function highlightSelectedPart() {
-    const n = Number(parts.value)
+    const selection = parts.value
+    const n = Number(selection)
     for (const piece of svg.querySelectorAll<SVGElement>('[data-part]')) {
-      piece.classList.toggle('picked', piece.dataset.part === parts.value)
+      piece.classList.toggle('picked', piece.dataset.part === selection)
     }
-    get('tip').textContent = n ? plate.notes[n - 1] : plate.scenes.drawing.cues[0][2]
+    if (atExterior && plate.exterior) {
+      const note = plate.exterior.notes[n]
+      get('tip').textContent = n ? (note ?? plate.notes[n - 1]) : plate.exterior.hint
+    } else {
+      get('tip').textContent = n ? plate.notes[n - 1] : plate.scenes.drawing.cues[0][2]
+    }
   }
   plate.parts.forEach((name, i) => parts.add(new Option(i + 1 + '　' + name, String(i + 1))))
-  parts.onchange = highlightSelectedPart
+  parts.onchange = () => {
+    if (sheets && parts.value) atExterior = false
+    highlightSelectedPart()
+    sheets?.revealPart(parts.value)
+  }
+  if (sheets)
+    board.addEventListener(
+      'scroll',
+      () => {
+        if (mode !== 'drawing') return
+        const first = svg.querySelector('[data-sheet="exterior"]')
+        if (!first) return
+        const box = board.getBoundingClientRect()
+        const nearTop = first.getBoundingClientRect().bottom > box.top + box.height * 0.5
+        if (nearTop !== atExterior) {
+          atExterior = nearTop
+          highlightSelectedPart()
+        }
+      },
+      { passive: true },
+    )
   board.onclick = (e) => {
     const piece = (e.target as Element).closest<SVGElement>('[data-part]')
-    parts.value = piece?.dataset.part ?? ''
+    const selection = piece?.dataset.part ?? ''
+    if (sheets && piece) atExterior = !!piece.closest('[data-sheet="exterior"]')
+    parts.value = selection
     highlightSelectedPart()
   }
   function refreshPlayButton() {
@@ -97,19 +130,21 @@ export function attachPlate(plate: Plate) {
     const { clientWidth: w, clientHeight: h } = mode === 'drawing' ? board : area
     if (!w || !h) return
     const wasTall = tall
-    tall = h > w * 0.94
+    const scrollPaper = mode === 'drawing' && sheets
+    tall = scrollPaper ? w < 650 : h > w * 0.94
     const [width, height] = tall ? [300, 428] : [500, 240]
-    const unit = 14 / Math.min(w / width, h / height)
+    const unit = 14 / (scrollPaper ? w / width : Math.min(w / width, h / height))
     const size = tall ? Math.max(7, Math.min(11, unit)) : Math.max(5.5, Math.min(9, unit))
     svg.style.setProperty('--legend', size + 'px')
     if (mode === 'drawing') {
-      if (reset || wasTall !== tall) viewport.fitRegion(0, 0, width, height)
+      if (reset || wasTall !== tall) viewport?.fitRegion(0, 0, width, height)
     } else svg.setAttribute('viewBox', [0, 0, width, height].join(' '))
     seek(progress[mode])
   }
   function openScene(next: Mode) {
     pause()
     drag = undefined
+    if (mode === 'drawing') sheets?.savePosition()
     mode = next
     cue = -1
     const scene = plate.scenes[mode]
@@ -145,14 +180,17 @@ export function attachPlate(plate: Plate) {
       })
       stops.append(button)
     }
-    paint = scene.mount(svg)
+    paint = drawing && sheets ? sheets.mount() : scene.mount(svg)
     fitPlate(true)
     refreshPlayButton()
   }
   for (const key of Object.keys(modes) as Mode[]) {
     handleDrawingButton(get(modes[key]), () => {
       if (key !== mode) openScene(key)
-      else if (mode === 'drawing') fitPlate(true)
+      else if (mode === 'drawing') {
+        if (sheets) sheets.reset()
+        else fitPlate(true)
+      }
     })
   }
   handleDrawingButton(play, () => {

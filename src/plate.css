@@ -89,3 +89,23 @@
     font-size: clamp(11px, 3.1vw, 13px);
   }
 }
+
+#board.scroll-paper {
+  display: block;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #a8b5ba transparent;
+}
+#board.scroll-paper > svg {
+  background: transparent;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: none;
+}
+#plate-stage .page-title {
+  font-weight: 650;
+  font-size: calc(var(--legend) * 1.18);
+}
