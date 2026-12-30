@@ -454,6 +454,7 @@ async function checkDrawing(mobile) {
     await stops.evaluateAll((items) => items.map((item) => Number(item.dataset.at))),
     stages.map(([at]) => at),
   )
+  const readings = new Map()
   for (const [at, state] of stages) {
     const stop = page.locator('#assembly-stops button[data-at="' + at + '"]')
     await use(stop)
@@ -464,8 +465,40 @@ async function checkDrawing(mobile) {
     assert.ok(await crossSection.isVisible())
     if (state === 'release') assert.ok(await thermostat.isVisible())
     await checkSize()
+    // The physical relationships must match both the lights and the caption.
+    const reading = await operation.evaluate((svg) => {
+      const rect = (selector) => svg.querySelector(selector).getBoundingClientRect()
+      return {
+        lamp: svg.dataset.power,
+        gap: rect('.magnet').top - rect('.sensitive').bottom,
+        key: rect('.key').top,
+        head: rect('.working-pot [data-piece="7"]').top,
+        water: rect('.waterline').top,
+        grain: rect('.transverse .rice use').width,
+        steam: Number(svg.querySelector('.vapour').style.opacity),
+      }
+    })
+    readings.set(at, reading)
     await shot('operation-' + at)
   }
+  assert.equal(readings.get(0).lamp, 'off')
+  for (const at of [17, 38, 58]) {
+    const r = readings.get(at)
+    assert.equal(r.lamp, 'cook')
+    assert.ok(Math.abs(r.gap) < 0.1)
+    assert.ok(r.key > readings.get(0).key)
+  }
+  assert.ok(readings.get(38).steam > 0.9)
+  assert.ok(readings.get(58).water > readings.get(38).water)
+  assert.ok(readings.get(58).grain > readings.get(17).grain)
+  for (const at of [80, 100]) {
+    const r = readings.get(at)
+    assert.equal(r.lamp, 'warm')
+    assert.ok(r.gap > 0)
+    assert.ok(r.key < readings.get(38).key)
+    assert.ok(Math.abs(r.head - readings.get(38).head) < 0.1)
+  }
+  assert.equal(readings.get(100).steam, 0)
   assert.match(await play.innerText(), /重播/)
   await startPlaying()
   await switchMode('sheet')

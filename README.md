@@ -4,6 +4,8 @@
 
 点首页电饭煲下方的「二维工程图」，打开[本地装配动画](http://127.0.0.1:5186/rice-cooker-drawing/)。从十组散件开始播放，可暂停、横拖图面或点进度条下方的中文名称。点「内锅」后上下拖动，对比碰到感温头和贴合发热盘的两个位置。切到「完整图纸」点 1 号，比较锅盖提手在主视图、俯视图和剖视图中的轮廓。切回动画时停在离开的位置。
 
+右上角的「工作演示」用侧面剖视、B—B 横切面和温控器内部示意串起煮饭过程。点「沸腾」再点「跳起」，比较水量、感温片与磁铁的间隙、杠杆和指示灯。两段动画各自保存当前页面内的播放位置。
+
 ![万物图纸首页](docs/gallery.png)
 
 | 物品 | 可以试试 |
@@ -46,7 +48,9 @@ pnpm test
 
 - `rice-cooker-drawing/` 独立运行，不加载 Three.js。图纸以毫米为坐标单位。修改 `tools/cooker-drawing.mjs` 或 `rice-cooker-drawing/pot-geometry.ts` 后运行 `pnpm drawing` 更新[装配图 SVG](rice-cooker-drawing/assembly.svg)。
 - `assembly-ink.ts` 从同一张装配图提取轮廓，`assembly-scene.ts` 在画面中定位并放大零件，`assembly-player.ts` 按明细栏编号同步播放、拖动和文字。十组零件按观察顺序组合，示意中省略了布线、连杆与部分紧固过程。
-- 感温头由外弹簧支承，碰到内锅后随锅底下移，弹簧下端固定。参考[磁钢限温器安装结构](https://patents.google.com/patent/CN204445311U/en)和[中央温控器、外弹簧与铸造发热盘零件表](https://www.partstown.com/modelManual/PAN-SRGA321FH_sm.pdf?v=1670975718320#page=14)。演示只表达机械接触。进度条按装配位置划分。自动播放给每段说明约 2.7 秒，接触行程经过放大，不能据此推算真实速度或位移。
+- 感温头由外弹簧支承，碰到内锅后随锅底下移，弹簧下端固定。参考[磁钢限温器安装结构](https://patents.google.com/patent/CN204445311U/en)和[中央温控器、外弹簧与铸造发热盘零件表](https://www.partstown.com/modelManual/PAN-SRGA321FH_sm.pdf?v=1670975718320#page=14)。装配动画只表达机械接触。进度条按装配位置划分。自动播放给每段说明约 2.7 秒，接触行程经过放大，不能据此推算真实速度或位移。
+- 工作演示参考 [松下 SR-GA321 系列维修手册第 5 节](https://www.partstown.com/modelManual/PAN-SRGA321FH_sm.pdf?v=1670975718320#page=7) 和 [UNE Discovery 对米水变化的说明](https://www.unediscoveryvoyager.org.au/2025/07/22/the-science-of-a-rice-cooker/)。示例采用磁性限温的机械式电饭煲。外弹簧保持感温头与锅底接触，内弹簧在吸力减弱后推开磁铁。温控局部图省略辅助开关和电路，行程放大。保温阶段以指示灯表示工作模式。
+- `cooking.ts` 按播放进度计算米、水和温控器的示意状态。`operation-scene.ts` 将该状态应用到三幅联动图。B—B 是本演示增设的水平剖切，省略正面开关外壳。橙色标记表示热量传递。颜色、米粒数、液位和时间仅用于对照变化，不代表实测值。
 - A3 横向图幅，主图 1∶2，局部图 2∶1。制图参考 [GB/T 4457.4 图线](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5B789BF5B537CF6F89B5D743DA71D883)、[GB/T 4458.6 剖视图](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=98FC4489987C8309C89CC2816AFFCE9C)和 [GB/T 4458.4 尺寸注法](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=08588A5F3FE19F16B9EE8D5D87E064D5)。标题栏、限位结构及明细栏已简化，尺寸与行程是教学设计值，不能作为生产依据。
 
 ## 结构依据与边界

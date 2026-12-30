@@ -140,8 +140,10 @@ export function attachDrawingPlayer(sheet: SVGSVGElement) {
   }
   function refresh() {
     const p = progress
-    const [, name, caption, activeParts] = timelines[mode].at(p)
-    let message = caption
+    const [, title, caption, activeParts] = timelines[mode].at(p)
+    const ready = mode === 'operation' && p === 0
+    const name = ready ? '电饭煲怎么知道饭熟了？' : title
+    let message = ready ? '点播放或拖动进度条，观察锅底和煮饭键。' : caption
     if (mode === 'motion' && p < previous && p >= 70 && p < 76)
       message = '提起内锅，弹簧伸长，感温头跟着锅底向上移动。'
     if (mode === 'motion' && p < previous && p >= 59 && p < 68)

@@ -1,7 +1,6 @@
 #working-drawing {
   --ink: #263b49;
   --metal: #dee7e9;
-  --aqua: #88c8dc;
   --warm: #d55221;
 }
 #working-drawing text {
@@ -52,10 +51,20 @@
   stroke: #378da3;
   stroke-width: 0.45;
 }
-#working-drawing .rice path {
+#working-drawing .transfer path {
+  stroke: #c54613;
+  fill: none;
+  stroke-width: 0.66;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#working-drawing .bed-fill {
+  fill: #f4e6c7;
+}
+#working-drawing .rice {
   fill: #fff9e7;
   stroke: #96764f;
-  stroke-width: 0.21;
+  stroke-width: 0.18;
 }
 #working-drawing .bubbles {
   fill: #fafdff;
@@ -133,4 +142,16 @@
 }
 #working-drawing .mechanism .guide circle {
   fill: var(--ink);
+}
+#working-drawing .switching .lever {
+  fill: #9dbac4;
+}
+#working-drawing .switching .magnet {
+  fill: #38a9a3;
+}
+#working-drawing .sensing [data-piece='7'] .paper {
+  stroke: #a34116;
+}
+#working-drawing .sensing .guide text:last-child {
+  fill: #b84415;
 }

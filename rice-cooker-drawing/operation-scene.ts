@@ -20,19 +20,19 @@ export const OPERATION_STOPS: Stop[] = [
   [100, '保温', 84],
 ]
 export const OPERATION_CUES: Cue[] = [
-  [0, '一锅米和水', '点播放，看电饭煲怎样从煮饭转到保温。', []],
-  [3, '按下煮饭键', '按键压下杠杆一端，另一端把磁铁顶到感温片上。', []],
-  [10, '磁铁吸住感温片', '松开手，磁铁仍吸在感温片上，按键保持按下。', []],
-  [16, '发热盘升温', '发热盘紧贴内锅底部，热量通过锅底传给米和水。', []],
+  [0, '按下煮饭键', '按键压下杠杆一端，另一端把磁铁顶到感温片上。', []],
+  [5, '磁铁吸住感温片', '手松开后，磁铁仍吸在感温片上，按键保持按下。', []],
+  [11, '热量从哪里来？', '看锅底的橙色标记。热量从发热盘传到内锅。', []],
+  [16, '发热盘升温', '锅底把热量传给米和水，锅底中央的感温头也跟着升温。', []],
   [23, '锅底开始冒泡', '沿 B—B 横着切开，看米粒之间的水。', []],
   [30, '水沸腾了', '气泡升到水面，水蒸气向上飘。煮饭灯还亮着。', []],
   [41, '为什么还在煮？', '锅里还有水在沸腾，锅底温度不会迅速升高。', []],
   [49, '米粒吸水膨胀', '米粒吸走一部分水，另一部分水变成蒸汽。', []],
   [60, '水越来越少', '看看横切面，米粒变大了，米粒之间的水变少了。', []],
   [68, '锅底继续升温', '锅底的水快没了，锅底温度上升，感温片也变热。', []],
-  [74, '煮饭键弹起', '吸力减弱，内弹簧推开磁铁，杠杆让按键弹起。', []],
+  [74, '煮饭键弹起', '感温片受热后吸力减弱，内弹簧推开磁铁，按键弹起。', []],
   [81, '切换加热方式', '煮饭灯熄灭，保温灯亮起，电饭煲改用小功率补热。', []],
-  [90, '米饭保温', '感温头仍贴着锅底，里面的磁铁已经分开。', []],
+  [90, '米饭保温', '感温头仍贴着锅底，磁铁和感温片已经分开。', []],
 ]
 
 function createSwitch(layer: SVGGElement) {
@@ -68,14 +68,14 @@ function createSwitch(layer: SVGGElement) {
       <text x="81" y="2.4">保温</text>
     </g>
     <g class="guide">
-      <path d="M-48 8H-72L-81 2H-111"/><circle cx="-48" cy="8" r="1"/>
-      <text x="-110" y="-1">感温片</text>
-      <path class="magnet-line"/><text x="-110" y="21">磁铁</text>
-      <path d="M-55 15L-72 40H-111"/><text x="-110" y="37">内弹簧</text>
+      <path d="M-48 8H-72L-81 2H-116"/><circle cx="-48" cy="8" r="1"/>
+      <text x="-115" y="-1">感温片</text>
+      <path class="magnet-line"/><text x="-115" y="21">磁铁</text>
+      <path d="M-55 15L-72 40H-116"/><text x="-115" y="37">内弹簧</text>
       <path d="M7 51V62H-16"/><text x="-19" y="64" text-anchor="end">杠杆</text>
       <path class="key-line"/><text x="110" y="37" text-anchor="end">煮饭键</text>
     </g>
-    <text class="figure-title" y="78" text-anchor="middle">7　温控器与按键 · 原理示意</text>`,
+    <text class="figure-title" y="78" text-anchor="middle">温控器与按键 · 原理示意</text>`,
   )
   mechanism.dataset.role = 'thermostat'
   const slider = mechanism.querySelector('.magnetic-slider')!
@@ -91,7 +91,7 @@ function createSwitch(layer: SVGGElement) {
     setDrawingAttribute(slider, 'transform', `translate(0 ${drop})`)
     setDrawingAttribute(lever, 'transform', `rotate(${angle} 7 49)`)
     setDrawingAttribute(press, 'transform', `translate(0 ${6 - drop})`)
-    setDrawingAttribute(magnetLine, 'd', `M-49 ${14.5 + drop}L-74 24H-111`)
+    setDrawingAttribute(magnetLine, 'd', `M-49 ${14.5 + drop}L-74 24H-116`)
     setDrawingAttribute(keyLine, 'd', `M70 ${29.5 - drop}L81 40H111`)
     const coils = [-55, -27].map((x) => {
       let d = 'M' + x + ' 6'
@@ -128,15 +128,15 @@ function createCooker(sheet: SVGSVGElement, layer: SVGGElement) {
     layer,
     'guide',
     `
-    <path d="M-32 83L-49 117H-83"/><circle cx="-32" cy="83" r=".8"/>
-    <text x="-82" y="114">6 发热盘</text>
-    <path d="M1 81L40 117H83"/><circle cx="1" cy="81" r=".8"/>
-    <text x="82" y="114" text-anchor="end">7 感温头</text>`,
+    <path d="M-32 83L-30 124H-78"/><circle cx="-32" cy="83" r=".8"/>
+    <text x="-77" y="121">6 发热盘</text>
+    <path d="M1 81L32 124H78"/><circle cx="1" cy="81" r=".8"/>
+    <text x="77" y="121" text-anchor="end">7 感温头</text>`,
   )
   return (state: CookingState) => {
     contents(state)
     const { heat, temperature } = state
-    for (const part of plate) part.style.fill = heat > 0.08 ? 'url(#work-active-h2)' : ''
+    for (const part of plate) part.style.fill = state.heating ? 'var(--highlight)' : ''
     hotPlate.style.opacity = String(heat)
     base.style.opacity = String(temperature)
     thermometer.style.fill = `hsl(${39 - 26 * temperature} 84% ${90 - 38 * temperature}%)`
@@ -152,7 +152,7 @@ export function createOperationScene(sheet: SVGSVGElement, stage: SVGSVGElement)
   group(
     cut,
     'guide',
-    `<path d="M-50 0H-81L-92 -12H-125"/>
+    `<path d="M-52 0H-81L-92 -12H-125"/>
     <text x="-124" y="-16">内锅壁</text>
     <path d="M33 -17L76 -35H119"/><circle cx="33" cy="-17" r="1"/>
     <text x="118" y="-39" text-anchor="end" class="rice-label">生米</text>
@@ -173,13 +173,13 @@ export function createOperationScene(sheet: SVGSVGElement, stage: SVGSVGElement)
       layout = width + 'x' + height
       stage.setAttribute('viewBox', `0 0 ${w} ${h}`)
       const scale = Math.min(width / w, height / h)
-      const type = Math.min(11.6, Math.max(5.4, 14 / scale))
+      const type = Math.min(14, Math.max(5.4, 14 / scale))
       const bodySize = portrait ? 1.38 : 1.5
       const sliceSize = portrait ? 0.87 : 0.81
-      const switchSize = portrait ? 1.18 : 1
+      const switchSize = portrait ? 1.16 : 1
       place(profile, at(portrait ? 146 : 139, portrait ? 5 : 24, bodySize))
-      place(cut, at(portrait ? 146 : 385, portrait ? 237 : 60, sliceSize))
-      place(switchView, at(portrait ? 146 : 385, portrait ? 338 : 154, switchSize))
+      place(cut, at(portrait ? 146 : 385, portrait ? 243 : 60, sliceSize))
+      place(switchView, at(portrait ? 146 : 385, portrait ? 342 : 154, switchSize))
       for (const [node, k] of [
         [profile, bodySize],
         [cut, sliceSize],
@@ -188,6 +188,8 @@ export function createOperationScene(sheet: SVGSVGElement, stage: SVGSVGElement)
         node.style.setProperty('--label-size', type / k + 'px')
     }
     const state = cookingState(p)
+    switchView.classList.toggle('switching', p < 11 || (p >= 68 && p < 84))
+    profile.classList.toggle('sensing', p >= 68 && p < 84)
     const mode =
       p < 3
         ? 'ready'
