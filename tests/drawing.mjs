@@ -234,6 +234,16 @@ async function checkDrawing(mobile) {
   await drag(page, mobile, contact, { ...contact, y: contact.y + 100 })
   await checkAssemblyProgress(page, 76)
   await checkPotContact(page, 76)
+  await travel.fill('68')
+  await startPlaying()
+  await page.waitForTimeout(1100)
+  await use(play)
+  assert.ok(
+    (await progress()) > 68 && (await progress()) < 70,
+    'first contact should remain readable',
+  )
+  await page.waitForTimeout(160)
+  await shot('pause')
   await travel.fill('100')
   // Let the player finish on its own before testing replay and switching views mid-play.
   await travel.press('PageDown')

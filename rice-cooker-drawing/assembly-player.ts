@@ -1,7 +1,8 @@
 import './motion.css'
 import { createAssemblyScene } from './assembly-scene'
 
-const DURATION_MS = 34000
+// A short movement, like compressing the spring, still needs time to read.
+const CUE_DURATION_MS = 2700
 // Each stop has a destination and a start for the corresponding part of the animation.
 const STOPS: [number, string, number][] = [
   [0, '散件', 0],
@@ -15,24 +16,58 @@ const STOPS: [number, string, number][] = [
 // One sentence at a time. The number follows the bill of materials, not time.
 const CUES: [number, string, string, number[]][] = [
   [0, '十组零件', '点播放或拖动进度条，看零件怎样装成电饭煲。', []],
-  [3, '5　锅身组件', '同一个锅身，正面看像一只桶，从上面看是一个圆。', [5]],
+  [3, '5　锅身组件', '正面看，锅身两边是直线。从上面看，锅口是个圆。', [5]],
   [7, '4　侧把手', '两个把手装在锅身两侧。换个方向看，还是同一对把手。', [4]],
   [14, '10　开关组件', '正面能看见按键和指示灯。从上面看，只露出凸起的边。', [10]],
   [23, '9　底座组件', '底下的脚撑起锅身，上面的支架托住发热盘。', [9]],
   [27, '6　发热盘', '剖开看像两块，从上面看是一整圈。中间的孔留给谁？', [6]],
   [34, '8　外弹簧', '弹簧下端抵在支架上，上端用来托住感温头。', [8]],
-  [42, '7　中央温控器', '感温头从圆孔里露出来，比发热盘高一点。', [7]],
+  [42, '7　中央温控器', '顶端叫感温头。它从圆孔里伸出来，比发热盘高一点。', [7]],
   [51, '5 ＋ 9　锅身与底座', '想象从中间切开锅身。刚才装好的发热盘藏在底部。', [5, 9]],
-  [59, '3　内锅', '放下内锅时，锅底先碰到感温头，还是发热盘？', [3]],
-  [67.8, '3 ＋ 7　内锅与感温头', '锅底先碰到感温头，和两旁的发热盘还隔着一道缝。', [3, 7, 8]],
+  [59, '3　内锅', '内锅落下时，先碰到感温头，还是发热盘？', [3]],
+  [68, '3 ＋ 7　内锅与感温头', '先碰到感温头。看两边，锅底和发热盘还隔着一道缝。', [3, 7, 8]],
   [70, '8　外弹簧', '锅底压下感温头，弹簧缩短，下端仍抵在支架上。', [3, 7, 8]],
-  [75.7, '3 ＋ 6　内锅与发热盘', '锅底贴住发热盘，弹簧把感温头顶在锅底上。', [3, 6]],
+  [76, '3 ＋ 6　内锅与发热盘', '锅底贴住发热盘。上下拖动内锅，看弹簧怎么伸缩。', [3, 6]],
   [78, '1　锅盖提手', '提手固定在盖子上，中间留出的空隙刚好能伸进手指。', [1]],
   [83, '2　锅盖', '锅盖搭在内锅边沿。从上面看，提手旁的小孔用来排出蒸汽。', [1, 2]],
   [90, '同一台电饭煲', '想象沿两个 A 之间的橙线竖直切开，就得到剖视图。', []],
   [94, '4　同一对侧把手', '看橙色的把手。在哪幅图里能看到里面的螺钉？', [4]],
   [98, '4　同一对侧把手', '正面和上面能看清把手的外形，剖开看才能找到固定它的螺钉。', [4]],
 ]
+
+// Keep manual scrubbing in drawing coordinates. Map only automatic playback
+// to a reading clock, including when resuming halfway through a movement.
+function cueAt(progress: number) {
+  const next = CUES.findIndex(([at]) => at > progress)
+  return (next < 0 ? CUES.length : next) - 1
+}
+function progressAtTime(elapsed: number) {
+  const cue = Math.max(0, elapsed) / CUE_DURATION_MS
+  const index = Math.floor(cue)
+  if (index >= CUES.length) return 100
+  const start = CUES[index][0]
+  const end = CUES[index + 1]?.[0] ?? 100
+  return start + (end - start) * (cue - index)
+}
+function timeAtProgress(progress: number) {
+  const index = cueAt(progress)
+  const start = CUES[index][0]
+  const end = CUES[index + 1]?.[0] ?? 100
+  return (index + (progress - start) / (end - start)) * CUE_DURATION_MS
+}
+
+// Chrome may suppress a synthetic click immediately after a drag on a touch screen.
+// Use one activation per tap, retaining ordinary clicks for mouse and keyboard input.
+export function handleDrawingButton(button: HTMLElement, action: () => void) {
+  button.onpointerup = (e) => {
+    if (e.pointerType !== 'touch' || !e.isPrimary) return
+    if (button.contains(document.elementFromPoint(e.clientX, e.clientY))) action()
+  }
+  button.onclick = (e) => {
+    if (e.pointerType !== 'touch') action()
+  }
+}
+
 export function attachAssembly(sheet: SVGSVGElement) {
   const root = document.getElementById('motion')!
   const svg = document.querySelector<SVGSVGElement>('#moving-drawing')!
@@ -52,18 +87,10 @@ export function attachAssembly(sheet: SVGSVGElement) {
     button.textContent = label
     button.dataset.at = String(at)
     button.style.setProperty('--stop', 'calc(' + at + '% + ' + (10 - at * 0.2) + 'px)')
-    const jump = () => {
+    handleDrawingButton(button, () => {
       pause()
       seek(at)
-    }
-    // Chrome can suppress the synthetic click just after a touch drag on the drawing.
-    button.onpointerup = (e) => {
-      if (e.pointerType !== 'touch') return
-      if (button.contains(document.elementFromPoint(e.clientX, e.clientY))) jump()
-    }
-    button.onclick = (e) => {
-      if (e.pointerType !== 'touch') jump()
-    }
+    })
     document.getElementById('assembly-stops')!.append(button)
     return button
   })
@@ -75,11 +102,10 @@ export function attachAssembly(sheet: SVGSVGElement) {
   }
   function refresh() {
     const p = range.valueAsNumber
-    const [, name, caption, activeParts] = CUES.filter(([at]) => at <= p).at(-1)!
+    const [, name, caption, activeParts] = CUES[cueAt(p)]
     let message = caption
-    if (p < previous && p >= 70 && p < 75.7)
-      message = '提起内锅，弹簧伸长，感温头跟着锅底向上移动。'
-    if (p < previous && p >= 59 && p < 67.8) message = '锅底离开了感温头，弹簧不再伸长。'
+    if (p < previous && p >= 70 && p < 76) message = '提起内锅，弹簧伸长，感温头跟着锅底向上移动。'
+    if (p < previous && p >= 59 && p < 68) message = '锅底离开了感温头，弹簧不再伸长。'
     if (previous === p && root.dataset.progress === String(p)) message = tip.textContent!
     previous = p
     draw(p, activeParts)
@@ -105,11 +131,11 @@ export function attachAssembly(sheet: SVGSVGElement) {
   }
   function tick(now: number) {
     if (!running) return
-    seek(((now - startTime) * 100) / DURATION_MS)
+    seek(progressAtTime(now - startTime))
     if (range.valueAsNumber >= 100) pause()
     else frame = requestAnimationFrame(tick)
   }
-  play.onclick = () => {
+  handleDrawingButton(play, () => {
     if (running) {
       pause()
       return
@@ -117,9 +143,9 @@ export function attachAssembly(sheet: SVGSVGElement) {
     if (range.valueAsNumber >= 100) seek(0)
     running = true
     updateAction()
-    startTime = performance.now() - (range.valueAsNumber * DURATION_MS) / 100
+    startTime = performance.now() - timeAtProgress(range.valueAsNumber)
     frame = requestAnimationFrame(tick)
-  }
+  })
   range.onpointerdown = pause
   range.oninput = () => {
     pause()

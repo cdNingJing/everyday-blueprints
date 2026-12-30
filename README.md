@@ -2,7 +2,7 @@
 
 首页保留四件物品。点物品进入整机视图，再切换「观察」或「拆解」。[线上图鉴](https://everyday-blueprints.netlify.app/)与本地开发版的内容可能不同。
 
-电饭煲下方另有「二维工程图」。在[本地动态剖面](http://127.0.0.1:5186/rice-cooker-drawing/)中上下拖动内锅，或拖动底部滑杆，比较锅底接触感温头和贴合发热盘的两个位置。切到「完整图纸」可以按序号找到同一零件。
+点首页电饭煲下方的「二维工程图」，打开[本地装配动画](http://127.0.0.1:5186/rice-cooker-drawing/)。从十组散件开始播放，可暂停、横拖图面或点进度条下方的中文名称。点「内锅」后上下拖动，对比碰到感温头和贴合发热盘的两个位置。切到「完整图纸」点 1 号，比较锅盖提手在主视图、俯视图和剖视图中的轮廓。切回动画时停在离开的位置。
 
 ![万物图纸首页](docs/gallery.png)
 
@@ -45,7 +45,8 @@ pnpm test
 ### 电饭煲二维图
 
 - `rice-cooker-drawing/` 独立运行，不加载 Three.js。图纸以毫米为坐标单位。修改 `tools/cooker-drawing.mjs` 或 `rice-cooker-drawing/pot-geometry.ts` 后运行 `pnpm drawing` 更新[装配图 SVG](rice-cooker-drawing/assembly.svg)。
-- 动态剖面复用装配图的零件轮廓。感温头由外弹簧支承，碰到内锅后随锅底下移，弹簧下端固定。参考[磁钢限温器安装结构](https://patents.google.com/patent/CN204445311U/en)和[中央温控器、外弹簧与铸造发热盘零件表](https://www.partstown.com/modelManual/PAN-SRGA321FH_sm.pdf?v=1670975718320#page=14)。演示只表达机械接触。滑杆后段展开了压缩行程，刻度不代表经过的时间或真实距离。
+- `assembly-ink.ts` 从同一张装配图提取轮廓，`assembly-scene.ts` 在画面中定位并放大零件，`assembly-player.ts` 按明细栏编号同步播放、拖动和文字。十组零件按观察顺序组合，示意中省略了布线、连杆与部分紧固过程。
+- 感温头由外弹簧支承，碰到内锅后随锅底下移，弹簧下端固定。参考[磁钢限温器安装结构](https://patents.google.com/patent/CN204445311U/en)和[中央温控器、外弹簧与铸造发热盘零件表](https://www.partstown.com/modelManual/PAN-SRGA321FH_sm.pdf?v=1670975718320#page=14)。演示只表达机械接触。进度条按装配位置划分。自动播放给每段说明约 2.7 秒，接触行程经过放大，不能据此推算真实速度或位移。
 - A3 横向图幅，主图 1∶2，局部图 2∶1。制图参考 [GB/T 4457.4 图线](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=5B789BF5B537CF6F89B5D743DA71D883)、[GB/T 4458.6 剖视图](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=98FC4489987C8309C89CC2816AFFCE9C)和 [GB/T 4458.4 尺寸注法](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=08588A5F3FE19F16B9EE8D5D87E064D5)。标题栏、限位结构及明细栏已简化，尺寸与行程是教学设计值，不能作为生产依据。
 
 ## 结构依据与边界

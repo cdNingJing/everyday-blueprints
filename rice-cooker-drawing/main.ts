@@ -1,4 +1,4 @@
-import { attachAssembly } from './assembly-player'
+import { attachAssembly, handleDrawingButton } from './assembly-player'
 import { BACK_ICON } from '../src/navigation-icons'
 import sheet from './assembly.svg?raw'
 import { attachPaperViewport } from './paper-viewport'
@@ -152,5 +152,5 @@ function setSheetVisible(visible: boolean) {
   toSheet.setAttribute('aria-pressed', String(visible))
   toMotion.setAttribute('aria-pressed', String(!visible))
 }
-toMotion.onclick = () => setSheetVisible(false)
-toSheet.onclick = () => setSheetVisible(true)
+handleDrawingButton(toMotion, () => setSheetVisible(false))
+handleDrawingButton(toSheet, () => setSheetVisible(true))
