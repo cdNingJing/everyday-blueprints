@@ -32,7 +32,7 @@ async function drag(page, mobile, from, to) {
   await session.detach()
 }
 
-async function checkAssemblyProgress(page, expected) {
+async function checkMotionProgress(page, expected) {
   assert.equal(Number(await page.locator('#travel').inputValue()), expected)
   assert.equal(Number(await page.locator('#motion').getAttribute('data-progress')), expected)
   assert.match(await page.locator('#motion-tip').innerText(), /\p{Script=Han}/u)
@@ -123,7 +123,7 @@ async function checkDrawing(mobile) {
       )
         problems.push('overflow')
       for (const button of document.querySelectorAll(
-        'a.btn,button,select,#board svg,#moving-drawing,#travel,#motion-tip',
+        'a.btn,button,select,#board svg,#drawing-area svg,#travel,#motion-part,#motion-tip',
       )) {
         const rect = button.getBoundingClientRect()
         if (!rect.width) continue
@@ -159,7 +159,7 @@ async function checkDrawing(mobile) {
   assert.equal(await board.isVisible(), false)
   assert.equal(await page.locator('#to-motion').getAttribute('aria-pressed'), 'true')
   await checkSize()
-  await checkAssemblyProgress(page, 0)
+  await checkMotionProgress(page, 0)
   await checkStartingPieces(page)
   await shot('loose')
 
@@ -177,7 +177,7 @@ async function checkDrawing(mobile) {
   assert.ok(paused > 0 && paused < 100)
   assert.match(await play.innerText(), /播放|继续/)
   await page.waitForTimeout(180)
-  await checkAssemblyProgress(page, paused)
+  await checkMotionProgress(page, paused)
 
   await travel.press('Home')
   const track = await travel.boundingBox()
@@ -185,7 +185,7 @@ async function checkDrawing(mobile) {
   await drag(page, mobile, start, { ...start, x: track.x + track.width / 2 })
   const partial = await progress()
   assert.ok(partial > 40 && partial < 60)
-  await checkAssemblyProgress(page, partial)
+  await checkMotionProgress(page, partial)
   const stage = await drawing.boundingBox()
   const origin = { x: stage.x + stage.width * 0.35, y: stage.y + stage.height / 2 }
   await drag(page, mobile, origin, { ...origin, x: origin.x + stage.width * 0.15 })
@@ -198,12 +198,12 @@ async function checkDrawing(mobile) {
   )
   for (const stop of await stops.all()) {
     await use(stop)
-    await checkAssemblyProgress(page, Number(await stop.getAttribute('data-at')))
+    await checkMotionProgress(page, Number(await stop.getAttribute('data-at')))
     assert.equal(await stop.getAttribute('aria-current'), 'step')
   }
   for (const at of [11, 20, 31, 40, 48, 58, 68, 73, 76, 88, 92, 100]) {
     await travel.fill(String(at))
-    await checkAssemblyProgress(page, at)
+    await checkMotionProgress(page, at)
     await checkSize()
     if ([68, 73, 76].includes(at)) await checkPotContact(page, at)
     await shot('assembly-' + at)
@@ -229,15 +229,15 @@ async function checkDrawing(mobile) {
   let previousBottom = -Infinity
   for (const at of [63.6, 63.9, 64, 64.03, 64.06, 64.3, 64.6, 65]) {
     await travel.fill(String(at))
-    await checkAssemblyProgress(page, at)
+    await checkMotionProgress(page, at)
     const bottom = await pan.evaluate((node) => node.getBoundingClientRect().bottom)
     assert.ok(bottom > previousBottom, 'pot must descend continuously at ' + at)
     previousBottom = bottom
   }
   await travel.press('ArrowRight')
-  await checkAssemblyProgress(page, 65.1)
+  await checkMotionProgress(page, 65.1)
   await travel.press('ArrowLeft')
-  await checkAssemblyProgress(page, 65)
+  await checkMotionProgress(page, 65)
   await travel.fill('76')
   const contact = {
     x: stage.x + stage.width * (mobile ? 0.5 : 0.24),
@@ -247,7 +247,7 @@ async function checkDrawing(mobile) {
   assert.ok((await progress()) < 68)
   assert.match(await page.locator('#motion-tip').innerText(), /离开/)
   await drag(page, mobile, contact, { ...contact, y: contact.y + 100 })
-  await checkAssemblyProgress(page, 76)
+  await checkMotionProgress(page, 76)
   await checkPotContact(page, 76)
   await travel.fill('68')
   await drag(page, mobile, contact, { ...contact, y: contact.y + 11 })
@@ -273,7 +273,7 @@ async function checkDrawing(mobile) {
     undefined,
     { timeout: 12000 },
   )
-  await checkAssemblyProgress(page, 100)
+  await checkMotionProgress(page, 100)
   await startPlaying()
   assert.ok((await progress()) < 100)
   await use(page.locator('#to-sheet'))
@@ -379,7 +379,7 @@ async function checkDrawing(mobile) {
   await use(page.locator('#to-motion'))
   await motion.waitFor()
   await page.waitForTimeout(180)
-  await checkAssemblyProgress(page, saved)
+  await checkMotionProgress(page, saved)
   assert.match(await play.innerText(), /播放|继续/)
   if (mobile) {
     for (const [width, height] of [
@@ -400,7 +400,97 @@ async function checkDrawing(mobile) {
       await pick('section')
       await checkSize()
       await use(page.locator('#to-motion'))
-      await checkAssemblyProgress(page, 100)
+      await checkMotionProgress(page, 100)
+    }
+  }
+  // Both animations use the same transport, but each must restore its own position.
+  if (mobile) await page.setViewportSize({ width: 390, height: 844 })
+  await travel.fill('48')
+  const operation = page.locator('#working-drawing')
+  const crossSection = operation.locator('g[data-role="cross-section"]')
+  const thermostat = operation.locator('g[data-role="thermostat"]')
+  const switchMode = async (mode) => {
+    await use(page.locator('#to-' + mode))
+    assert.equal(
+      await page.locator('.modes [aria-pressed="true"]').getAttribute('id'),
+      'to-' + mode,
+    )
+    assert.equal(await sheet.isVisible(), mode === 'sheet')
+    assert.equal(await drawing.isVisible(), mode === 'motion')
+    assert.equal(await operation.isVisible(), mode === 'operation')
+  }
+  await switchMode('operation')
+  await checkMotionProgress(page, 0)
+  assert.match(await play.innerText(), /播放/)
+  await startPlaying()
+  await use(play)
+  const operationPause = await progress()
+  assert.ok(operationPause > 0 && operationPause < 100)
+  await page.waitForTimeout(180)
+  await checkMotionProgress(page, operationPause)
+  assert.match(await play.innerText(), /播放|继续/)
+
+  await travel.press('Home')
+  const rail = await travel.boundingBox()
+  const railStart = { x: rail.x + 10, y: rail.y + rail.height / 2 }
+  await drag(page, mobile, railStart, { ...railStart, x: rail.x + rail.width / 2 })
+  const halfway = await progress()
+  assert.ok(halfway > 40 && halfway < 60)
+  await checkMotionProgress(page, halfway)
+  const scene = await operation.boundingBox()
+  const middle = { x: scene.x + scene.width / 2, y: scene.y + scene.height / 2 }
+  await drag(page, mobile, middle, { ...middle, x: middle.x - scene.width * 0.18 })
+  assert.ok((await progress()) < halfway)
+
+  const stages = [
+    [0, 'ready'],
+    [17, 'cook'],
+    [38, 'boil'],
+    [58, 'absorb'],
+    [80, 'release'],
+    [100, 'warm'],
+  ]
+  assert.deepEqual(
+    await stops.evaluateAll((items) => items.map((item) => Number(item.dataset.at))),
+    stages.map(([at]) => at),
+  )
+  for (const [at, state] of stages) {
+    const stop = page.locator('#assembly-stops button[data-at="' + at + '"]')
+    await use(stop)
+    await checkMotionProgress(page, at)
+    assert.equal(await stop.getAttribute('aria-current'), 'step')
+    assert.equal(await operation.getAttribute('data-state'), state)
+    assert.match(await page.locator('#motion-part').innerText(), /\p{Script=Han}/u)
+    assert.ok(await crossSection.isVisible())
+    if (state === 'release') assert.ok(await thermostat.isVisible())
+    await checkSize()
+    await shot('operation-' + at)
+  }
+  assert.match(await play.innerText(), /重播/)
+  await startPlaying()
+  await switchMode('sheet')
+  const savedOperation = await progress()
+  assert.ok(savedOperation > 0 && savedOperation < 100)
+  assert.equal(await parts.inputValue(), '7')
+  assert.equal(await board.getAttribute('data-view'), 'section')
+  await switchMode('motion')
+  await checkMotionProgress(page, 48)
+  await switchMode('operation')
+  await page.waitForTimeout(180)
+  await checkMotionProgress(page, savedOperation)
+  assert.match(await play.innerText(), /播放|继续/)
+  if (mobile) {
+    for (const [width, height] of [
+      [320, 568],
+      [568, 320],
+      [768, 1024],
+    ]) {
+      await page.setViewportSize({ width, height })
+      for (const at of [0, 38, 80, 100]) {
+        await travel.fill(String(at))
+        await checkSize()
+        await shot('operation-' + width + '-' + at)
+      }
     }
   }
   await use(page.locator('#home'))

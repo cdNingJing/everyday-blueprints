@@ -40,13 +40,17 @@ export function caption(parent: SVGElement, content: string, kind = 'view-name')
   return g
 }
 
-export function copyDrawingDefinitions(sheet: SVGSVGElement, stage: SVGSVGElement) {
+export function copyDrawingDefinitions(
+  sheet: SVGSVGElement,
+  stage: SVGSVGElement,
+  prefix = 'live-',
+) {
   const defs = stage.querySelector('defs')!
   // The sheet is hidden during playback. Chrome needs local paint servers for both
   // hatch colours and the tips of dimension lines.
   for (const source of sheet.querySelectorAll('defs pattern,defs marker')) {
     const copy = source.cloneNode(true) as SVGElement
-    copy.id = 'live-' + source.id
+    copy.id = prefix + source.id
     if (source.tagName === 'pattern' && !source.id.startsWith('active-'))
       copy.querySelector('path')!.setAttribute('stroke', '#50677a')
     defs.append(copy)
@@ -56,10 +60,10 @@ export function copyDrawingDefinitions(sheet: SVGSVGElement, stage: SVGSVGElemen
   )) {
     for (const key of ['fill', 'marker-start', 'marker-end']) {
       const value = shape.getAttribute(key)
-      if (value?.startsWith('url(#')) shape.setAttribute(key, value.replace('#', '#live-'))
+      if (value?.startsWith('url(#')) shape.setAttribute(key, value.replace('#', '#' + prefix))
     }
     const tint = shape.style.getPropertyValue('--highlight')
-    if (tint) shape.style.setProperty('--highlight', tint.replace('#', '#live-'))
+    if (tint) shape.style.setProperty('--highlight', tint.replace('#', '#' + prefix))
   }
 }
 

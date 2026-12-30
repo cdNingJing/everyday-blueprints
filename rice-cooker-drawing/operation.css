@@ -1,0 +1,136 @@
+#working-drawing {
+  --ink: #263b49;
+  --metal: #dee7e9;
+  --aqua: #88c8dc;
+  --warm: #d55221;
+}
+#working-drawing text {
+  font-size: var(--label-size);
+  font-weight: 550;
+  fill: var(--ink);
+}
+#working-drawing .guide path {
+  fill: none;
+  stroke: #506470;
+  stroke-width: 0.36;
+}
+#working-drawing .guide circle {
+  fill: var(--ink);
+  stroke: none;
+}
+#working-drawing .figure-title {
+  fill: #526271;
+}
+#working-drawing .cut-position path {
+  stroke: #1a6676;
+  stroke-width: 0.28;
+  stroke-dasharray: 6 1.4 0.6 1.4;
+}
+#working-drawing .cut-position path + path {
+  stroke-width: 0.82;
+  stroke-dasharray: none;
+}
+#working-drawing .cut-position text {
+  fill: #1a6676;
+  font-weight: 650;
+}
+#working-drawing .hot-plate {
+  stroke: var(--warm);
+  stroke-width: 1;
+  fill: var(--warm);
+}
+#working-drawing .hot-floor path {
+  stroke: #ee7639;
+  stroke-width: 1.14;
+}
+#working-drawing .water,
+#working-drawing .slice-water {
+  fill: #afe1ed;
+}
+#working-drawing .waterline {
+  fill: none;
+  stroke: #378da3;
+  stroke-width: 0.45;
+}
+#working-drawing .rice path {
+  fill: #fff9e7;
+  stroke: #96764f;
+  stroke-width: 0.21;
+}
+#working-drawing .bubbles {
+  fill: #fafdff;
+  fill-opacity: 0.8;
+  stroke: #4596ac;
+  stroke-width: 0.26;
+}
+#working-drawing .vapour {
+  stroke: #6294a1;
+  stroke-linecap: round;
+  stroke-width: 0.64;
+  fill: none;
+}
+#working-drawing .transverse .shell-ring {
+  stroke: #304b5c;
+  stroke-width: 1.3;
+}
+#working-drawing .transverse .lining-ring {
+  stroke: #6d8492;
+  stroke-width: 1;
+}
+#working-drawing .transverse .pot-ring {
+  stroke: #304b5c;
+  stroke-width: 1.65;
+}
+#working-drawing .slice-rice {
+  fill: #eedbb4;
+}
+#working-drawing .mechanism {
+  stroke: var(--ink);
+  stroke-width: 0.58;
+  stroke-linejoin: round;
+}
+#working-drawing .mechanism .pot-base {
+  fill: url(#work-h1);
+}
+#working-drawing .case,
+#working-drawing .fulcrum {
+  fill: url(#work-h2);
+}
+#working-drawing .cap,
+#working-drawing .stem,
+#working-drawing .carrier,
+#working-drawing .lever {
+  fill: var(--metal);
+}
+#working-drawing .magnet {
+  fill: #60b8b5;
+}
+#working-drawing .key {
+  fill: #f4f6f6;
+}
+#working-drawing .mechanism circle {
+  fill: white;
+}
+#working-drawing .mechanism .pin {
+  fill: var(--ink);
+}
+#working-drawing[data-power='cook'] .cook-lamp {
+  fill: #e55723;
+  stroke: #a33815;
+}
+#working-drawing[data-power='warm'] .warm-lamp {
+  fill: #e6a127;
+  stroke: #b67517;
+}
+#working-drawing[data-power='cook'] .cook-lamp + text {
+  fill: #b0401b;
+}
+#working-drawing[data-power='warm'] .warm-lamp + text {
+  fill: #925400;
+}
+#working-drawing[data-power='cook'] .key {
+  fill: #ffd8bd;
+}
+#working-drawing .mechanism .guide circle {
+  fill: var(--ink);
+}

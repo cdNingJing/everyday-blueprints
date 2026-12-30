@@ -1,4 +1,4 @@
-import { attachAssembly, handleDrawingButton } from './assembly-player'
+import { attachDrawingPlayer, handleDrawingButton } from './assembly-player'
 import { BACK_ICON } from '../src/navigation-icons'
 import sheet from './assembly.svg?raw'
 import { attachPaperViewport } from './paper-viewport'
@@ -141,16 +141,18 @@ new ResizeObserver(() => {
 showView('all')
 const motion = document.getElementById('motion')!
 const sheetReader = document.getElementById('sheet-reader')!
-const toMotion = document.getElementById('to-motion')!
-const toSheet = document.getElementById('to-sheet')!
-const assembly = attachAssembly(svg)
-function setSheetVisible(visible: boolean) {
-  if (visible) assembly.pause()
-  motion.hidden = visible
-  sheetReader.hidden = !visible
-  if (!visible) assembly.refresh()
-  toSheet.setAttribute('aria-pressed', String(visible))
-  toMotion.setAttribute('aria-pressed', String(!visible))
+const player = attachDrawingPlayer(svg)
+const modes = ['motion', 'sheet', 'operation'] as const
+for (const mode of modes) {
+  const button = document.getElementById('to-' + mode)!
+  handleDrawingButton(button, () => {
+    if (button.getAttribute('aria-pressed') === 'true') return
+    player.pause()
+    motion.hidden = mode === 'sheet'
+    sheetReader.hidden = mode !== 'sheet'
+    if (mode !== 'sheet') player.show(mode)
+    for (const name of modes) {
+      document.getElementById('to-' + name)!.setAttribute('aria-pressed', String(name === mode))
+    }
+  })
 }
-handleDrawingButton(toMotion, () => setSheetVisible(false))
-handleDrawingButton(toSheet, () => setSheetVisible(true))
