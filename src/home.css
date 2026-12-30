@@ -77,31 +77,71 @@ main.wrap {
   align-items: center;
   padding-bottom: 4vh;
 }
+.brand img {
+  object-fit: contain;
+}
 #objects {
+  --rule: #c6ced1;
+  --gap: clamp(44px, 8svh, 104px);
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(100%, 1220px);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: min(100%, 1360px);
   justify-self: center;
-  row-gap: clamp(32px, 6.5vh, 95px);
+  row-gap: var(--gap);
 }
 .specimen {
+  position: relative;
   display: grid;
+  grid-column: span 2;
   text-decoration: none;
   justify-items: center;
-  gap: clamp(14px, 2.6vh, 34px);
+  gap: clamp(14px, 2.6svh, 34px);
   color: inherit;
   outline-offset: 6px;
 }
+.specimen:nth-child(n + 4) {
+  grid-column: span 3;
+}
+/* Anchor each horizontal rule to the following grid row, even when its height changes. */
+#objects::before,
+#objects::after,
+.specimen::before {
+  position: absolute;
+  background: var(--rule);
+  pointer-events: none;
+}
+#objects::before,
+#objects::after {
+  grid-column: 1/-1;
+  inset: calc(-0.5 * var(--gap)) 0 auto;
+  height: 1px;
+}
+#objects::before {
+  content: '';
+  grid-row: 2;
+}
+.specimen::before {
+  content: '';
+  inset: 4% auto 4% 0;
+  width: 1px;
+}
+.specimen:is(:first-child, :nth-child(4))::before {
+  display: none;
+}
 .specimen img {
   width: 100%;
-  height: clamp(175px, 30vh, 390px);
+  height: clamp(138px, min(29svh, 19vw), 390px);
   object-fit: contain;
 }
 .specimen[data-id='cube'] img {
-  padding-block: 1.6vh;
+  padding-block: 1.6svh;
 }
 .specimen[data-id='rice-cooker'] img {
-  padding-block: 2vh;
+  padding-block: 2svh;
+}
+.specimen[data-id='logo'] img {
+  padding: 2.6svh 5%;
 }
 .specimen h2 {
   margin: 0;
@@ -123,7 +163,7 @@ main.wrap {
 .btn-link:hover {
   color: var(--accent);
 }
-@media (max-width: 720px) {
+@media (max-width: 840px) {
   :root {
     --inset: 18px;
   }
@@ -132,7 +172,8 @@ main.wrap {
     gap: 7px;
   }
   .brand img {
-    width: 25px;
+    width: 47px;
+    height: 32px;
   }
   .brand small {
     font-size: 7.5px;
@@ -145,31 +186,85 @@ main.wrap {
     font-size: 13px;
     gap: 4px;
   }
-  .specimen img {
-    height: min(42vw, 28vh);
-    object-fit: cover;
-  }
-  #objects {
-    column-gap: 16px;
-    row-gap: 8vh;
-  }
-  main.wrap {
-    padding-bottom: 6vh;
-  }
-  .specimen[data-id='cube'] img {
-    object-fit: contain;
-    padding-block: 2vw;
-  }
-  .specimen[data-id='rice-cooker'] img {
-    object-fit: contain;
-    padding-block: 1vw;
-  }
   .specimen h2 {
     font-size: 16px;
     gap: 2px;
   }
 }
+@media (max-width: 539px), (max-aspect-ratio: 1/1) {
+  #objects {
+    --gap: clamp(36px, 6svh, 68px);
+    --column-gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--column-gap);
+  }
+  .specimen:nth-child(n) {
+    grid-column: span 1;
+    gap: clamp(6px, 1.4svh, 18px);
+  }
+  #objects::after {
+    content: '';
+    grid-row: 3;
+  }
+  .specimen:nth-child(odd)::before {
+    display: none;
+  }
+  .specimen:nth-child(even)::before {
+    display: block;
+    left: calc(-0.5 * var(--column-gap));
+  }
+  .specimen[data-id='logo'] {
+    grid-column: 1/-1;
+  }
+  .specimen img {
+    height: min(40vw, 20svh);
+  }
+  .specimen[data-id='logo'] img {
+    height: min(31vw, 16svh);
+    padding: 0;
+  }
+  .site-header .wrap {
+    min-height: clamp(66px, 10svh, 93px);
+  }
+  main.wrap {
+    padding-bottom: 4svh;
+  }
+  .specimen[data-id='cube'] img {
+    padding-block: 2vw;
+  }
+  .specimen[data-id='rice-cooker'] img {
+    padding-block: 1vw;
+  }
+}
+@media (max-width: 660px) and (max-aspect-ratio: 3/5) {
+  .specimen:is([data-id='mouse'], [data-id='fan']) img {
+    object-fit: cover;
+  }
+}
+@media (min-width: 540px) and (max-height: 525px) {
+  .site-header .wrap {
+    min-height: 56px;
+  }
+  main.wrap {
+    padding-bottom: 2svh;
+  }
+  #objects {
+    --gap: 6svh;
+  }
+  .specimen {
+    gap: 1.6svh;
+  }
+  .specimen img {
+    height: 28svh;
+  }
+}
 @media (max-width: 360px) {
+  .brand img {
+    width: 36px;
+  }
+  .brand {
+    gap: 5px;
+  }
   .actions i {
     display: none;
   }

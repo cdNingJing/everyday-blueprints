@@ -39,7 +39,7 @@
 
 ## 中文按钮与电饭煲装配图
 
-- 首页和四个展品的图标控件增加可见中文。[手机上的鼠标](drawing/controls.png)可以直接辨认播放、复位、全屏。电饭煲原模型入口保留，在[目录](../gallery.png)中另开二维工程图。
+- 首页和四个展品的图标控件增加可见中文。[手机上的鼠标](drawing/controls.png)可以直接辨认播放、复位、全屏。电饭煲原模型入口保留，在[目录](flat/old-home.png)中另开二维工程图。
 - [初稿](drawing/draft.png)的名称压到剖面线上。[整图](drawing/sheet.png)把名称移到轮廓外，取样圆与放大图共用取样半径。修正了[选择内锅时锅盖也着色](drawing/pan-first.png)的问题，现在[俯视图只标出外露的锅沿](drawing/pan.png)。
 - [手机初稿](drawing/mobile-first.png)只能对照静态位置。去掉附加工具后直接在剖面里拖动内锅。左图和放大图共用一组位移，弹簧两端分别跟随感温头和固定支承。
 - [首次联动](drawing/contact-first.png)中，关闭原图会使剖面线丢失，[窄屏文字](drawing/small-first.png)也太小。动态视图改用独立的剖面线定义，标注按实际显示比例调整。对照[提起](drawing/mobile.png)、[刚接触](drawing/contact.png)、[落座](drawing/seated.png)。
@@ -77,7 +77,7 @@
 
 ### 根据实际画面调整
 
-- [首页](../gallery.png)与[窄屏目录](flat/gallery-mobile.png)分别控制插图的显示比例。魔方把转角移到旋转范围外，标记线跟着蓝白棱块走。对照[桌面半程](flat/cube-half-1280.png)和[窄屏半程](flat/cube-half-390.png)，两幅图都能追踪到圆点。
+- [首页](identity/before.png)与[窄屏目录](flat/gallery-mobile.png)分别控制插图的显示比例。魔方把转角移到旋转范围外，标记线跟着蓝白棱块走。对照[桌面半程](flat/cube-half-1280.png)和[窄屏半程](flat/cube-half-390.png)，两幅图都能追踪到圆点。
 - [装配过程](flat/cube-motion-middle-mobile.png)突出当前零件的引线和名称，时间轴在零件开始移动时标记对应阶段。[完整图纸](flat/cube-sheet-full.png)为同一类部件标注整机数量。窄屏标注移出轮廓，隔离原有局部图的字号规则，点选[弹簧](flat/cube-spring-390.png)能看到剖面内的四处对应位置。
 - Chrome 关闭 WebGL 后从首页进入四个物品。覆盖桌面、模拟触屏和横竖屏切换。播放到结尾并重播三件新图纸的六段动画，逐项选中 7、24、9 类零件。复验电饭煲装配和温控。魔方额外核对镜头内装配的先后、45° 红蓝投影等宽、90° 对齐、下两排固定以及反向复位。
 - 本轮没有实机手机和实物标定。魔方分离路径仅帮助识别零件，切面沿中间层，八个角块都在切面之外。鼠标省略通信时序，台扇省略摇头减速机构，气流示意不表示测量数据。
@@ -89,3 +89,10 @@
 - 修订后对照[散件](fan/loose.png)、[叶轮入轴](fan/wheel.png)与[整机](fan/fitted.png)。装配中段在空白区域放大配合关系，[窄屏](fan/mobile.png)把它放在整机下方。完整图纸内点选[转轴与横销](fan/pin.png)，对照转轴和固定套筒之间的间隙。可独立查看[总装配图 SVG](fan/assembly.svg)与[窄屏图纸](fan/sheet-phone.png)。
 - 运行时比对[整机与连杆](fan/running.png)和[窄屏摆动位置](fan/swing.png)。调整标注后，连杆支点、抽钮与转动的机头能同时看清。Chrome 桌面和模拟触屏复验了播放、暂停、拖动、重播与视图切换。桌面自动检查 17 个零件、三片叶的实际轮廓、网罩合拢、转动和停转、支座位置及连杆长度。
 - 未取得原厂制造图，尺寸、内部零件轮廓和减速机构为教学复原。未做实物拆测、气动仿真或真机手机测试。详见[技术说明](../../README.md)。
+
+## 鹤望兰标志与首页分隔线
+
+- [原首页](identity/before.png)有四件物品。第五个案例沿用所提供的鹤望兰动画。把[完整标志和简化版放在两种底色上对照](identity/icons.png)，每行左侧是简化版。16 像素时省去细蕊和瓣内刻线，保留蓝色苞片和上方三片亮瓣。
+- [桌面首页](../gallery.png)分两排展示五个案例。[手机竖屏](identity/gallery-mobile.png)的第五个案例独占一行。分隔线只在首页案例之间出现。[横屏初版](identity/initial-landscape.png)沿用竖屏的三排，最后一项需要滚动。改用[两排布局](identity/landscape.png)后，740 × 360 下可同时看到五个入口。
+- 原动画的 SVG 类名与 Bootstrap 高亮样式冲突，改用独立类名后背景恢复。Chrome 对照[线稿](identity/logo-sketch.png)和[完成稿](identity/logo-complete.png)，在四种配色、两种背景下，分别比较原文件和接入版在 0%、8.6%、40%、56%、71%、85%、92%、100% 的可见 SVG 元素与样式，64 组一致。
+- Chrome 在 12 种视口下检查首页，使用桌面和模拟触屏检查五个入口、浏览器图标及播放控件。未使用实体手机。

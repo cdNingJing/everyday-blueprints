@@ -20,7 +20,7 @@ export default defineConfig({
   ],
   build: {
     rollupOptions: {
-      input: ['.', ...exhibits, 'rice-cooker-drawing'].map((folder) =>
+      input: ['.', ...exhibits, 'rice-cooker-drawing', 'logo'].map((folder) =>
         resolve(folder, 'index.html'),
       ),
     },

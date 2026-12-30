@@ -1,6 +1,6 @@
 # 万物图纸
 
-一本可以操作的二维工程图鉴。首页只保留三阶魔方、蓝牙鼠标、电饭煲和电风扇。[线上版本](https://everyday-blueprints.netlify.app/)可能与本地不同。
+一本可以操作的二维工程图鉴。首页收录三阶魔方、蓝牙鼠标、电饭煲和电风扇，还可以观看鹤望兰标志的绘制过程。[线上版本](https://everyday-blueprints.netlify.app/)可能与本地不同。
 
 ![万物图纸首页](docs/gallery.png)
 
@@ -12,6 +12,7 @@
 | [蓝牙鼠标](http://127.0.0.1:5186/mouse/) | 在图纸里找 5 号传感器和 12 号透镜。对比鼠标移动前后的两张桌面图像。 |
 | [电饭煲](http://127.0.0.1:5186/rice-cooker-drawing/) | 点「内锅」上下拖动，看锅底接触感温头。对比「沸腾」和「跳起」时的水量、磁铁和按键。 |
 | [电风扇](http://127.0.0.1:5186/fan/) | 对比两只锁母，找出靠横销转动的叶轮。再看偏心销如何通过连杆带动机头。 |
+| [鹤望兰标志](http://127.0.0.1:5186/logo/) | 拖动进度条，看圆弧怎样勾出花瓣。停在上色阶段，切换配色和背景。 |
 
 ## 本地启动
 
@@ -37,6 +38,7 @@ pnpm test
 - Vite 多页面构建，TypeScript、SVG、Bootstrap 5 和 Bootstrap Icons。入口见 `index.html` 和 `vite.config.mjs`。构建目录为 `dist/`。旧地址 `/rice-cooker/` 直接跳转到 `/rice-cooker-drawing/`。
 - `src/reader.html` 和 `src/plate.ts` 复用电饭煲图纸的界面与缩放逻辑。每件物品的 `plate.ts` 给出零件名称、图纸说明、每段字幕和停点。SVG 设置横向或竖向排版，按进度直接计算图元位置，正拖和倒拖在相同进度下得到同一画面。
 - `cube/mechanism.ts` 绘制剖面和色块。更新轮廓后可运行 `node tools/cube-cover.mjs` 生成首页封面。鼠标和风扇的封面分别在各自目录下的 `cover.svg`。
+- `logo/artwork.js` 沿用所提供的 `everyday-blueprints-logo-motion-15s.html` 的轮廓、配色和绘制顺序。运行 `node tools/logo.mjs` 从香槟珠光的浅色背景完成帧生成 `public/mark.svg`，用于首页页眉和封面。标签页使用单独简化的 `public/favicon.svg`。运行站点无需原始 HTML 文件。
 - `cube/turn.ts` 只用俯视、正视两幅平面图。俯视图的窄彩边提示侧面的颜色。顶层顺时针转动 θ 时，正面红色和蓝色的投影宽度分别是边长乘以 cos θ 和 sin θ。圆点为观察标记。
 - 图纸选取典型结构。装配时为方便看清配合关系，放大间隙并分组移动，有些路径会穿过实际限位面。动画时间、装配次序、尺寸和运动范围用于教学示意。请在屏幕上观察，勿照图拆装电器。
 - 修改图纸后请检查桌面和窄屏。详见[迭代记录](docs/iterations/README.md)。

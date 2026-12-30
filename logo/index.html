@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>鹤望兰标志 · 万物图纸</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <a id="home" href="/" class="btn btn-link">返回首页</a>
+        <h1>鹤望兰 · 几何与色彩</h1>
+        <div class="header-controls">
+          <select class="form-select" id="palette" aria-label="配色方案">
+            <option value="pearl">香槟珠光</option>
+            <option value="silver">冰川银蓝</option>
+            <option value="rose">玫瑰铜紫</option>
+            <option value="jade">翡翠月白</option>
+          </select>
+          <div class="theme btn-group" role="group" aria-label="预览主题">
+            <button class="btn" id="light" aria-pressed="false">浅色</button>
+            <button class="btn" id="dark" aria-pressed="true">深色</button>
+          </div>
+        </div>
+      </header>
+      <div class="stage">
+        <svg
+          class="logo-art"
+          viewBox="-35 -35 1680 1045"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="鹤望兰 · 圆弧重构与珠光色彩"
+        >
+          <g id="surfaces"></g>
+          <g id="guides"></g>
+          <g id="sketch"></g>
+        </svg>
+      </div>
+      <footer class="controls">
+        <button id="play" class="btn" aria-label="播放">播放</button>
+        <input
+          id="timeline"
+          disabled
+          class="form-range"
+          type="range"
+          min="0"
+          max="1000"
+          value="0"
+          aria-label="设计进度"
+        />
+        <button id="replay" class="btn" aria-label="重新播放">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4.5 10a7.7 7.7 0 1 1 1.7 7.2M4.5 4.8V10h5.2" /></svg
+          >重播
+        </button>
+      </footer>
+    </main>
+    <script type="module" src="./motion.js"></script>
+  </body>
+</html>

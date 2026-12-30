@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1 --port 5186",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "format": "prettier --write src tools tests index.html cube mouse fan rice-cooker rice-cooker-drawing",
+    "format": "prettier --write src tools tests index.html cube mouse fan rice-cooker rice-cooker-drawing logo",
     "test": "node tests/journey.mjs && node tests/drawing.mjs",
     "drawing": "node tools/cooker-drawing.mjs"
   },

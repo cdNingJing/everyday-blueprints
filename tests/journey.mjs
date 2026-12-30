@@ -15,6 +15,7 @@ const routes = {
   mouse: '/mouse/',
   'rice-cooker': '/rice-cooker-drawing/',
   fan: '/fan/',
+  logo: '/logo/',
 }
 const modes = ['motion', 'sheet', 'operation']
 const stage = 'svg#plate-stage, #plate-stage > svg'
@@ -88,7 +89,18 @@ async function checkLayout(page, gallery = false) {
   )
 }
 
+async function checkFavicon(page) {
+  const icon = page.locator('link[rel~="icon"]')
+  assert.equal(await icon.getAttribute('href'), '/favicon.svg', page.url())
+}
+
 async function checkDirectory(page) {
+  await checkFavicon(page)
+  await page.locator('link[rel~="icon"]').evaluate(async (icon) => {
+    const image = new Image()
+    image.src = icon.href
+    await image.decode()
+  })
   await page.locator('.specimen').first().waitFor()
   const items = await page
     .locator('.specimen')
@@ -96,11 +108,55 @@ async function checkDirectory(page) {
   assert.deepEqual(items, Object.entries(routes))
   const covers = page.locator('.specimen img')
   assert.equal(await covers.count(), items.length)
+  assert.equal(await page.locator('.specimen[data-id="logo"] img').getAttribute('src'), '/mark.svg')
   for (const cover of await covers.all()) {
     assert.match(await cover.getAttribute('src'), /\.svg(?:[?#]|$)/i)
     await cover.evaluate((image) => image.decode())
   }
   await checkLayout(page, true)
+}
+
+async function checkLogo(page, use, shot) {
+  const mark = page.locator('svg.logo-art')
+  await checkLayout(page)
+  const timeline = page.locator('#timeline')
+  const play = page.locator('#play')
+  const paint = mark.locator('#surfaces')
+  await mark.waitFor()
+  assert.equal(await page.locator('canvas').count(), 0)
+  await timeline.fill('400')
+  assert.ok(await mark.locator('#sketch path').count())
+  assert.equal(await paint.locator('path').count(), 0)
+  await shot('logo-sketch')
+  await use(play)
+  await page.waitForFunction(() => document.querySelector('#timeline').valueAsNumber > 400)
+  await use(play)
+  assert.equal(await play.getAttribute('aria-label'), '播放')
+
+  await timeline.fill('1000')
+  assert.ok(await paint.locator('path').count())
+  const colors = () =>
+    paint
+      .locator('stop')
+      .evaluateAll((stops) => stops.map((stop) => stop.getAttribute('stop-color')))
+  const pearl = await colors()
+  await shot('logo-complete')
+  await page.locator('#palette').selectOption('silver')
+  assert.notDeepEqual(await colors(), pearl)
+  for (const theme of ['light', 'dark']) {
+    const button = page.locator('#' + theme)
+    await use(button)
+    assert.equal(await button.getAttribute('aria-pressed'), 'true')
+    assert.equal(await page.locator('html').getAttribute('data-theme'), theme)
+    assert.equal(await timeline.inputValue(), '1000')
+  }
+  await use(page.locator('#replay'))
+  await page.waitForFunction(() => {
+    const progress = document.querySelector('#timeline').valueAsNumber
+    return progress > 0 && progress < 400
+  })
+  await use(page.locator('a[href="/"]'))
+  await page.locator('#objects').waitFor()
 }
 
 async function checkMode(page, mode) {
@@ -348,6 +404,21 @@ async function checkJourney(mobile) {
   await page.goto(url)
   await checkDirectory(page)
   await shot('gallery')
+  if (mobile) {
+    for (const [width, height] of [
+      [320, 568],
+      [568, 320],
+      [740, 360],
+    ]) {
+      await page.setViewportSize({ width, height })
+      const bottom = await page
+        .locator('[data-id="logo"]')
+        .evaluate((el) => el.getBoundingClientRect().bottom)
+      assert.ok(bottom <= height + 1, 'Last case outside the viewport at ' + width)
+      await checkLayout(page, true)
+    }
+    await page.setViewportSize(viewport)
+  }
   const about = page.locator('#about')
   await use(page.getByText('图鉴说明', { exact: true }))
   await use(about.getByRole('button', { name: '关闭' }))
@@ -357,7 +428,13 @@ async function checkJourney(mobile) {
     if (id === 'rice-cooker') continue // Covered by drawing.mjs.
     await use(page.locator('.specimen[data-id="' + id + '"]'))
     await page.waitForURL(new URL(route, url).href)
+    await checkFavicon(page)
     await page.evaluate(() => document.fonts.ready)
+    if (id === 'logo') {
+      await checkLogo(page, use, shot)
+      console.log(id, mobile ? 'touch' : 'desktop', 'OK')
+      continue
+    }
     const modeButton = (mode) => page.locator('#to-' + mode)
     const pickMode = async (mode) => {
       await use(modeButton(mode))
@@ -414,6 +491,7 @@ async function checkJourney(mobile) {
   await page.goto(new URL('/rice-cooker/', url).href)
   await page.waitForURL(new URL(routes['rice-cooker'], url).href)
   await page.locator('#moving-drawing').waitFor()
+  await checkFavicon(page)
   await checkLayout(page)
   await page.close()
 }

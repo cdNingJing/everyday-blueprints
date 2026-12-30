@@ -1,0 +1,179 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+[data-theme='dark'] {
+  --paper: #202124;
+  --ink: #edf0f2;
+  --line: #575b60;
+  --wire: #d8dadd;
+}
+[data-theme='light'] {
+  --paper: #e8e5e0;
+  --ink: #24272b;
+  --line: #b1ada7;
+  --wire: #30363c;
+}
+body {
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    14px/1.5 'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei UI',
+    sans-serif;
+}
+main {
+  height: 100svh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-width: 1300px;
+  margin: auto;
+  padding: clamp(12px, 3.5svh, 36px) clamp(16px, 5vw, 64px);
+}
+header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+header h1 {
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: 0.03em;
+  margin: 0;
+}
+#home {
+  justify-self: start;
+  padding-inline: 0;
+  border: 0;
+  text-decoration: none;
+}
+.header-controls {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.btn,
+#palette {
+  --bs-btn-color: var(--ink);
+  --bs-btn-border-color: var(--line);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-hover-border-color: var(--ink);
+  --bs-btn-active-color: var(--ink);
+  --bs-btn-active-border-color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font: inherit;
+  transition: none;
+  height: 42px;
+  white-space: nowrap;
+}
+#palette {
+  width: auto;
+  cursor: pointer;
+  background-color: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.theme .btn[aria-pressed='true'],
+#play {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.btn:focus-visible,
+#palette:focus-visible,
+#timeline:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.stage {
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+.logo-art {
+  display: block;
+  width: min(100%, 980px);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(10px, 2vw, 24px);
+  align-items: center;
+}
+.controls svg,
+#home svg {
+  width: 19px;
+  height: 19px;
+}
+#timeline {
+  --bs-secondary-bg: var(--line);
+  margin: 0;
+  height: 42px;
+  cursor: ew-resize;
+}
+#timeline::-webkit-slider-runnable-track {
+  height: 4px;
+}
+#timeline::-webkit-slider-thumb {
+  background-color: var(--ink);
+  margin-top: -6px;
+  box-shadow: none;
+}
+@media (max-width: 770px) {
+  header {
+    grid-template-columns: auto 1fr;
+    row-gap: 12px;
+  }
+  header h1 {
+    justify-self: end;
+    font-size: 15px;
+  }
+  .header-controls {
+    grid-column: 1/-1;
+    justify-self: center;
+  }
+}
+@media (max-width: 480px) {
+  .stage {
+    margin-inline: -10px;
+  }
+  .controls .btn {
+    padding-inline: 9px;
+    gap: 3px;
+  }
+}
+@media (max-height: 480px) {
+  main {
+    padding-block: 6px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+  }
+  header h1 {
+    display: none;
+  }
+  .header-controls,
+  .controls {
+    gap: 6px;
+  }
+  .btn,
+  #palette {
+    font-size: 13px;
+    height: 36px;
+  }
+  .btn {
+    padding-inline: 8px;
+  }
+  #palette {
+    padding-left: 6px;
+  }
+}
