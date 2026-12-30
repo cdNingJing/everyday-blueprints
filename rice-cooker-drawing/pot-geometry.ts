@@ -1,6 +1,5 @@
 // Coordinates are in millimetres on the 1:2 teaching drawing. The illustrated
 // lift is chosen for legibility, not measured travel or spring-force data.
-export const PAN_TRAVEL = 12
 export const HEAD_TRAVEL = 3
 const WIRE_RADIUS = 0.45
 const TURN_COUNT = 5

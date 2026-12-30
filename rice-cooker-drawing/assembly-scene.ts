@@ -11,8 +11,9 @@ import {
   move,
   place,
   spring,
+  setDrawingAttribute,
 } from './assembly-ink'
-import { HEAD_TRAVEL, PAN_TRAVEL } from './pot-geometry'
+import { HEAD_TRAVEL } from './pot-geometry'
 
 // The three families start apart. The drawing coordinates refer to the centre
 // of each piece. In portrait the outside and lid are above the heating parts.
@@ -104,15 +105,26 @@ function projection(sheet: SVGSVGElement, stage: SVGGElement, view: string, name
 }
 function createLens(sheet: SVGSVGElement, stage: SVGSVGElement) {
   const lens = group(stage, 'magnifier')
-  const clipped = group(lens, 'crop')
-  clipped.setAttribute('clip-path', 'url(#lens)')
-  const drawing = group(clipped, 'enlarged')
+  // Keep this below the main view. Painting the surrounding paper avoids
+  // building a separate clipping surface on the first close-up.
+  stage.prepend(lens)
+  const drawing = group(lens, 'enlarged')
   const parts = [3, 6, 9, 7, 8].map((id) => copyPiece(sheet, drawing, 'detail', id))
   const [pan, , , head, coil] = parts
   const springShape = spring(coil, true)
   const k = 72 / 17
   drawing.setAttribute('transform', `scale(${k}) translate(0 -82)`)
-  group(lens, 'rim', '<circle r="72"/>')
+  // The paper extends to the raised pan's rim in section coordinates.
+  const extent = Math.ceil(125 * k)
+  group(
+    lens,
+    'rim',
+    `
+    <path fill="var(--bs-body-bg)" fill-rule="evenodd" d="
+      M-${extent} -${extent} H${extent} V${extent} H-${extent} Z
+      M-72 0 A72 72 0 1 0 72 0 A72 72 0 1 0 -72 0 Z"/>
+    <circle r="72"/>`,
+  )
   const potGuide = leader(lens, '3 内锅', -1, -49)
   const probeGuide = leader(lens, '7 感温头', 1, -49)
   const heaterGuide = leader(lens, '6 发热盘', -1, 49)
@@ -127,6 +139,7 @@ function createLens(sheet: SVGSVGElement, stage: SVGSVGElement) {
     springGap: number,
   ) => {
     place(lens, at(x, y), alpha)
+    if (!alpha) return
     place(pan, at(0, -panLift))
     place(head, at(0, -headLift - headGap))
     place(coil, at(0, -springGap))
@@ -194,14 +207,16 @@ export function createAssemblyScene(sheet: SVGSVGElement, stage: SVGSVGElement) 
   const section = projection(sheet, final, 'section', 'A—A 剖视图 · 切开看')
   copyDrawingDefinitions(sheet, stage)
 
-  return (p: number, active: number[]) => {
-    const w = stage.clientWidth,
-      h = stage.clientHeight
+  const pieces = stage.querySelectorAll<SVGGElement>('[data-piece]')
+  const linkPath = link.querySelector('path')!
+  let lastActive: number[] | undefined
+  let lastLayout: boolean | undefined
+  return (p: number, active: number[], w: number, h: number) => {
     if (!w || !h) return
     const tall = h > w * 0.91
     const width = tall ? 300 : 502,
       height = tall ? 408 : 212
-    stage.setAttribute('viewBox', `0 0 ${width} ${height}`)
+
     const scale = Math.min(w / width, h / height)
     stage.style.setProperty('--legend', Math.min(tall ? 11 : 8.8, Math.max(5.5, 14 / scale)) + 'px')
     const left = tall ? 150 : 119,
@@ -209,8 +224,8 @@ export function createAssemblyScene(sheet: SVGSVGElement, stage: SVGSVGElement) 
     const cy = tall ? 95 : 100,
       ry = tall ? 300 : 100
     const phase = (a: number, b: number) => ease(p, a, b)
-    const intro = phase(3, 6)
-    const fade = 1 - phase(2, 4.6)
+    const intro = phase(0.25, 6)
+    const fade = 1 - phase(0.55, 4.6)
     const external = 1 - phase(21.4, 23)
     const bottom = phase(22.4, 24)
     const body = phase(50, 57)
@@ -219,17 +234,17 @@ export function createAssemblyScene(sheet: SVGSVGElement, stage: SVGSVGElement) 
     const cut = phase(51, 54) * (1 - closing)
     const planAlpha = phase(4, 7) * (1 - phase(20.8, 22.5)) + phase(77, 80) * (1 - closing)
     const magnify = phase(33, 36) * (1 - phase(76, 79))
-    const lift =
-      61 -
-      (61 - PAN_TRAVEL) * phase(59, 64) -
-      (PAN_TRAVEL - HEAD_TRAVEL) * phase(64, 68) -
-      HEAD_TRAVEL * phase(70, 76)
+    // One uninterrupted descent. The slope vanishes only at release and at
+    // first contact, where the spring starts supporting the pot.
+    const fall = Math.max(0, Math.min(1, (p - 59) / 9))
+    const remaining = (1 - fall) ** 3 * (1 + 3 * fall)
+    const lift = (61 - HEAD_TRAVEL) * remaining + HEAD_TRAVEL * (1 - phase(70, 76))
     const headLift = Math.min(HEAD_TRAVEL, lift)
     const open = phase(54, 59) * (1 - phase(61, 65))
     const focus = at(left, cy - 57 + 16 * open, 1.1 - 0.12 * open)
     const casing = at(left, cy - 82 + 19 * phase(14, 20), 1.12)
     const mount = (y: number) => at(casing.x, casing.y + y * casing.scale, casing.scale)
-    const handleGap = 16 * (1 - phase(7, 11))
+    const handleGap = 16 * (1 - phase(7, 12))
     place(shell, between(loose(tall, 5), mount(63), intro), external, 63)
     place(handles, between(loose(tall, 4), mount(38), intro), external, 38)
     separate(handleGap)
@@ -282,25 +297,28 @@ export function createAssemblyScene(sheet: SVGSVGElement, stage: SVGSVGElement) 
       sy = carrier.y + 82 * carrier.scale
     place(sample, carrier, magnify)
     link.style.opacity = String(magnify)
-    link
-      .querySelector('path')!
-      .setAttribute(
-        'd',
-        tall
-          ? `M${sx} ${sy + 17 * carrier.scale}V${cy + 80} M${sx} ${cy + 102}V${ry - 72}`
-          : `M${sx + 17 * carrier.scale} ${sy}H${left + 114}L${right - 72} ${ry}`,
-      )
-    annotation.style.opacity = String(1 - phase(2, 3))
-    looseLeader.firstElementChild!.setAttribute(
+    setDrawingAttribute(
+      linkPath,
       'd',
       tall
-        ? 'M117 30L139 41 M47 21L52 33'
-        : 'M179 35L193 44 M103 27V36 M275 141L281 134 M269 195V185 M289 36H271 M289 82H271 M136 166H129',
+        ? `M${sx} ${sy + 17 * carrier.scale}V${cy + 80} M${sx} ${cy + 102}V${ry - 72}`
+        : `M${sx + 17 * carrier.scale} ${sy}H${left + 114}L${right - 72} ${ry}`,
     )
-    names.forEach((name, i) => {
-      const [x, y] = (tall ? STACK_LABELS : LABELS)[i + 1]
-      place(name, at(x, y))
-    })
+    annotation.style.opacity = String(1 - phase(0, 1.8))
+    if (tall !== lastLayout) {
+      lastLayout = tall
+      stage.setAttribute('viewBox', `0 0 ${width} ${height}`)
+      looseLeader.firstElementChild!.setAttribute(
+        'd',
+        tall
+          ? 'M117 30L139 41 M47 21L52 33'
+          : 'M179 35L193 44 M103 27V36 M275 141L281 134 M269 195V185 M289 36H271 M289 82H271 M136 166H129',
+      )
+      names.forEach((name, i) => {
+        const [x, y] = (tall ? STACK_LABELS : LABELS)[i + 1]
+        place(name, at(x, y))
+      })
+    }
     const title = (label: SVGGElement, x: number, y: number, words: string) => {
       if (label.textContent !== words) label.firstElementChild!.textContent = words
       place(label, at(x, y + 96), intro * (1 - closing))
@@ -323,8 +341,11 @@ export function createAssemblyScene(sheet: SVGSVGElement, stage: SVGSVGElement) 
             ? '锅底放大'
             : '俯视图 · 从上往下看',
     )
-    for (const el of stage.querySelectorAll<SVGGElement>('[data-piece]')) {
-      el.classList.toggle('engaged', active.includes(Number(el.dataset.piece)))
+    if (active !== lastActive) {
+      lastActive = active
+      for (const el of pieces) {
+        el.classList.toggle('engaged', active.includes(Number(el.dataset.piece)))
+      }
     }
     // Match the two existing outlines exactly before making room for the front view.
     final.style.opacity = String(closing)

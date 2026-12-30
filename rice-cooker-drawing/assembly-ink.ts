@@ -14,8 +14,13 @@ export function ease(time: number, from: number, to: number) {
   const t = Math.min(1, Math.max(0, (time - from) / (to - from)))
   return t * t * (3 - 2 * t)
 }
+// Rewriting an unchanged transform still invalidates SVG layout in Chrome.
+export function setDrawingAttribute(node: Element, key: string, value: string) {
+  if (node.getAttribute(key) !== value) node.setAttribute(key, value)
+}
 export function place(node: SVGGraphicsElement, pose: Pose, opacity = 1, pivot = 0) {
-  node.setAttribute(
+  setDrawingAttribute(
+    node,
     'transform',
     `translate(${pose.x} ${pose.y}) scale(${pose.scale}) translate(0 ${-pivot})`,
   )
@@ -77,8 +82,8 @@ export function handlePair(piece: SVGGElement) {
   const right = group(piece, 'right')
   for (const el of [...piece.children]) if (el !== right && el !== mirror) right.append(el)
   return (distance: number) => {
-    right.setAttribute('transform', `translate(${distance} 0)`)
-    mirror.setAttribute('transform', `translate(${-distance} 0) scale(-1 1)`)
+    setDrawingAttribute(right, 'transform', `translate(${distance} 0)`)
+    setDrawingAttribute(mirror, 'transform', `translate(${-distance} 0) scale(-1 1)`)
   }
 }
 export function spring(piece: SVGGElement, detailed: boolean) {
@@ -87,9 +92,14 @@ export function spring(piece: SVGGElement, detailed: boolean) {
   // Show the far half of the coil only while the centre is empty.
   const rear = group(piece, 'rear-turns', '<path/>')
   piece.prepend(rear)
+  let previousHead: number | undefined
+  let springLabel = 0
   return (head: number, reveal: number) => {
-    const { turns, labelY } = getSpringSection(head, detailed)
     rear.style.opacity = String(reveal)
+    if (head === previousHead) return springLabel
+    previousHead = head
+    const { turns, labelY } = getSpringSection(head, detailed)
+    springLabel = labelY
     const back = turns.slice(1).map(({ left }, i) => `M6.6 ${turns[i].right}L-6.6 ${left}`)
     rear.firstElementChild!.setAttribute('d', back.join(''))
     turns.forEach(({ wire, left, right }, i) => {
@@ -102,6 +112,8 @@ export function spring(piece: SVGGElement, detailed: boolean) {
 }
 export function leader(parent: SVGElement, label: string, side: number, y: number) {
   const g = group(parent, 'leader', '<path/><circle r="1.2"/><text/>')
+  const path = g.querySelector('path')!
+  const dot = g.querySelector('circle')!
   const text = g.querySelector('text')!
   text.textContent = label
   text.setAttribute('text-anchor', side < 0 ? 'end' : 'start')
@@ -109,8 +121,8 @@ export function leader(parent: SVGElement, label: string, side: number, y: numbe
   text.setAttribute('y', String(y - 2))
   return (x: number, py: number, opacity = 1) => {
     g.style.opacity = String(opacity)
-    g.querySelector('path')!.setAttribute('d', `M${x} ${py} L${side * 73} ${y}H${side * 111}`)
-    g.querySelector('circle')!.setAttribute('cx', String(x))
-    g.querySelector('circle')!.setAttribute('cy', String(py))
+    setDrawingAttribute(path, 'd', `M${x} ${py} L${side * 73} ${y}H${side * 111}`)
+    setDrawingAttribute(dot, 'cx', String(x))
+    setDrawingAttribute(dot, 'cy', String(py))
   }
 }

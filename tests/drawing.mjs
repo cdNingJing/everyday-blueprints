@@ -223,6 +223,21 @@ async function checkDrawing(mobile) {
       view,
     )
   }
+  // A slow movement must not snap to the old 0.1 slider grid or reverse as
+  // the camera recentres. Check drawing positions, independent of refresh rate.
+  const pan = drawing.locator(':scope > [data-piece="3"]')
+  let previousBottom = -Infinity
+  for (const at of [63.6, 63.9, 64, 64.03, 64.06, 64.3, 64.6, 65]) {
+    await travel.fill(String(at))
+    await checkAssemblyProgress(page, at)
+    const bottom = await pan.evaluate((node) => node.getBoundingClientRect().bottom)
+    assert.ok(bottom > previousBottom, 'pot must descend continuously at ' + at)
+    previousBottom = bottom
+  }
+  await travel.press('ArrowRight')
+  await checkAssemblyProgress(page, 65.1)
+  await travel.press('ArrowLeft')
+  await checkAssemblyProgress(page, 65)
   await travel.fill('76')
   const contact = {
     x: stage.x + stage.width * (mobile ? 0.5 : 0.24),
@@ -234,6 +249,9 @@ async function checkDrawing(mobile) {
   await drag(page, mobile, contact, { ...contact, y: contact.y + 100 })
   await checkAssemblyProgress(page, 76)
   await checkPotContact(page, 76)
+  await travel.fill('68')
+  await drag(page, mobile, contact, { ...contact, y: contact.y + 11 })
+  assert.ok((await progress()) > 70, 'dragging the pan should bypass the reading pause')
   await travel.fill('68')
   await startPlaying()
   await page.waitForTimeout(1100)

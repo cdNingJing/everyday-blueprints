@@ -78,8 +78,15 @@ export function attachAssembly(sheet: SVGSVGElement) {
   const draw = createAssemblyScene(sheet, svg)
   let running = false
   let frame = 0
-  let startTime = 0
+  let elapsed = 0
+  let lastTick = 0
+  // The slider follows the animation. Its input precision must never set the
+  // distance a part is allowed to move between consecutive animation frames.
+  let progress = 0
+  let width = 0
+  let height = 0
   let previous = 0
+  let currentStop = -1
   const marks = STOPS.map(([at, label]) => {
     const button = document.createElement('button')
     button.type = 'button'
@@ -95,33 +102,41 @@ export function attachAssembly(sheet: SVGSVGElement) {
     return button
   })
   function updateAction() {
-    const ended = range.valueAsNumber === 100
-    play.querySelector('span')!.textContent = running ? '暂停' : ended ? '重播' : '播放'
+    const ended = progress === 100
+    const label = play.querySelector('span')!
+    const next = running ? '暂停' : ended ? '重播' : '播放'
+    if (label.textContent === next) return
+    label.textContent = next
     play.querySelector('i')!.className =
       'bi bi-' + (running ? 'pause-fill' : ended ? 'arrow-clockwise' : 'play-fill')
   }
   function refresh() {
-    const p = range.valueAsNumber
+    const p = progress
     const [, name, caption, activeParts] = CUES[cueAt(p)]
     let message = caption
     if (p < previous && p >= 70 && p < 76) message = '提起内锅，弹簧伸长，感温头跟着锅底向上移动。'
     if (p < previous && p >= 59 && p < 68) message = '锅底离开了感温头，弹簧不再伸长。'
-    if (previous === p && root.dataset.progress === String(p)) message = tip.textContent!
+    if (previous === p && root.dataset.progress === range.value) message = tip.textContent!
     previous = p
-    draw(p, activeParts)
-    root.dataset.progress = String(p)
+    draw(p, activeParts, width, height)
+    root.dataset.progress = range.value
     range.style.setProperty('--position', p + '%')
-    if (name !== part.textContent) part.textContent = name
-    if (tip.textContent !== message) tip.textContent = message
-    range.setAttribute('aria-valuetext', name + '，' + message)
-    marks.forEach((button, i) => {
-      const active = p >= STOPS[i][2] && p < (STOPS[i + 1]?.[2] ?? 101)
-      button.setAttribute('aria-current', active ? 'step' : 'false')
-    })
+    if (part.textContent !== name || tip.textContent !== message) {
+      part.textContent = name
+      tip.textContent = message
+      range.setAttribute('aria-valuetext', name + '，' + message)
+    }
+    const stop = STOPS.findIndex(([, , start], i) => p >= start && p < (STOPS[i + 1]?.[2] ?? 101))
+    if (stop !== currentStop) {
+      marks[currentStop]?.setAttribute('aria-current', 'false')
+      marks[stop].setAttribute('aria-current', 'step')
+      currentStop = stop
+    }
     if (!running) updateAction()
   }
   function seek(p: number) {
-    range.value = String(p)
+    progress = Math.max(0, Math.min(100, p))
+    range.value = String(progress)
     refresh()
   }
   function pause() {
@@ -131,8 +146,11 @@ export function attachAssembly(sheet: SVGSVGElement) {
   }
   function tick(now: number) {
     if (!running) return
-    seek(progressAtTime(now - startTime))
-    if (range.valueAsNumber >= 100) pause()
+    // A delayed browser frame should not skip over a visible part of the movement.
+    elapsed += Math.min(50, Math.max(0, now - lastTick))
+    lastTick = now
+    seek(progressAtTime(elapsed))
+    if (progress >= 100) pause()
     else frame = requestAnimationFrame(tick)
   }
   handleDrawingButton(play, () => {
@@ -140,16 +158,30 @@ export function attachAssembly(sheet: SVGSVGElement) {
       pause()
       return
     }
-    if (range.valueAsNumber >= 100) seek(0)
+    if (progress >= 100) seek(0)
     running = true
     updateAction()
-    startTime = performance.now() - timeAtProgress(range.valueAsNumber)
+    elapsed = timeAtProgress(progress)
+    lastTick = performance.now()
     frame = requestAnimationFrame(tick)
   })
   range.onpointerdown = pause
   range.oninput = () => {
     pause()
+    progress = range.valueAsNumber
     refresh()
+  }
+  // Preserve a tenth of a division for keyboard inspection with a continuous track.
+  range.onkeydown = (e) => {
+    const direction = ['ArrowLeft', 'ArrowDown'].includes(e.key)
+      ? -1
+      : ['ArrowRight', 'ArrowUp'].includes(e.key)
+        ? 1
+        : 0
+    if (!direction) return
+    e.preventDefault()
+    pause()
+    seek((Math.round(progress * 10) + direction) / 10)
   }
   // The whole drawing can be scrubbed. The inner pot also follows a vertical drag.
   let drag: { id: number; x: number; y: number; p: number; vertical: boolean | null } | undefined
@@ -157,7 +189,7 @@ export function attachAssembly(sheet: SVGSVGElement) {
     if (drag || e.button !== 0) return
     pause()
     svg.setPointerCapture(e.pointerId)
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, p: range.valueAsNumber, vertical: null }
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, p: progress, vertical: null }
   }
   svg.onpointermove = (e) => {
     if (drag?.id !== e.pointerId) return
@@ -165,10 +197,14 @@ export function attachAssembly(sheet: SVGSVGElement) {
       dy = e.clientY - drag.y
     if (drag.vertical === null) {
       if (Math.hypot(dx, dy) < 3) return
-      drag.vertical = drag.p >= 59 && drag.p <= 77 && Math.abs(dy) > Math.abs(dx)
+      drag.vertical = drag.p >= 59 && drag.p < 78 && Math.abs(dy) > Math.abs(dx)
     }
-    if (drag.vertical) seek(Math.max(59, Math.min(76, drag.p + dy / 7)))
-    else seek(drag.p + (dx * 100) / svg.clientWidth)
+    if (drag.vertical) {
+      // The pause at 68–70 is for reading during playback only.
+      const start = Math.min(drag.p, 68) + Math.max(0, Math.min(76, drag.p) - 70)
+      const travel = start + dy / 7
+      seek(travel <= 68 ? Math.max(59, travel) : Math.min(76, travel + 2))
+    } else seek(drag.p + (dx * 100) / width)
   }
   svg.onlostpointercapture = () => {
     drag = undefined
@@ -176,7 +212,12 @@ export function attachAssembly(sheet: SVGSVGElement) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause()
   })
-  new ResizeObserver(refresh).observe(svg)
-  refresh()
-  return { pause, refresh }
+  function resizeDrawing() {
+    width = svg.clientWidth
+    height = svg.clientHeight
+    if (width && height) refresh()
+  }
+  new ResizeObserver(resizeDrawing).observe(svg)
+  resizeDrawing()
+  return { pause, refresh: resizeDrawing }
 }
