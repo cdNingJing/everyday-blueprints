@@ -99,8 +99,16 @@
 
 ## 先看完整图纸
 
-- [首页](../gallery.png)把鹤望兰放到第一位，[竖屏](sheet-first/gallery-mobile.png)第一行只放鹤望兰。四件物品都先打开「完整图纸」，再按「装配动画」「工作演示」排列。电饭煲在第一次进入动画时才初始化播放器。
+- [首页](sheet-first/gallery.png)把鹤望兰放到第一位，[竖屏](sheet-first/gallery-mobile.png)第一行只放鹤望兰。四件物品都先打开「完整图纸」，再按「装配动画」「工作演示」排列。电饭煲在第一次进入动画时才初始化播放器。
 - [鼠标的原图](sheet-first/mouse-first-1320.png)能看到内部和底面，但要从下拉列表逐个定位传感器和透镜。沿用[台扇图纸](sheet-first/fan-sheet-full.png)的引线和编号，在[新图](sheet-first/mouse-sheet-full.png)上点 5 号传感器或 12 号透镜就能定位。窄屏给这两个零件保留数字，[选中后显示名称](sheet-first/optics-390.png)。
 - [鹤望兰](sheet-first/logo-complete.png)切换为浅色起始。原版在[上色](sheet-first/850.png)时反复创建辅助圆、轮廓、渐变节点。Chrome 里分别隐藏三层，隐藏虚线辅助圆时帧间隔明显缩短。先复用节点，再让三个 SVG 图层各自在可见区域合成，保留辅助线淡出的过程。
 - 本机 Chrome，1440 × 900，关闭 WebGL。记录 70% 至结束的 requestAnimationFrame 回调间隔。两次普通速度的均值从 48.1 和 44.3 毫秒降至 16.7 和 16.7 毫秒。首次全程播放在线稿阶段遇到一次 167 毫秒的间隔，接下来两次从头播放均未超过 19 毫秒。结果只代表当次环境。
 - 对照原文件，四种配色、两种背景各取 15 个进度点，含倒拖。忽略图层容器后，绘制路径和颜色一致。Chrome 桌面与模拟触屏验证五个入口、切换和回放，未做实体手机测试。
+
+## 魔方轴测图与按键接合处
+
+- [原图](cube-axon/before.png)里的正视图看不到块的深度，中间层剖面也切不到角块。[第一次轴测图](cube-axon/first.png)增加了两种卡脚，但方向和颜色太接近。[调整后](cube-axon/cube-sheet-full.png)从不同方向看蓝白棱块和带红面的角块，点编号可在整机上定位同类块。点 [5 号中心盖](cube-axon/cube-sheet-clip.png)，右上角换成卡扣、凹槽及螺钉的装配剖面。
+- [第一版装配](cube-axon/first-motion.png)的轴测图提前露出了螺钉，散开的方块也没有卡脚。[修正后](cube-axon/cube-motion-start.png)空心轴孔、螺钉头和中心盖按先后出现，卡脚朝向轴心。整机和[新首页](../gallery.png)共用同一套 SVG 投影。
+- [窄屏四向剖面](cube-axon/small-washer.png)里，垫片只有两个小点。先放大一根轴，依次看[垫片的孔](cube-axon/motion35.png)、[卡扣内弯](cube-axon/motion57.png)和[扣入凹槽](cube-axon/motion60.png)。试播时看到[其余三组过早出现，被画面裁切](cube-axon/cropped.png)。改为退回全图后再显示[中间层](cube-axon/motion72.png)，最后[角块入位](cube-axon/motion100.png)。
+- [原鼠标](sheet-first/mouse-sheet-full.png)的键板和微动分在两幅俯视图里，看不清它们在哪儿接触。补画[左键剖面](cube-axon/mouse-sheet-button.png)。在手机布局点 22 号或 7 号，观察[压下](cube-axon/mouse-sheet-button-mobile.png)和[回弹](cube-axon/up22.png)。引线绕开电池和底部铭牌。
+- Chrome 关闭 WebGL。通过首页进入，复查装配、倒拖和选件。390 × 844 模拟触屏全程播放两段魔方动画，对照[转过一半](cube-axon/operation24.png)和[转到正面](cube-axon/operation49.png)的蓝白棱块。另查 320 像素窄屏、568 × 320 横屏和桌面。没有实机拆测、实体手机或学生试用记录。

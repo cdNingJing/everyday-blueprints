@@ -38,6 +38,22 @@ const style = `<style>${source.querySelector('style')!.textContent}
 .mb-note{fill:#35555c;stroke:none;text-anchor:middle;font-size:var(--legend,7px)}
 #plate-stage .mb-plan .mb-note{font-size:calc(var(--legend) * .8)}
 #plate-stage .mb-lead, #plate-stage .mb-guide{pointer-events:none}
+#board .mb-fit-labels .part-tag path {pointer-events:stroke}
+#board .mb-fit-labels .part-tag text {pointer-events:bounding-box}
+#board :is(.mb-key,.mb-trigger,.mb-moving-tag) {transition:transform .24s ease-in-out}
+#board .mb-key {transform-origin:18px -16px}
+#board .mb-cut:has(.mb-section .picked:is([data-part="7"],[data-part="22"])) .mb-key {
+  transform:rotate(-4deg)
+}
+#board .mb-cut:has(.mb-section .picked:is([data-part="7"],[data-part="22"])) .mb-trigger {
+  transform:translateY(3px)
+}
+#board .mb-cut:has(.mb-section .picked:is([data-part="7"],[data-part="22"])) .mb-moving-tag {
+  transform:translateY(var(--press))
+}
+@media(prefers-reduced-motion:reduce) {
+  #board :is(.mb-key,.mb-trigger,.mb-moving-tag) {transition:none}
+}
 .mb-guide{stroke:#799097;stroke-width:.45;stroke-dasharray:2 2;fill:none}
 .mb-live{stroke:#d55a23;stroke-width:.9;fill:none;stroke-linecap:round}
 .mb-lead{stroke:#58757b;stroke-width:.5;fill:none;stroke-linecap:round}
@@ -91,6 +107,103 @@ function wheelDiagram() {
   </g>`
 }
 
+// A generic mechanical click, based on the post and switch in US6933925B2,
+// figs. 2–3A. Travel and clearances are enlarged. This is not an M350 cut sheet.
+function keySection(tall: boolean) {
+  const x = tall ? 150 : 405
+  const y = tall ? 362 : 62
+  const k = tall ? 1.38 : 1
+  const axis = tall ? 137 : 84
+  const top = tall ? -43 : -44
+  const lower = tall ? 48 : 39
+  const drawing = `<g class="mb-plan mb-section">
+    <defs>
+      <pattern id="mb-plastic" width="3.5" height="3.5" patternUnits="userSpaceOnUse">
+        <rect width="3.5" height="3.5" fill="#f5f9fa" stroke="none"/>
+        <path d="M0 3.5L3.5 0" stroke="#95a7b1" stroke-width=".35"/>
+      </pattern>
+    </defs>
+    <path class="mb-guide" d="M-25-29V20M18-28V21"/>
+    ${art(
+      1,
+      `
+      <path d="M-55 21H-48V13H-41V21H13V13H23V21H55V25H-55Z" fill="url(#mb-plastic)"/>
+      <path class="mb-line" d="M-56 26L-54 20M54 26L56 20M15 20V14H21V20"/>
+    `,
+    )}
+    ${art(
+      4,
+      `
+      <path fill="#b3e4da" d="M-49 9H45V13H-49Z"/>
+      <path class="mb-track" d="M-48 10H44M-48 12H44"/>
+    `,
+    )}
+    ${art(
+      7,
+      `
+      <g class="mb-trigger">
+        <path d="M-29 3V-6Q-29-7-28-7H-22Q-21-7-21-6V3Z" class="mb-signal"/>
+      </g>
+      <path d="M-34 8V0Q-34-1-33-1H-2Q-1-1-1 0V8H-5V9H-30V8Z" class="mb-metal"/>
+      <path d="M-34 2H-1M-33 7H-2M-14 3V6M-12 3V6" class="mb-line"/>
+      <rect x="-31" y="3" width="9" height="2.8" rx=".5" class="mb-case"/>
+      <circle cx="-6" cy="4.5" r="1.45" class="mb-case"/>
+      ${[-29, -17, -5]
+        .map(
+          (pin) => `
+        <path transform="translate(${pin} 0)" fill="#f8cf97" stroke-width=".48"
+          d="M-1 9V13L-2.5 14.5H-1V16H1V14.5H2.5L1 13V9Z"/>
+      `,
+        )
+        .join('')}
+    `,
+    )}
+    ${art(
+      21,
+      `
+      <path d="M9-11V-13H15V-15H22V-18H16V-20H25V9H17V-10H9Z" fill="url(#mb-plastic)"/>
+      <path d="M17-7H11V-10M19 7V-7H23V7Z" class="mb-line"/>
+    `,
+    )}
+    ${art(
+      24,
+      `
+      <path d="M28-19Q42-20 55-18V-14Q44-16 32-15V-11H28Z" class="mb-case"/>
+      <path d="M28-13H25V-15H28" class="mb-metal"/>
+    `,
+    )}
+    ${art(
+      22,
+      `
+      <g class="mb-key">
+        <path fill="url(#mb-plastic)"
+          d="M-55-11Q-53-18-43-18H12L15-17H21V-15H-19L-22-12V-8Q-25-6-28-8V-12L-31-14H-44Q-50-14-52-9Z"/>
+        <path d="M-27-13H-23V-9H-27Z" class="mb-case" stroke-width=".4"/>
+        <path d="M-54-12Q-52-17-43-17H11" class="mb-line"/>
+      </g>
+    `,
+    )}
+  </g>`
+  function tag(id: number, point: Point, dx: number, dy: number, text: string) {
+    const p: Point = [x + k * point[0], y + k * point[1]]
+    return `<g class="part-tag" data-part="${id}">${callout(p, x + dx, y + dy, text, dx < 0 ? 'start' : 'end', false, { clearance: tall ? 12 : 10 })}</g>`
+  }
+  return (
+    `<g class="mb-cut" style="--press:${k * 3}px">` +
+    groupAt(x, y, k, drawing) +
+    '<g class="mb-moving-tag">' +
+    tag(22, [-25, -11], -axis, top, '22 键板压柱') +
+    tag(7, [-25, -5.5], -axis, -6, '7 按钮') +
+    '</g>' +
+    tag(21, [21, -8], axis, top, '21 按键支架') +
+    tag(7, [-8, 4], axis, -5, '7 开关壳') +
+    tag(4, [-37, 11], -axis, lower, '4 电路板') +
+    tag(1, [18, 18], axis, lower, '1 支承柱') +
+    note(x, tall ? 423 : 117, '左键侧剖 · 行程放大') +
+    '</g>'
+  )
+}
+
 function mountDrawing(svg: SVGSVGElement) {
   const bottom = `<g class="mb-plan">${art(
     1,
@@ -117,19 +230,19 @@ function mountDrawing(svg: SVGSVGElement) {
     previous = tall
     const views: Point[] = tall
       ? [
-          [75, 96],
-          [225, 96],
-          [75, 309],
-          [225, 309],
+          [75, 70],
+          [225, 70],
+          [75, 223],
+          [225, 223],
         ]
       : [
-          [64, 109],
-          [188, 109],
-          [312, 109],
-          [436, 109],
+          [54, 109],
+          [158, 109],
+          [262, 109],
+          [405, 175],
         ]
-    const scale = tall ? 1.26 : 1.36
-    const wheelScale = tall ? 1.63 : 1.58
+    const scale = tall ? 0.92 : 1.28
+    const wheelScale = tall ? 1.19 : 1.29
     // Anchor each callout in the same coordinates as its part, independent of sheet layout.
     function identify(
       view: number,
@@ -142,20 +255,32 @@ function mountDrawing(svg: SVGSVGElement) {
       const [x, y] = views[view]
       const k = view === 3 ? wheelScale : scale
       const target: Point = [x + k * point[0], y + k * point[1]]
-      const text = caption ? id + ' ' + caption : String(id)
-      return `<g class="part-tag" data-part="${id}">${callout(target, x + dx, y + dy, text, dx < 0 ? 'start' : 'end')}</g>`
+      // Lead the optical pair around the battery and the label on the underside.
+      const clearance = tall ? 12 : 10
+      const side = x + Math.sign(dx) * (tall ? 38 : 43)
+      const via: Point[] =
+        id === 5 || id === 12
+          ? [
+              [side, target[1] + 5],
+              [side, y + dy - clearance],
+            ]
+          : []
+      const text = id + ' ' + caption
+      return `<g class="part-tag" data-part="${id}">${callout(target, x + dx, y + dy, text, dx < 0 ? 'start' : 'end', false, { clearance, via })}</g>`
     }
-    const edge = tall ? 65 : 56
-    const upper = tall ? -80 : -91
-    const lower = tall ? 85 : 96
+    const edge = tall ? 65 : 47
+    const upper = tall ? -57 : -91
+    const lower = tall ? 64 : 96
+    const wheelEdge = tall ? 66 : 81
     svg.innerHTML =
       style +
+      '<g class="mb-fit-labels">' +
       elevations
         .map((body, i) => {
           const [x, y] = views[i]
           return (
             groupAt(x, y, i === 3 ? wheelScale : scale, body) +
-            note(x, y + (tall ? 107 : 120), captions[i])
+            note(x, tall ? y + 79 : 229, captions[i])
           )
         })
         .join('') +
@@ -164,14 +289,16 @@ function mountDrawing(svg: SVGSVGElement) {
       identify(0, 24, [-12, 29], -edge, lower) +
       identify(1, 7, [-16, -32], -edge, upper) +
       identify(1, 9, [16, -32], edge, upper) +
-      identify(1, 5, [0, -10], tall ? 68 : 78, -30, tall ? '' : '传感器') +
+      identify(1, 5, [0, -10], -edge, lower, '传感器') +
       identify(1, 18, [6, 21], edge, lower) +
       identify(2, 2, [11, -42], edge, upper) +
-      identify(2, 12, [0, -11], tall ? -68 : -78, 7, tall ? '' : '透镜') +
+      identify(2, 12, [0, -11], edge, lower, '透镜') +
       identify(2, 3, [-11, 42], -edge, lower) +
-      identify(3, 15, [-18, -17], -edge, -64, '轮套') +
-      identify(3, 14, [14, -12], edge, -53) +
-      identify(3, 13, [0, 0], edge, 66)
+      identify(3, 15, [-18, -17], -wheelEdge, -37, '轮套') +
+      identify(3, 14, [14, -12], wheelEdge, -27) +
+      identify(3, 13, [0, 0], wheelEdge, 43) +
+      keySection(tall) +
+      '</g>'
   }
 }
 
@@ -428,13 +555,13 @@ export const plate: Plate = {
   title: '蓝牙鼠标',
   parts,
   notes: [
-    '底盘托住电路板和电池，中间的窗口让传感器看见桌面。',
+    '底盘上的支承柱托住电路板，给板下的开关引脚留出空间。',
     '前脚贴靠近按键，和后脚贴一起支撑鼠标滑动。',
     '后脚贴靠近掌托，两片脚贴让底盘与桌面保持间距。',
-    '电路板把电池、开关、传感器和蓝牙芯片连接起来。',
+    '微动开关的引脚穿过电路板，焊点把它们接到板上的电路。',
     '光学传感器比较前后拍到的桌面纹理，算出鼠标的位移。',
     '蓝牙芯片把位移、按键和滚动数据传给电脑。',
-    '按下左键板，板下的小柱就会压到这个开关。',
+    '橙色按钮缩进开关壳，电路板和开关壳留在原位。',
     '按下滚轮时，轮轴的一端会压到这个开关。',
     '按下右键板，板下的小柱就会压到这个开关。',
     '编码器把滚轮转动的方向和幅度转换成电信号。',
@@ -448,8 +575,8 @@ export const plate: Plate = {
     '这款示意鼠标由一节 AA 电池供电，凸起的正极朝右。',
     '左螺钉穿过电路板左侧的孔，拧入底盘的螺柱。',
     '右螺钉和左螺钉一起固定电路板，防止按压时晃动。',
-    '按键支架横跨电路板，托住两块键板的后端。',
-    '左键板把手指的压力传给下方的左键微动开关。',
+    '两块键板的后端由支架托住，前端可以向下压。',
+    '压柱随键板下移，压下橙色按钮。点图中空白处，观察它们回弹。',
     '右键板和左键板之间留出滚轮的位置。',
     '掌托盖支撑手掌，下面是电池和部分电路板。',
   ],
@@ -483,7 +610,7 @@ export const plate: Plate = {
       mount: mountAssembly,
     },
     drawing: {
-      cues: [[0, '蓝牙光电鼠标', '对照内部和底面，看看 5 号传感器和 12 号透镜怎样对准。']],
+      cues: [[0, '蓝牙光电鼠标', '点 22 号左键板，看看剖面里的压柱怎样按下 7 号微动开关。']],
       stops: [],
       mount: mountDrawing,
     },

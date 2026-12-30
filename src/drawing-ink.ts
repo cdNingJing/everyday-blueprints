@@ -26,13 +26,14 @@ export function callout(
   caption: string,
   anchor: 'start' | 'end' | 'middle' = 'middle',
   active = false,
+  { clearance = 8, via = [] }: { clearance?: number; via?: Point[] } = {},
 ) {
   const color = active ? orange : '#476679'
   const side = anchor === 'start' ? 1 : anchor === 'end' ? -1 : 0
-  const bend = y < point[1] ? y + 4 : y - 8
+  const bend = y < point[1] ? y + 4 : y - clearance
   const end = x + side * 9
   return (
-    path(`M${xy(point)}L${end} ${bend}H${x}`, 'none', color, active ? 0.75 : 0.42) +
+    path(line([point, ...via, [end, bend], [x, bend]]), 'none', color, active ? 0.75 : 0.42) +
     `<circle cx="${fmt(point[0])}" cy="${fmt(point[1])}" r="1.42" fill="${active ? orange : ink}" stroke="${paper}" stroke-width=".45"/>` +
     label(x, y, caption, anchor, active ? 'style="fill:#af4216;font-weight:650"' : '')
   )

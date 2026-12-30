@@ -208,13 +208,26 @@ async function checkMode(page, mode) {
 
 async function checkCubeAssemblyOrder(page, travel) {
   const snapshots = []
-  for (const at of [0, 20, 33, 48, 60, 79, 100]) {
+  for (const at of [0, 20, 33, 39, 48, 60, 79, 100]) {
     await travel.fill(String(at))
+    for (const [selector, fittedAt] of [
+      ['.insert-screw', 48],
+      ['.insert-cap', 60],
+    ]) {
+      const opacity = await page
+        .locator('#cube-axon ' + selector)
+        .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).opacity))
+      assert.ok(
+        opacity.length && opacity.every((value) => value === (at >= fittedAt ? '1' : '0')),
+        selector + ' visibility at ' + at,
+      )
+    }
     snapshots.push(
       await page.locator(stage).evaluate((svg) => {
         const parts = [
           '.housing',
           '.spring',
+          '.washer',
           '.screw',
           '.cap',
           '.wing,.block[data-part="6"]',
@@ -222,18 +235,39 @@ async function checkCubeAssemblyOrder(page, travel) {
         ]
         return parts.map((selector) =>
           [...svg.querySelectorAll(selector)].map((node) => {
-            const { e, f } = node.getCTM()
+            // Compare local offsets independently of each diagram's automatic zoom.
+            const { e, f } = node.transform.baseVal.consolidate().matrix
             return [e, f]
           }),
         )
       }),
     )
   }
+  // The clips flex at the mouth, then spring back inside the grooves, in either direction.
+  const cap = page.locator('#section .right-branch .cap path')
+  const profileAt = async (value) => {
+    await travel.fill(String(value))
+    return cap.getAttribute('d')
+  }
+  const open = await profileAt(48)
+  const flexed = await profileAt(57)
+  assert.notEqual(flexed, open)
+  assert.equal(await profileAt(60), open)
+  assert.equal(await profileAt(57), flexed)
+  const context = page.locator('#section .other-branches')
+  assert.equal(await context.getAttribute('opacity'), '0')
+  await travel.fill('67')
+  assert.equal(await context.getAttribute('opacity'), '1')
+
   // Each set of pieces stays loose until its own step, then stays in its final position.
   const loose = snapshots[0]
   const fitted = snapshots.at(-1)
   for (const [part, positions] of fitted.entries()) {
-    assert.notDeepEqual(positions, loose[part], 'stationary cube part ' + (part + 2))
+    assert.notDeepEqual(
+      positions,
+      loose[part],
+      'stationary cube part ' + [2, 3, 8, 4, 5, 6, 7][part],
+    )
     for (const [step, snapshot] of snapshots.entries())
       assert.deepEqual(snapshot[part], step > part ? positions : loose[part])
   }
@@ -244,23 +278,16 @@ async function checkCubeTurn(page, travel) {
     await travel.fill(String(at))
     return page.locator(stage).evaluate((svg) => {
       const { a, b } = svg.querySelector('#turning-layer').getCTM()
-      const box = (el) => {
-        const { x, y, width, height } = el.getBoundingClientRect()
-        return {
-          x: Math.round(x),
-          y: Math.round(y),
-          width: Math.round(width),
-          height: Math.round(height),
-        }
+      const pieces = svg.querySelectorAll('#elevation .cube-piece[data-cell]')
+      const positions = {}
+      for (const piece of pieces) {
+        const { e, f } = piece.getCTM()
+        positions[piece.dataset.cell] = [e, f]
       }
-      const lower = [...svg.querySelectorAll('#elevation rect:first-child')]
-        .filter((el) => !el.closest('#red-band,#blue-band'))
-        .map(box)
       return {
         angle: Math.round((Math.atan2(b, a) * 180) / Math.PI),
-        red: box(svg.querySelector('#red-band')),
-        blue: box(svg.querySelector('#blue-band')),
-        lower,
+        count: pieces.length,
+        positions,
       }
     })
   }
@@ -268,12 +295,19 @@ async function checkCubeTurn(page, travel) {
   const half = await sample(24)
   const aligned = await sample(48)
   assert.deepEqual([start.angle, half.angle, aligned.angle], [0, 45, 90])
-  assert.ok(half.red.width > 0 && half.red.width === half.blue.width, 'unequal 45° projections')
-  assert.deepEqual(aligned.blue, start.red)
-  assert.equal(aligned.red.width, 0)
-  assert.equal(start.lower.length, 6)
-  assert.deepEqual(half.lower, start.lower)
-  assert.deepEqual(aligned.lower, start.lower)
+  const lower = Object.keys(start.positions).filter((cell) => !cell.endsWith(',1'))
+  assert.equal(lower.length, 17)
+  for (const state of [start, half, aligned]) {
+    assert.equal(state.count, 26)
+    assert.equal(Object.keys(state.positions).length, 26)
+    for (const cell of lower) assert.deepEqual(state.positions[cell], start.positions[cell], cell)
+  }
+  const tracked = '1,0,1'
+  assert.notDeepEqual(half.positions[tracked], start.positions[tracked])
+  assert.notDeepEqual(half.positions[tracked], aligned.positions[tracked])
+  const [x, y] = aligned.positions[tracked]
+  const [frontX, frontY] = start.positions['0,1,1']
+  assert.ok(Math.hypot(x - frontX, y - frontY) < 0.1, 'blue-white edge did not reach the front')
   assert.deepEqual(await sample(100), start)
 }
 
@@ -402,6 +436,46 @@ async function checkAnimation(page, use, mobile, shot, dragToPercent) {
   return middle
 }
 
+async function checkMouseSwitch(page, use, parts, shot) {
+  const cut = page.locator('.mb-cut')
+  const sample = () =>
+    cut.evaluate(async (drawing) => {
+      await Promise.all(
+        drawing.getAnimations({ subtree: true }).map((animation) => animation.finished),
+      )
+      const section = drawing.querySelector('.mb-section')
+      // Measure within the cut so that a change in page layout cannot look like a button press.
+      const local = section.getCTM().inverse()
+      const center = (selector) => {
+        const node = section.querySelector(selector)
+        const { x, y, width, height } = node.getBBox()
+        const point = new DOMPoint(x + width / 2, y + height / 2)
+          .matrixTransform(node.getCTM())
+          .matrixTransform(local)
+        return [point.x, point.y].map((value) => Math.round(value * 100) / 100)
+      }
+      return {
+        post: center('.mb-key .mb-case')[1],
+        button: center('.mb-trigger .mb-signal')[1],
+        shell: center('[data-part="7"] .mb-metal'),
+      }
+    })
+  const released = await sample()
+  for (const id of ['22', '7']) {
+    await use(cut.locator(`.mb-moving-tag [data-part="${id}"] text`))
+    assert.equal(await parts.inputValue(), id)
+    const pressed = await sample()
+    if (id === '22') await shot('button')
+    const postTravel = pressed.post - released.post
+    const buttonTravel = pressed.button - released.button
+    assert.ok(postTravel > 0 && buttonTravel > 0, 'switch did not depress')
+    assert.ok(Math.abs(postTravel - buttonTravel) < buttonTravel * 0.1, 'uneven switch travel')
+    assert.deepEqual(pressed.shell, released.shell)
+    await parts.selectOption('')
+    assert.deepEqual(await sample(), released, 'switch did not spring back')
+  }
+}
+
 async function checkSheet(page, use, shot) {
   await shot('full')
   const parts = page.locator('#parts')
@@ -418,7 +492,31 @@ async function checkSheet(page, use, shot) {
   await parts.selectOption('')
   assert.equal(await page.locator('#plate-stage .picked').count(), 0)
 
+  if (page.url().endsWith(routes.cube)) {
+    assert.equal(await page.locator('#cube-axon .cube-piece').count(), 26)
+    await use(page.locator('.part-tag[data-part="5"] text').last())
+    assert.equal(await parts.inputValue(), '5')
+    await shot('clip')
+    await use(page.locator('.part-tag[data-part="7"] text').first())
+    assert.equal(await parts.inputValue(), '7')
+    assert.ok(await page.locator('.cube-feet').isVisible())
+    assert.equal(values.length, 9)
+    assert.match(await parts.locator('option[value="8"]').innerText(), /垫片/)
+    for (const id of values.slice(1)) {
+      await parts.selectOption(id)
+      assert.equal(await parts.inputValue(), id)
+      assert.ok(
+        await page.locator(`#plate-stage [data-part="${id}"].picked:not(.part-tag)`).count(),
+      )
+      const feet = id === '6' || id === '7'
+      assert.equal(await page.locator('.cube-feet').isVisible(), feet)
+      assert.equal(await page.locator('.cube-joint').isVisible(), !feet)
+    }
+    await parts.selectOption('')
+  }
+
   if (page.url().endsWith(routes.mouse)) {
+    await checkMouseSwitch(page, use, parts, shot)
     for (const id of ['5', '12']) {
       await use(page.locator(`.part-tag[data-part="${id}"] text`))
       assert.equal(await parts.inputValue(), id)

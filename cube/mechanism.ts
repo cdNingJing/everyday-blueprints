@@ -1,6 +1,6 @@
 // Plane through the core, parallel to the front. Four edge pieces intersect it, no corners.
 const ink = '#1e3444'
-const sides = ['#ffffff', '#548cc5', '#ecc356', '#37a08d']
+const sides = ['#fffef8', '#548cc5', '#ecc356', '#37a08d']
 export const red = '#d95b40'
 const repeat = (n: number, draw: (i: number) => string) =>
   Array.from({ length: n }, (_, i) => draw(i)).join('')
@@ -16,7 +16,7 @@ export const defs = `<defs>
 </pattern>
 </defs>`
 
-function makeAxle() {
+export function makeAxle() {
   return `<g data-part="1">
   ${radial(
     () => `<path d="M-5.6 -8V-21.5L-6.7 -22.6V-25H6.7V-22.6L5.6 -21.5V-8Z" fill="url(#core)"/>
@@ -28,24 +28,55 @@ function makeAxle() {
   </g>`
 }
 
-function makeCenter(i: number) {
+function coil(path: string, back = false) {
+  return `<path d="${path}" stroke-width="1.5" fill="none"/>
+    <path d="${path}" stroke="${back ? '#cd8246' : '#ffbc6d'}" stroke-width=".81" fill="none"/>`
+}
+
+// The lip flexes inwards until it has passed the rim of the center piece.
+export function capProfile(gap = 0) {
+  const flex = 1.15 * ease(gap, 0.1, 0.6) * (1 - ease(gap, 3.6, 5.4))
+  const edge = 15.8 - flex,
+    inner = 14 - flex,
+    tip = 17.2 - flex
+  return `M-20 -59V-60Q-20 -62.5 -17 -62.5H17Q20 -62.5 20 -60V-59
+    H15.8L${edge} -55.4H${tip}L${edge} -53.6H${inner}L14 -59
+    H-14L-${inner} -53.6H-${edge}L-${tip} -55.4H-${edge}L-15.8 -59Z`
+}
+
+export const looseWasher = `<ellipse cx="0" cy="-48" rx="7" ry="3" fill="#fff"/>
+       <path d="M-7 -49.6V-48a7 3 0 0 0 14 0V-49.6a7 3 0 0 1 -14 0Z" fill="#d39749"/>
+       <path d="M-7 -49.6a7 3 0 1 1 14 0a7 3 0 1 1 -14 0M-2.5 -49.6a2.5 1.2 0 1 0 5 0a2.5 1.2 0 1 0 -5 0" fill="#f7ce75" fill-rule="evenodd"/>`
+
+export function makeCenter(i: number, exploded = false) {
+  const washer = exploded
+    ? looseWasher
+    : '<path d="M-7 -50H-2.5V-48.4H-7ZM2.5 -50H7V-48.4H2.5Z" fill="#f7ce75"/>'
+  const windings = repeat(6, (j) => `M-6 ${-35.6 - 2.35 * j}l12 -1.4`)
+  const returns = repeat(5, (j) => {
+    const y = -37 - 2.35 * j
+    // The shank hides the middle of the rear half of each turn.
+    return exploded ? `M6 ${y}l-12 -.95` : `M6 ${y}l-3.5 -.28m-5 -.39l-3.5 -.28`
+  })
   return `<g data-part="2" class="housing">
   <path d="M-19.9 -59H19.9V-36Q19.9 -34 18 -33L9 -29V-25.6H-9V-29L-18 -33Q-19.9 -34 -19.9 -36Z" fill="url(#shell)"/>
   <path d="M-16.3 -59V-37L-7 -33L-3.1 -33V-25.6H3.1V-33H7L16.3 -37V-59" fill="#fff"/>
   <path d="M-16.3 -56H-18.2V-53H-16.3M16.3 -56H18.2V-53H16.3M-7 -33V-35H7V-33" fill="#cee0e5"/>
   <path d="M-12 -56V-37L-8.5 -35.3V-56M12 -56V-37L8.5 -35.3V-56" stroke-width=".3"/>
   </g>
-  <g data-part="3" class="spring" stroke="#7a390c">
-  ${repeat(6, (j) => `<path d="M-6 ${-35.6 - 2.35 * j}l12 -1.4" stroke-width="1.5"/><path d="M-6 ${-35.6 - 2.35 * j}l12 -1.4" stroke="#ffbc6d" stroke-width=".7"/>`)}
-  </g>
   <g data-part="4" class="screw">
   <path d="M-2.1 -50V-14L0 -12.3L2.1 -14V-50Z" fill="#c3d3db"/>
   <path d="${repeat(7, (j) => `M-2.3 ${-14 - j * 1.48}l4.6 -1`)}" stroke-width=".36"/>
   <path d="M-6.5 -50V-52.4Q-5 -54 -1.2 -54V-52H1.2V-54Q5 -54 6.5 -52.4V-50Z" fill="#8196a5"/>
-  <path d="M-7 -50H7V-48.4H-7Z" fill="#eff3f6"/>
+  </g>
+  <g data-part="3" class="spring" stroke="#763c10" stroke-linecap="round">
+  ${coil(returns, true)}${coil(windings)}
+  </g>
+  <g data-part="8" class="washer">
+  ${washer}
   </g>
   <g data-part="5" class="cap">
-  <path d="M-20 -59V-60Q-20 -62.5 -17 -62.5H17Q20 -62.5 20 -60V-59H15.8V-55.4H17.2L15.8 -53.6H14V-59H-14V-53.6H-15.8L-17.2 -55.4H-15.8V-59Z" fill="${sides[i]}"/>
+  <path d="${capProfile()}" fill="${sides[i]}"/>
   </g>`
 }
 function makeEdge(i: number) {
@@ -60,7 +91,11 @@ function makeEdge(i: number) {
   </g>`
 }
 export const mechanism = `<g stroke="${ink}" stroke-width=".64">
-  ${makeAxle()}${radial(makeCenter)}${radial(makeEdge)}
+  ${makeAxle()}
+  <g class="right-branch" transform="rotate(90)">${makeCenter(1)}</g>
+  <g class="other-branches">
+    ${radial((i) => (i === 1 ? '' : makeCenter(i)))}${radial(makeEdge)}
+  </g>
   <path class="axis" d="M-69 0H69M0 -69V69" opacity=".65"/>
 </g>`
 
