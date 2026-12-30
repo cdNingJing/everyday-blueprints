@@ -468,6 +468,33 @@ async function checkFridgeCycle(page) {
   await travel.fill('0')
 }
 
+async function checkKettleAssembly(page) {
+  const travel = page.locator('#travel')
+  const start = await travel.inputValue()
+  const pieces = page.locator('#plate-stage [id^="fit-"]')
+  assert.equal(await pieces.count(), 12)
+  for (const p of [0, 22, 33, 48, 57, 65, 70, 75, 82, 87, 91, 96, 100]) {
+    await travel.fill(String(p))
+    const cropped = await pieces.evaluateAll((nodes) =>
+      nodes
+        .filter((node) => {
+          if (Number(node.getAttribute('opacity')) === 0) return false
+          const b = node.getBoundingClientRect()
+          const stage = node.ownerSVGElement.getBoundingClientRect()
+          return (
+            b.left < stage.left - 1 ||
+            b.right > stage.right + 1 ||
+            b.top < stage.top - 1 ||
+            b.bottom > stage.bottom + 1
+          )
+        })
+        .map((node) => node.id),
+    )
+    assert.deepEqual(cropped, [], 'cropped kettle part at ' + p)
+  }
+  await travel.fill(start)
+}
+
 async function checkKettleCutoff(page) {
   const travel = page.locator('#travel')
   const sample = async (p) => {
@@ -477,6 +504,9 @@ async function checkKettleCutoff(page) {
       heater: Number(el.querySelector('#heater').getAttribute('opacity')),
       steam: Number(el.querySelector('#vapor-detail').getAttribute('opacity')),
       disc: el.querySelector('#disc').getAttribute('d'),
+      mist: el.querySelector('#kw-mist path')?.getAttribute('d'),
+      plume: Number(el.querySelector('#kw-mist').getAttribute('opacity')),
+      water: el.querySelector('#kw-edges').getAttribute('d'),
     }))
   }
   const initial = await sample(0)
@@ -488,6 +518,9 @@ async function checkKettleCutoff(page) {
     ['open', 'closed', 'closed', 'open'],
   )
   assert.deepEqual([initial.heater, heating.heater, steaming.heater, tripped.heater], [0, 1, 1, 0])
+  assert.equal(heating.plume, 0)
+  assert.ok(steaming.mist && steaming.plume > 0 && steaming.water)
+  assert.deepEqual(await sample(71), steaming)
   assert.equal(heating.steam, 0)
   assert.equal(steaming.steam, 1)
   assert.notEqual(tripped.disc, steaming.disc)
@@ -643,7 +676,9 @@ async function checkContinuousSheet(page, use, shot, id, mobile) {
   assert.ok(await parts.isVisible())
   assert.equal(await page.locator('#sheet-exterior, #sheet-parts').count(), 0)
   const sheets = page.locator('#plate-stage [data-sheet]')
-  const expected = id === 'mouse' ? ['exterior', 'parts', 'joints'] : ['exterior', 'parts']
+  const expected = ['mouse', 'kettle'].includes(id)
+    ? ['exterior', 'parts', 'joints']
+    : ['exterior', 'parts']
   assert.deepEqual(
     await sheets.evaluateAll((items) => items.map((item) => item.dataset.sheet)),
     expected,
@@ -744,6 +779,16 @@ async function checkSheet(page, use, shot, study, mobile) {
     }
   }
 
+  if (study === 'kettle') {
+    const detail = page.locator('[data-sheet="joints"]')
+    for (const n of ['6', '7', '8', '9', '11']) {
+      await use(detail.locator('.part-tag[data-part="' + n + '"] text').last())
+      assert.equal(await parts.inputValue(), n)
+      const active = detail.locator('.picked:not(.part-tag)[data-part="' + n + '"]').first()
+      assert.ok(await active.isVisible())
+      assert.match(await active.evaluate((el) => getComputedStyle(el).filter), /kt-selected/)
+    }
+  }
   if (study === 'mouse') {
     await parts.selectOption('')
     await checkMouseSwitch(page, use, parts, shot)
@@ -843,6 +888,7 @@ async function checkJourney(mobile) {
         }
         if (id === 'mouse' && mode === 'motion')
           await checkMouseAssembly(page, page.locator('#travel'))
+        if (id === 'kettle' && mode === 'motion') await checkKettleAssembly(page)
         if (id === 'kettle' && mode === 'operation') await checkKettleCutoff(page)
         if (id === 'fridge' && mode === 'operation') await checkFridgeCycle(page)
         // Distinct positions catch modes that accidentally share a playhead.

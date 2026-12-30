@@ -33,12 +33,19 @@
 #board [data-part] {
   cursor: pointer;
 }
-#board .picked :is(path, rect, ellipse, circle, line, polygon, use) {
+#board
+  .picked:where(.part-tag, :not(.tone-selection *))
+  :is(path, rect, ellipse, circle, line, polygon, use) {
   stroke: #c23d0c;
   stroke-width: 0.95;
 }
-#board .picked :is(.edge, .paper, [fill]:not([fill='none'])) {
+#board
+  .picked:where(.part-tag, :not(.tone-selection *))
+  :is(.edge, .paper, [fill]:not([fill='none'])) {
   fill: var(--highlight);
+}
+.tone-selection #board .picked:not(.part-tag) {
+  filter: var(--part-tone);
 }
 #board .picked text {
   fill: #ab3405;

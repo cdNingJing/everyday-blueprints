@@ -139,3 +139,11 @@
 - [Energy Saving Trust](https://energysavingtrust.org.uk/advice/home-appliances/?language=en) 将冷藏设备列为全天通电的家电。这里区分持续通电与压缩机按温控启停。从[首页](fridge/gallery.png)进[图纸](fridge/exterior.png)，三视图关门，轴测图开门。[两幅零件图](fridge/parts.png)可以同时找到 5 号蒸发器。装配的[散件图](fridge/assembly.png)按正反两面组织。
 - [初版工作演示](fridge/early.png)冷凝管入口有折返，圆点位置也无法单独说明相变。调整入口并加上圆点处的状态示意，比较[冷凝后](fridge/liquid.png)和[蒸发中](fridge/evaporator.png)。箱体侧剖的箭头表示热量方向，管路图的圆点表示制冷剂。
 - Chrome 从目录进入，检查 320、390、568、1024、1366 像素，实际播放两段动画到结束。构建和全套回归通过，另验六段管路首尾相接、拖动可逆。图示不表示所有机型的实际管线走向。
+
+## 电热水壶 · 实物参照与轴测重绘
+
+- [旧零件图](kettle/parts.png)把发热管画成两个截面，难以看出它怎样贴在底板上。对照[两款壶底实拍](https://shumphries.ca/blog/2023/10/18/electric-kettle)，重绘[外观](kettle-metal/exterior.png)与[轴测散件](kettle-metal/parts.png)。继续向下看[壶底接合详图](kettle-metal/joints.png)，能在原位置找到发热管开口、耦合器和开关。右图保持手柄朝下，方便比较。
+- 点选 8 号时，[统一填色](kettle-metal/flat-highlight.png)会抹掉接触面深度。水壶改用[保留明暗的色调高亮](kettle-metal/picked.png)，感温片冲切轮廓和螺钉仍清楚可见。
+- 第一版轴测装配[底座越出纸面](kettle-metal/clipped.png)，改为[两组对齐后合拢](kettle-metal/assembly.png)。[导汽管就位](kettle-metal/tube.png)时局部剖开壶壁，合盖后恢复。窄屏再缩小最终倍率，为[供电座线尾](kettle-metal/seat-mobile.png)留出空间。
+- [旧演示](kettle/steam.png)里气泡均匀铺开，粗虚线遮住导汽管。现在[气泡从底板上方升起](kettle-metal/boil.png)，用细线表示不可见的水蒸气，壶嘴外表示凝结的雾滴。对照[开关跳断](kettle-metal/trip.png)看推杆与两颗触点。原理剖面简化了中间联动，间隙和瞬时动作放大。
+- 本地 Chrome 检查 320、390、568、1024、1366 像素宽度，[窄屏上下排布](kettle-metal/boil-mobile.png)。分别扫描 101 个装配进度检查裁切，从首页进入并连续播放两段动画到结束。构建和全站回归通过，新增壶底标注联动、装配边界、反拖后水面气泡和雾滴复现检查。窄屏使用 Chrome 模拟，未测实体手机。
