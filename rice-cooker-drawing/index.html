@@ -10,9 +10,9 @@
   <body>
     <header>
       <a href="../" class="btn" id="home" aria-label="返回首页">返回<span>首页</span></a>
-      <h1>电饭煲<span> · 二维装配图</span></h1>
+      <h1>机械式电饭煲<span> · 二维装配图</span></h1>
       <div class="modes btn-group" role="group" aria-label="查看方式">
-        <button class="btn" id="to-motion" aria-pressed="true">放入内锅</button>
+        <button class="btn" id="to-motion" aria-pressed="true">动态剖面</button>
         <button class="btn" id="to-sheet" aria-pressed="false">完整图纸</button>
       </div>
     </header>
@@ -33,8 +33,9 @@
             <g class="body-drawing"></g>
             <circle class="sample" cy="82" r="17" />
             <g class="handle-label">
-              <text text-anchor="middle" y="46">上下拖动内锅</text>
-              <path d="M-2.5 37l2.5 -2.5 2.5 2.5M-2.5 51l2.5 2.5 2.5 -2.5" />
+              <text text-anchor="middle" y="46">向下拖动内锅</text>
+              <path class="lift" d="M-2.5 36l2.5 -2.5 2.5 2.5" />
+              <path class="lower" d="M-2.5 51l2.5 2.5 2.5 -2.5" />
             </g>
             <rect class="pan-hit" x="-60" y="23" width="120" height="57" fill="transparent" />
           </g>
@@ -44,6 +45,7 @@
               <g class="body-drawing enlarged"></g>
             </g>
             <circle class="outline" r="55" />
+            <circle r="55" fill="transparent" class="lens-hit" />
             <g class="labels"></g>
           </g>
         </svg>

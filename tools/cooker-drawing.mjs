@@ -72,7 +72,10 @@ function sectionBase(detail = false) {
   )
   const thermostat = part(
     7,
-    path('M-7 80H7L7.6 80.6V82.5H5V89.3L4 90.3H2V96H-2V90.3H-4L-5 89.3V82.5H-7.6V80.6Z', 'paper') +
+    path(
+      'M-7 80H7L7.6 80.6V82.5H5V89.3L4 90.3H2V96.5H3.3V97.3H-3.3V96.5H-2V90.3H-4L-5 89.3V82.5H-7.6V80.6Z',
+      'paper',
+    ) +
       line('M-7.6 81.3H7.6M-5 83.4H5M-5 88.3H5M-4 89.2H4M-2 94.2H2') +
       both(section('M5.4 80H7L7.6 80.6V82.5H5.4Z', 3)),
   )
