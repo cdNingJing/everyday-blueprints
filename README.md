@@ -1,22 +1,31 @@
-# 万物图纸
+# 万物图纸 · Everyday Blueprints
 
-[打开万物图纸](https://blueprints.thinkshift.cn/) · [Netlify 备用地址](https://everyday-blueprints.netlify.app/)
+[在线打开图鉴](https://blueprints.thinkshift.cn/) · [备用地址](https://everyday-blueprints.netlify.app/) · [结构依据与边界](#结构依据与边界)
 
-一本可以操作的二维工程图鉴。首页收录三阶魔方、蓝牙鼠标、电饭煲、电风扇、电热水壶和电冰箱，还可以观看鹤望兰标志的绘制过程。
+万物图纸是一本可以动手探索的二维工程图鉴。点选零件，看它装在哪里。拖动时间轴，把装配和运转过程停在你想看清的那一刻。
 
-![万物图纸首页](docs/gallery.png)
+[![万物图纸首页，鹤望兰标志与六件日常物品](docs/gallery.png)](https://blueprints.thinkshift.cn/)
 
-打开任一物品时，先看到「完整图纸」。魔方、鼠标、电热水壶和电冰箱可以用滚轮或单指向下浏览，从外观三视图读到零件图。点图中零件或按编号查找，用双指或中文按钮缩放。切到「装配动画」看零件怎样装到一起，切到「工作演示」观察它们如何配合。两段动画都支持播放、暂停和拖动，切换时分别保留进度。
+## 水开了，开关怎么知道？
 
-| 本地入口 | 可以试试 |
+打开[电热水壶](https://blueprints.thinkshift.cn/)，在「完整图纸」里向下滑，找到 5 号导汽管。它从水面上方一直通到壶底。切到「工作演示」，慢慢拖过「蒸汽」和「跳断」，看双金属片翻弯时，两颗触点怎样分开。
+
+| 壶底接合详图 | 蒸汽开关跳断 |
 | --- | --- |
-| [鹤望兰标志](http://127.0.0.1:5186/logo/) | 默认浅色。拖动进度条，看圆弧怎样勾出花瓣。停在上色阶段，切换配色和背景。 |
-| [三阶魔方](http://127.0.0.1:5186/cube/) | 点 5 号中心盖，对照卡扣和凹槽。拖到装配的「中心盖」看卡扣回弹。工作演示里，跟着圆点看蓝白棱块从右侧转到正面。 |
-| [蓝牙鼠标](http://127.0.0.1:5186/mouse/) | 在零件图里点 22 号左键区或 7 号微动，观察压柱和按钮怎样一起下移。点空白处让它们回弹。 |
-| [电饭煲](http://127.0.0.1:5186/rice-cooker-drawing/) | 在「装配动画」里上下拖动内锅，看锅底接触感温头。对比「沸腾」和「跳起」时的水量、磁铁和按键。 |
-| [电风扇](http://127.0.0.1:5186/fan/) | 对比两只锁母，找出靠横销转动的叶轮。再看偏心销如何通过连杆带动机头。 |
-| [电热水壶](http://127.0.0.1:5186/kettle/) | 下滑看壶底仰视图，点 8 号蒸汽温控器，再到工作演示观察双金属片如何使触点分开。 |
-| [电冰箱](http://127.0.0.1:5186/fridge/) | 在两幅图里找同一块 5 号冷板，再看圆点经过冷凝器和蒸发器时，制冷剂的状态怎样改变。 |
+| [![壶底仰视与温控器放大图](docs/iterations/kettle-metal/joints.png)](docs/iterations/kettle-metal/joints.png) | [![水壶纵剖与触点分开的瞬间](docs/iterations/kettle-metal/trip.png)](docs/iterations/kettle-metal/trip.png) |
+
+## 从任意一件物品开始
+
+| 在线图纸 | 可以试试 |
+| --- | --- |
+| [三阶魔方](https://blueprints.thinkshift.cn/cube/) | 转动上层，对照俯视图和轴测图，跟着圆点找同一块蓝白棱块。 |
+| [蓝牙鼠标](https://blueprints.thinkshift.cn/mouse/) | 点 22 号左键区，找出它下方的 7 号微动开关。 |
+| [电饭煲](https://blueprints.thinkshift.cn/rice-cooker-drawing/) | 上下拖动内锅，看锅底怎样压住感温头。 |
+| [电风扇](https://blueprints.thinkshift.cn/fan/) | 沿着偏心销看连杆，观察扇头如何左右摆动。 |
+| [电热水壶](https://blueprints.thinkshift.cn/kettle/) | 对照零件图和纵剖图，找出同一根发热管的两个截面。 |
+| [电冰箱](https://blueprints.thinkshift.cn/fridge/) | 在两幅图里找同一块 5 号冷板，再沿着管路看制冷剂如何变化。 |
+
+[鹤望兰标志](https://blueprints.thinkshift.cn/logo/)也可以拖动播放，看看几条弧线怎样合成一片花瓣。
 
 ## 本地启动
 
