@@ -1,6 +1,8 @@
 # 万物图纸
 
-一本可以操作的二维工程图鉴。首页收录三阶魔方、蓝牙鼠标、电饭煲、电风扇、电热水壶和电冰箱，还可以观看鹤望兰标志的绘制过程。[线上版本](https://everyday-blueprints.netlify.app/)可能与本地不同。
+[打开万物图纸](https://blueprints.thinkshift.cn/) · [Netlify 备用地址](https://everyday-blueprints.netlify.app/)
+
+一本可以操作的二维工程图鉴。首页收录三阶魔方、蓝牙鼠标、电饭煲、电风扇、电热水壶和电冰箱，还可以观看鹤望兰标志的绘制过程。
 
 ![万物图纸首页](docs/gallery.png)
 
